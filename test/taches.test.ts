@@ -3,7 +3,7 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { PGlite } from "@electric-sql/pglite";
-import { ajouter, attenteAvantEssai, creerFile, echouer, etatDeLaFile, prendre, recuperer, terminer } from "../src/taches/file.ts";
+import { ajouter, attenteAvantEssai, creerFile, echouer, etatDeLaFile, prendre, prevoir, recuperer, terminer } from "../src/taches/file.ts";
 
 async function fileDeTest(t: TestContext) {
   const base = await PGlite.create();
@@ -60,4 +60,21 @@ test("une tâche abandonnée en cours par un travailleur arrêté revient en att
   const { dernieres } = await etatDeLaFile(base);
   assert.deepEqual([dernieres[0].etat, dernieres[0].erreur], ["echouee", "abandonnée en cours, à chaque essai"]);
   assert.equal(await prendre(base), null);
+});
+
+test("prévoir une tâche : inscrite si aucune n'attend, sinon avancée s'il le faut, jamais en double (chapitre 16)", async (t) => {
+  const base = await fileDeTest(t);
+  const dans = async (id: number) =>
+    (await base.query<{ s: number }>("SELECT round(extract(epoch FROM disponible_le - now()))::int AS s FROM taches WHERE id = $1", [id])).rows[0].s;
+  const id = await prevoir(base, "drive", 300);
+  assert.ok((await dans(id)) > 295);
+  assert.equal(await prevoir(base, "drive", 600), id); // déjà prévue plus tôt : rien ne change
+  assert.ok((await dans(id)) > 295 && (await dans(id)) <= 300);
+  assert.equal(await prevoir(base, "drive"), id); // une notification : tout de suite
+  assert.ok((await dans(id)) <= 0);
+  assert.equal((await prendre(base))?.id, id);
+  const suivante = await prevoir(base, "drive", 300); // la précédente est en cours : une nouvelle
+  assert.notEqual(suivante, id);
+  const { comptes } = await etatDeLaFile(base);
+  assert.deepEqual(comptes, { en_cours: 1, en_attente: 1 });
 });

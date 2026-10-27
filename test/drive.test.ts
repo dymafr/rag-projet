@@ -3,6 +3,8 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { charger } from "../src/ingestion/chargeurs.ts";
@@ -13,7 +15,8 @@ import type { EtatDrive } from "../src/sources/drive/etat.ts";
 import { FauxDrive } from "../src/sources/drive/faux-drive.ts";
 import { idDuDocument } from "../src/sources/drive/miroir.ts";
 import { DOMAINE, GROUPES, scenarioKalyo } from "../src/sources/drive/scenario.ts";
-import { synchroniserTout, type Synchronisation } from "../src/sources/drive/synchroniser.ts";
+import { recevoirNotification } from "../src/sources/drive/notifications.ts";
+import { suivreLesChangements, synchroniserTout, type Synchronisation } from "../src/sources/drive/synchroniser.ts";
 
 async function fauxDrive(t: TestContext) {
   const drive = new FauxDrive();
@@ -250,4 +253,129 @@ test("--relire relit même les fichiers inchangés : une nouvelle traduction des
   const bilan = await synchroniserTout({ ...s, relire: true });
   // Le groupe managers@ ne compte plus : seul le service RH lit encore ce document, qui se referme sur lui
   assert.ok(bilan.modifies.includes(`${idDuDocument(ids.recadrage)} Conduire un entretien de recadrage (rh)`));
+});
+
+// Leçon 4 : les changements
+test("suivre les changements : seul ce qui a bougé est relu, et le repère avance", async (t) => {
+  const { drive, ids, client } = await fauxDrive(t);
+  const s = await synchronisation(t, ids.racine, client);
+  await synchroniserTout(s);
+  const repere = s.etat.jeton;
+  const ailleurs = drive.dossier("Archives personnelles", null); // hors du dossier de Kalyo
+  drive.modifier(ids.solidaire, "# Journée solidaire\n\nDeux journées par an désormais.");
+  drive.modifier(ids.solidaire, "# Journée solidaire\n\nDeux journées par an désormais, posées dans l'espace RH.");
+  drive.deplacer(ids.livret, ailleurs);
+  drive.supprimer(ids.faqArrivees);
+  drive.cacher(ids.signalement);
+  drive.partager(ids.notes, { type: "domain", role: "reader", domain: DOMAINE });
+  const nouveau = drive.doc("Covoiturage entre sites", ids.politiques, "# Covoiturage entre sites\n\nUne navette le lundi.", [{ type: "domain", role: "reader", domain: DOMAINE }]);
+  drive.doc("Brouillon perso", ailleurs, "# Brouillon", []); // jamais dans le dossier : ignoré
+  const avant = drive.requetes;
+  const bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.ajoutes.sort(), [`${idDuDocument(ids.notes)} Notes de préparation : comité social (tous)`, `${idDuDocument(nouveau)} Covoiturage entre sites (tous)`].sort());
+  assert.deepEqual(bilan.modifies, [`${idDuDocument(ids.solidaire)} Journée solidaire (tous)`]); // deux changements, une seule relecture
+  assert.deepEqual(bilan.retires.sort(), [`${idDuDocument(ids.livret)} Livret d'accueil.pdf`, `${idDuDocument(ids.faqArrivees)} FAQ des nouveaux arrivants`, `${idDuDocument(ids.signalement)} Traiter un signalement : guide du service RH`].sort());
+  assert.notEqual(s.etat.jeton, repere);
+  // Une page de changements, puis les droits et le contenu des trois fichiers relus : on ne reparcourt pas le dossier
+  assert.equal(drive.requetes - avant, 1 + 3 * 2);
+  const encore = await suivreLesChangements(s);
+  assert.deepEqual([encore.ajoutes, encore.modifies, encore.retires, encore.inchanges], [[], [], [], 0]);
+});
+
+test("suivre : un partage retiré dans Drive sort le document du miroir et compte comme un retrait, que le travailleur réindexe", async (t) => {
+  const { drive, ids, client } = await fauxDrive(t);
+  const s = await synchronisation(t, ids.racine, client);
+  await synchroniserTout(s);
+  drive.retirerPartage(ids.recadrage, GROUPES.manager);
+  drive.retirerPartage(ids.recadrage, GROUPES.rh); // plus aucun groupe de Kalyo : le fichier reste visible, mais refusé
+  const bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.refuses, ["Conduire un entretien de recadrage : partagé avec aucun groupe de Kalyo"]);
+  // Le travailleur lance npm run drive -- suivre --reindexer : un retrait suffit pour prévoir la réindexation
+  assert.deepEqual([bilan.ajoutes, bilan.modifies, bilan.retires], [[], [], [`${idDuDocument(ids.recadrage)} Conduire un entretien de recadrage`]]);
+  assert.ok(!(await readdir(s.racine!)).includes(`${idDuDocument(ids.recadrage)}.md`));
+});
+
+test("un dossier qui arrive apporte ses fichiers ; renommé, il change leur type ; parti, il les emporte", async (t) => {
+  const { drive, ids, client } = await fauxDrive(t);
+  const s = await synchronisation(t, ids.racine, client);
+  await synchroniserTout(s);
+  const ailleurs = drive.dossier("Accords signés", null, [{ type: "domain", role: "reader", domain: DOMAINE }]);
+  const accord = drive.doc("Accord sur le droit à la formation", ailleurs, "# Accord sur le droit à la formation", [{ type: "domain", role: "reader", domain: DOMAINE }]);
+  drive.deplacer(ailleurs, ids.racine);
+  drive.renommer(ailleurs, "Accords");
+  let bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.ajoutes, [`${idDuDocument(accord)} Accord sur le droit à la formation (tous)`]);
+  const [doc] = await charger(join(s.racine!, `${idDuDocument(accord)}.md`));
+  assert.equal(doc.metadonnees.type, "intranet"); // Accords n'est pas dans les types de ce test
+  s.config.types.Accords = "accord";
+  drive.renommer(ailleurs, "Accords"); // même nom : un changement quand même, sans relecture
+  drive.renommer(ids.faq, "FAQ RH");
+  bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.modifies, [`${idDuDocument(ids.faqArrivees)} FAQ des nouveaux arrivants (tous)`]);
+  const [faq] = await charger(join(s.racine!, `${idDuDocument(ids.faqArrivees)}.md`));
+  assert.equal(faq.metadonnees.type, "intranet"); // « FAQ RH » n'a pas de type : celui par défaut
+  drive.deplacer(ids.managers, ailleurs); // les managers rangent leur dossier dans un autre, encore dans Kalyo
+  drive.deplacer(ailleurs, drive.dossier("Hors de Kalyo", null));
+  bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.retires.sort(), [`${idDuDocument(accord)} Accord sur le droit à la formation`, `${idDuDocument(ids.recadrage)} Conduire un entretien de recadrage`].sort());
+  assert.ok(!(ids.managers in s.etat.dossiers) && !(ailleurs in s.etat.dossiers));
+});
+
+test("ce qui change pendant la synchronisation complète n'est pas perdu, et une coupure ne fait pas avancer le repère", async (t) => {
+  const { drive, ids, client } = await fauxDrive(t);
+  const s = await synchronisation(t, ids.racine, client);
+  let fichiers = 0;
+  s.enregistrer = async () => {
+    // Pendant le parcours, quelqu'un partage avec le service RH un fichier déjà lu (et écarté) : la liste des changements
+    // le rattrapera, puisque le repère a été pris avant de commencer
+    if (++fichiers === 2) drive.partager(ids.notes, { type: "group", role: "reader", emailAddress: GROUPES.rh });
+  };
+  await synchroniserTout(s);
+  assert.equal(s.etat.fichiers[ids.notes].chemin, null);
+  const repere = s.etat.jeton;
+  const surLeDisque = structuredClone(s.etat); // ce qu'un redémarrage relira
+  s.enregistrer = async () => {
+    throw new Error("coupure");
+  };
+  await assert.rejects(suivreLesChangements(s), /coupure/);
+  assert.equal(s.etat.jeton, repere);
+  s.etat = surLeDisque;
+  s.enregistrer = async () => {};
+  const bilan = await suivreLesChangements(s);
+  assert.deepEqual(bilan.ajoutes, [`${idDuDocument(ids.notes)} Notes de préparation : comité social (rh)`]);
+  await assert.rejects(suivreLesChangements({ ...s, etat: { ...s.etat, jeton: null } }), /synchronisation complète/);
+});
+
+test("Drive prévient Rhéa par une notification, vérifiée par son secret ; le travailleur lira les changements", async (t) => {
+  const { drive, ids, client } = await fauxDrive(t);
+  const prevues: string[] = [];
+  const recevoir = recevoirNotification("le-secret-du-canal", async () => void prevues.push("drive"));
+  const etats: string[] = [];
+  const serveur = http.createServer(async (req, res) => {
+    const etat = String(req.headers["x-goog-resource-state"]);
+    etats.push(etat);
+    res.writeHead((await recevoir(String(req.headers["x-goog-channel-token"] ?? ""), etat)) ? 200 : 403);
+    res.end();
+  });
+  await new Promise<void>((pret) => serveur.listen(0, "127.0.0.1", pret));
+  t.after(() => serveur.close());
+  const adresse = `http://127.0.0.1:${(serveur.address() as AddressInfo).port}/drive/notifications`;
+  const canal = await client.surveiller(await client.jetonDeDepart(), { id: "canal-1", adresse, secret: "le-secret-du-canal" });
+  assert.equal(canal.id, "canal-1");
+  await Promise.all(drive.notifications); // le message d'ouverture d'abord : sinon, les deux pourraient arriver dans le désordre
+  drive.modifier(ids.solidaire, "# Journée solidaire\n\nModifiée.");
+  await Promise.all(drive.notifications);
+  assert.deepEqual(etats, ["sync", "change"]);
+  assert.deepEqual(prevues, ["drive"]); // sync ouvre le canal, sans rien à lire
+  await client.arreterLaSurveillance(canal);
+  drive.modifier(ids.solidaire, "# Journée solidaire\n\nEncore.");
+  await Promise.all(drive.notifications);
+  assert.equal(etats.length, 2); // canal fermé : plus de notification
+  assert.equal(await recevoir("un-autre-secret", "change"), false);
+  assert.equal(await recevoir("le-secret-du-canal-", "change"), false);
+  assert.equal(prevues.length, 1);
+  // Tout état autre que sync avance la tâche : l'exemple du guide de Drive écrit « changed »
+  assert.equal(await recevoir("le-secret-du-canal", "changed"), true);
+  assert.equal(await recevoir("le-secret-du-canal", "sync"), true);
+  assert.deepEqual(prevues, ["drive", "drive"]);
 });

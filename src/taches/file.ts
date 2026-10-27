@@ -7,7 +7,8 @@
 // Graphile Worker) ; le principe est celui-ci
 import type { Base } from "../stockage/base.ts";
 
-export const TYPES_DE_TACHE = ["reindexer", "effacer"] as const;
+// Chapitre 16, leçon 4 : drive, suivre les changements du dossier Google Drive
+export const TYPES_DE_TACHE = ["reindexer", "effacer", "drive"] as const;
 export type TypeDeTache = (typeof TYPES_DE_TACHE)[number];
 export type Etat = "en_attente" | "en_cours" | "faite" | "echouee";
 
@@ -49,9 +50,32 @@ export async function creerFile(base: Base) {
 }
 
 // Ajouter une tâche. NOTIFY réveille tout de suite un travailleur qui écoute (LISTEN taches) ; sans lui, il la verra à
-// son prochain passage
-export async function ajouter(base: Base, type: TypeDeTache, donnees: Record<string, unknown> = {}, maxEssais = 3): Promise<number> {
-  const { rows } = await base.query<{ id: string }>("INSERT INTO taches (type, donnees, max_essais) VALUES ($1, $2, $3) RETURNING id", [type, JSON.stringify(donnees), maxEssais]);
+// son prochain passage. Chapitre 16 : dans, le nombre de secondes avant qu'elle soit à faire (une tâche planifiée)
+export async function ajouter(base: Base, type: TypeDeTache, donnees: Record<string, unknown> = {}, maxEssais = 3, dans = 0): Promise<number> {
+  const { rows } = await base.query<{ id: string }>(
+    "INSERT INTO taches (type, donnees, max_essais, disponible_le) VALUES ($1, $2, $3, now() + make_interval(secs => $4)) RETURNING id",
+    [type, JSON.stringify(donnees), maxEssais, dans],
+  );
+  await base.query("NOTIFY taches");
+  return Number(rows[0].id);
+}
+
+// Chapitre 16, leçon 4 : qu'une tâche de ce type soit faite au plus tard dans tant de secondes. S'il y en a déjà une en
+// attente, on l'avance si besoin, sans en ajouter : une tâche qui revient à intervalle régulier, ou que chaque
+// notification de Drive demande, ne s'empile pas. Deux appels au même instant peuvent en inscrire deux : sans danger,
+// suivre deux fois les changements ne change rien. Rend l'identifiant de la tâche inscrite ou avancée
+export async function prevoir(base: Base, type: TypeDeTache, dans = 0): Promise<number> {
+  const { rows } = await base.query<{ id: string }>(
+    `WITH avancee AS (
+       UPDATE taches SET disponible_le = least(disponible_le, now() + make_interval(secs => $2))
+       WHERE type = $1 AND etat = 'en_attente' RETURNING id
+     ), ajoutee AS (
+       INSERT INTO taches (type, disponible_le) SELECT $1, now() + make_interval(secs => $2)
+       WHERE NOT EXISTS (SELECT FROM avancee) RETURNING id
+     )
+     SELECT id FROM avancee UNION ALL SELECT id FROM ajoutee`,
+    [type, dans],
+  );
   await base.query("NOTIFY taches");
   return Number(rows[0].id);
 }

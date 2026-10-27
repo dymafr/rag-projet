@@ -6,9 +6,12 @@
 import { spawn } from "node:child_process";
 import { pool } from "../db.ts";
 import { pourLeTerminal } from "../ingestion/secrets.ts";
-import { creerFile, echouer, prendre, recuperer, terminer, type Tache } from "../taches/file.ts";
+import { creerFile, echouer, prendre, prevoir, recuperer, terminer, type Tache } from "../taches/file.ts";
 
 const ATTENTE_MS = 30_000;
+// Chapitre 16, leçon 4 : l'intervalle entre deux passages sur Drive, en secondes. Un document retiré de Drive reste
+// lisible dans Rhéa jusqu'au passage suivant, plus le temps de la réindexation
+const INTERVALLE_DRIVE = Number(process.env.DRIVE_INTERVALLE ?? 300);
 
 // Une étape : un outil du projet, lancé comme on le lancerait à la main, avec le même environnement (DATABASE_URL…).
 // --env-file-if-exists : en développement, .env ; dans un conteneur (chapitre 15, leçon 5), il n'y en a pas, tout vient du compose.
@@ -43,6 +46,12 @@ const FAIRE: Record<Tache["type"], (tache: Tache) => Promise<void>> = {
     const id = String(tache.donnees.document ?? "");
     if (!/^[A-Z0-9-]{2,40}$/.test(id)) throw new Error(`identifiant de document invalide : ${id}`);
     await etape("effacer.ts", [id, ...(typeof tache.donnees.motif === "string" ? ["--motif", tache.donnees.motif] : [])]);
+  },
+  // Chapitre 16, leçon 4 : suivre les changements du dossier Drive. Le prochain passage se prévoit d'abord : même si
+  // celui-ci échoue, la tâche reviendra. drive.ts prévoit une réindexation si le miroir a changé
+  async drive() {
+    await prevoir(pool, "drive", INTERVALLE_DRIVE);
+    await etape("drive.ts", ["suivre", "--reindexer"]);
   },
 };
 

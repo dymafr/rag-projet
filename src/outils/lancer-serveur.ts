@@ -21,7 +21,9 @@ import { creerObservations, enregistrer, retour, sansMatricule, sourcesSansMatri
 import { profilDuSalarie } from "../recherche/droits.ts";
 import { aujourdhui, trouverPassages } from "../recherche/passages.ts";
 import { RECHERCHE } from "../recherche/reglages.ts";
+import { recevoirNotification } from "../sources/drive/notifications.ts";
 import { lireIndexation } from "../stockage/schema.ts";
+import { creerFile, prevoir } from "../taches/file.ts";
 
 const PORT = Number(process.env.PORT ?? 3000);
 // Leçon 4 : l'agent applique le plancher d'abstention du modèle d'embedding configuré (abstention.ts, PLANCHERS)
@@ -64,6 +66,9 @@ if (config.CACHE_SEMANTIQUE) {
     viderLeCache(pool, aujourdhui()).catch(() => {});
   }, 60_000).unref();
 }
+// Chapitre 16, leçon 4 : les notifications de Drive, si un canal a été ouvert (npm run drive -- surveiller) avec ce secret
+if (process.env.DRIVE_NOTIFICATIONS_SECRET) await creerFile(pool);
+const notificationDrive = process.env.DRIVE_NOTIFICATIONS_SECRET ? recevoirNotification(process.env.DRIVE_NOTIFICATIONS_SECRET, () => prevoir(pool, "drive")) : undefined;
 // La recherche seule, sans aucun LLM (ni filtres extraits, ni condensation), pour le mode dégradé
 const SANS_LLM = { ...RECHERCHE, filtresExtraits: false, condensation: false };
 const serveur = creerServeur({
@@ -106,6 +111,7 @@ const serveur = creerServeur({
     retour(pool, observation, pseudonyme(matricule, cle), note, commentaire && sansMatricule(caviarder(commentaire).texte, (m) => pseudonyme(m, cle))),
   passagesSeuls: (question, session, date) => trouverPassages(pool, question, PASSAGES_DEMANDES, session.profil, date, SANS_LLM),
   plancher: plancherPour(nomDuModele()),
+  notificationDrive,
   // La base répond-elle ? Et l'état des fournisseurs (disjoncteurs) et de la file des questions, sans rien de sensible
   sante: async () => {
     // Une base qui ne répond plus (sans refuser la connexion) ne fait pas attendre la surveillance : 3 s au plus

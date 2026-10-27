@@ -87,31 +87,83 @@ export async function oublier(etat: EtatDrive, id: string, bilan: Bilan) {
   delete etat.fichiers[id];
 }
 
+// Parcourir un dossier et tous ses sous-dossiers, et traiter chaque fichier ; vus : ce qu'on y a rencontré
+async function parcourir(s: Synchronisation, depart: string, bilan: Bilan, vus = { fichiers: new Set<string>(), dossiers: new Set<string>([depart]) }) {
+  const aParcourir = [depart];
+  while (aParcourir.length > 0) {
+    const dossier = aParcourir.shift()!;
+    for await (const fichier of s.client.contenuDu(dossier)) {
+      if (fichier.mimeType === DOSSIER) {
+        s.etat.dossiers[fichier.id] = { nom: fichier.name, parent: dossier };
+        vus.dossiers.add(fichier.id);
+        aParcourir.push(fichier.id);
+        continue;
+      }
+      vus.fichiers.add(fichier.id);
+      await traiter(s, fichier, dossier, bilan);
+      await s.enregistrer(s.etat);
+    }
+  }
+  return vus;
+}
+
 // La synchronisation complète : tout le dossier, puis le ménage de ce qui a disparu depuis la dernière fois
 export async function synchroniserTout(s: Synchronisation): Promise<Bilan> {
   const bilan = bilanVide();
   // Le repère des changements (leçon 4) se prend avant de lister : ce qui change pendant le parcours sera dans la liste
   // des changements, et rien ne se perd entre les deux
   s.etat.jeton ??= await s.client.jetonDeDepart();
-  const dossiers: EtatDrive["dossiers"] = { [s.config.dossier]: { nom: "", parent: null } };
-  s.etat.dossiers = { ...s.etat.dossiers, ...dossiers };
-  const vus = new Set<string>();
-  const aParcourir = [s.config.dossier];
-  while (aParcourir.length > 0) {
-    const dossier = aParcourir.shift()!;
-    for await (const fichier of s.client.contenuDu(dossier)) {
-      if (fichier.mimeType === DOSSIER) {
-        dossiers[fichier.id] = s.etat.dossiers[fichier.id] = { nom: fichier.name, parent: dossier };
-        aParcourir.push(fichier.id);
-        continue;
+  s.etat.dossiers[s.config.dossier] = { nom: "", parent: null };
+  const vus = await parcourir(s, s.config.dossier, bilan);
+  for (const id of Object.keys(s.etat.fichiers)) if (!vus.fichiers.has(id)) await oublier(s.etat, id, bilan);
+  for (const id of Object.keys(s.etat.dossiers)) if (!vus.dossiers.has(id)) delete s.etat.dossiers[id];
+  await s.enregistrer(s.etat);
+  return bilan;
+}
+
+// Leçon 4 : un dossier qui quitte le dossier synchronisé (supprimé, déplacé ailleurs) emporte tout ce qu'il contient
+async function oublierLeDossier(s: Synchronisation, id: string, bilan: Bilan) {
+  const dedans = (dossier: string): boolean => dossier === id || (s.etat.dossiers[dossier]?.parent != null && dedans(s.etat.dossiers[dossier].parent!));
+  for (const [fichier, suivi] of Object.entries(s.etat.fichiers)) if (dedans(suivi.dossier)) await oublier(s.etat, fichier, bilan);
+  for (const dossier of Object.keys(s.etat.dossiers)) if (dossier !== id && dedans(dossier)) delete s.etat.dossiers[dossier];
+  delete s.etat.dossiers[id];
+}
+
+// Leçon 4 : ne traiter que ce qui a changé depuis le repère, puis avancer le repère. La liste des changements couvre tout
+// ce que voit le compte de service : on ne garde que ce qui est (ou était) dans le dossier synchronisé
+export async function suivreLesChangements(s: Synchronisation): Promise<Bilan> {
+  if (!s.etat.jeton) throw new Error("Aucun repère des changements : lancez d'abord une synchronisation complète (npm run drive -- synchroniser)");
+  const bilan = bilanVide();
+  const { changements, prochain } = await s.client.changements(s.etat.jeton);
+  // Le dernier changement de chaque fichier suffit : il donne son état actuel. Les dossiers d'abord, puisqu'un fichier
+  // peut arriver dans un dossier qui vient d'arriver lui aussi
+  const derniers = [...new Map(changements.map((c) => [c.fileId, c])).values()];
+  derniers.sort((a, b) => Number(b.file?.mimeType === DOSSIER) - Number(a.file?.mimeType === DOSSIER));
+  for (const { fileId, removed, file } of derniers) {
+    const parent = file?.parents?.[0];
+    const dansLeDossier = parent !== undefined && parent in s.etat.dossiers;
+    if (fileId === s.config.dossier) continue; // la racine elle-même (renommée, repartagée) : rien à faire
+    if (file?.mimeType === DOSSIER) {
+      const connu = s.etat.dossiers[fileId];
+      if (removed || file.trashed || !dansLeDossier) {
+        if (connu) await oublierLeDossier(s, fileId, bilan);
+      } else if (!connu || connu.nom !== file.name || connu.parent !== parent) {
+        // Arrivé avec son contenu, renommé (le type de ses documents peut changer) ou déplacé : on le relit en entier
+        s.etat.dossiers[fileId] = { nom: file.name, parent: parent! };
+        await parcourir({ ...s, relire: true }, fileId, bilan);
       }
-      vus.add(fichier.id);
-      await traiter(s, fichier, dossier, bilan);
-      await s.enregistrer(s.etat);
+    } else if (removed || !file || file.trashed || !dansLeDossier) {
+      // Supprimé, invisible pour le compte, ou hors du dossier ; pour un fichier qui n'a jamais été à nous, rien à faire
+      if (s.etat.dossiers[fileId]) await oublierLeDossier(s, fileId, bilan);
+      else await oublier(s.etat, fileId, bilan);
+    } else {
+      await traiter(s, file, parent!, bilan);
     }
+    await s.enregistrer(s.etat);
   }
-  for (const id of Object.keys(s.etat.fichiers)) if (!vus.has(id)) await oublier(s.etat, id, bilan);
-  s.etat.dossiers = dossiers;
+  // Le repère n'avance qu'une fois tout traité : après une coupure, on reprend au même repère, et refaire un changement
+  // déjà fait ne change rien (la version d'un fichier déjà relu n'a pas bougé)
+  s.etat.jeton = prochain;
   await s.enregistrer(s.etat);
   return bilan;
 }

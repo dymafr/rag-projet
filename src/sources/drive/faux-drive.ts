@@ -10,10 +10,14 @@ import { DOSSIER, GOOGLE_DOC, PDF, type FichierDrive, type Permission } from "./
 
 type Element = FichierDrive & { contenu?: string | Buffer; droits: Permission[]; visible: boolean };
 type Change = { fileId: string; time: string };
+// Leçon 4 : le canal de notifications ouvert par changes/watch
+type CanalOuvert = { id: string; resourceId: string; adresse: string; secret?: string; numero: number };
 
 export class FauxDrive {
   readonly #elements = new Map<string, Element>();
   readonly #changes: Change[] = [];
+  #canal: CanalOuvert | null = null;
+  notifications: Promise<unknown>[] = []; // les envois en cours, que les tests attendent
   #numero = 0;
   #serveur?: http.Server;
   pannes = 0; // les prochaines requêtes qui échoueront par un 429, comme un quota dépassé
@@ -37,6 +41,24 @@ export class FauxDrive {
     e.version = String(Number(e.version ?? 0) + 1);
     e.modifiedTime = new Date().toISOString();
     this.#changes.push({ fileId: id, time: e.modifiedTime });
+    this.#notifier("change");
+  }
+
+  // Prévenir l'adresse du canal, comme Drive : un POST sans corps, les détails sont à lire dans la liste des changements
+  #notifier(etat: "sync" | "change") {
+    const canal = this.#canal;
+    if (!canal) return;
+    const envoi = fetch(canal.adresse, {
+      method: "POST",
+      headers: {
+        "x-goog-channel-id": canal.id,
+        ...(canal.secret && { "x-goog-channel-token": canal.secret }),
+        "x-goog-resource-id": canal.resourceId,
+        "x-goog-resource-state": etat,
+        "x-goog-message-number": String(canal.numero++),
+      },
+    }).catch(() => {}); // une adresse qui ne répond pas : Drive réessaie, puis abandonne ; ici, on abandonne
+    this.notifications.push(envoi);
   }
 
   #creer(nom: string, type: string, parent: string | null, contenu?: string | Buffer, droits: Omit<Permission, "id">[] = []): string {
@@ -151,7 +173,7 @@ export class FauxDrive {
     return { elements, ...(debut + taille < liste.length && { suivant: `page-${debut + taille}` }) };
   }
 
-  #repondre(req: http.IncomingMessage, res: http.ServerResponse) {
+  async #repondre(req: http.IncomingMessage, res: http.ServerResponse) {
     this.requetes++;
     const json = (statut: number, corps: unknown) => {
       res.writeHead(statut, { "content-type": "application/json" });
@@ -180,6 +202,22 @@ export class FauxDrive {
       return json(200, { files: elements.map(fiche), ...(suivant && { nextPageToken: suivant }) });
     }
     if (chemin === "changes/startPageToken") return json(200, { startPageToken: String(this.#changes.length) });
+    if (req.method === "POST" && (chemin === "changes/watch" || chemin === "channels/stop")) {
+      let texte = "";
+      for await (const morceau of req) texte += morceau;
+      const corps = JSON.parse(texte || "{}") as { id?: string; type?: string; address?: string; token?: string; expiration?: string; resourceId?: string };
+      if (chemin === "channels/stop") {
+        // La référence de channels.stop ne prévoit aucun paramètre (ni supportsAllDrives) : le faux Drive les refuse
+        if ([...p.keys()].length > 0) return erreur(400, "invalidParameter", `channels.stop sans paramètre : ${[...p.keys()].join(", ")}`);
+        if (this.#canal?.id === corps.id && this.#canal?.resourceId === corps.resourceId) this.#canal = null;
+        res.writeHead(204);
+        return res.end();
+      }
+      if (corps.type !== "web_hook" || !corps.id || !corps.address?.startsWith("http")) return erreur(400, "invalid", "Invalid Value");
+      this.#canal = { id: corps.id, resourceId: `ressource-${this.#numero}`, adresse: corps.address, secret: corps.token, numero: 1 };
+      this.#notifier("sync");
+      return json(200, { kind: "api#channel", id: corps.id, resourceId: this.#canal.resourceId, expiration: corps.expiration ?? String(Date.now() + 3_600_000) });
+    }
     if (chemin === "changes") {
       const debut = Number(p.get("pageToken"));
       if (!Number.isInteger(debut)) return erreur(400, "invalid", "Invalid Value");

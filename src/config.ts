@@ -9,7 +9,8 @@ z.config(z.locales.fr()); // messages d'erreur en français
 // NOM_FILE donne le chemin du fichier qui contient NOM, comme pour les images officielles (POSTGRES_PASSWORD_FILE). On le
 // recopie dans process.env : les SDK d'Anthropic et d'OpenAI, et pg pour PGPASSWORD, y lisent leur clé. Les processus que
 // Rhéa lance elle-même (les étapes du travailleur) en héritent : c'est voulu, ce sont les mêmes outils
-export const LUS_DANS_UN_FICHIER = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "VOYAGE_API_KEY", "DATABASE_URL", "PGPASSWORD"] as const;
+// Chapitre 16 : le secret du canal des notifications de Drive
+export const LUS_DANS_UN_FICHIER = ["ANTHROPIC_API_KEY", "OPENAI_API_KEY", "VOYAGE_API_KEY", "DATABASE_URL", "PGPASSWORD", "DRIVE_NOTIFICATIONS_SECRET"] as const;
 for (const nom of LUS_DANS_UN_FICHIER) {
   const fichier = process.env[`${nom}_FILE`];
   if (fichier && !process.env[nom]) process.env[nom] = readFileSync(fichier, "utf8").trim();

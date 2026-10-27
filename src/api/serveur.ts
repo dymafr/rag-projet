@@ -57,6 +57,8 @@ export type DependancesServeur = DependancesAgent & {
   sante?: () => Promise<{ ok: boolean } & Record<string, unknown>>; // chapitre 15, leçon 3 : GET /sante, pour la surveillance et Docker
   // Chapitre 15, leçon 2 : enregistrer l'avis du salarié ; false : observation inconnue, ou d'un autre salarié
   retour?: (observation: string, matricule: string, note: 1 | -1, commentaire: string | null) => Promise<boolean>;
+  // Chapitre 16, leçon 4 : une notification de Google Drive (src/sources/drive/notifications.ts) ; false : pas de Drive
+  notificationDrive?: (secret: string, etat: string) => Promise<boolean>;
 };
 
 // La politique de sécurité du contenu (CSP) de l'interface : elle ne charge que ses propres fichiers et ne parle qu'à ce
@@ -323,6 +325,13 @@ export function creerServeur(dependances: DependancesServeur): http.Server {
       if (req.method === "POST" && chemin === "/retours" && dependances.retour) {
         if (!enJson(req)) return repondreJson(res, 415, { erreur: "Content-Type: application/json attendu" });
         return await retour(req, res, dependances);
+      }
+      // Chapitre 16, leçon 4 : Drive prévient qu'il y a du nouveau. Pas de session : c'est Drive qui appelle, et le secret
+      // du canal prouve que c'est lui. Une réponse vide et rapide, comme Drive l'attend
+      if (req.method === "POST" && chemin === "/drive/notifications" && dependances.notificationDrive) {
+        const venuDeDrive = await dependances.notificationDrive(String(req.headers["x-goog-channel-token"] ?? ""), String(req.headers["x-goog-resource-state"] ?? ""));
+        res.writeHead(venuDeDrive ? 200 : 403);
+        return res.end();
       }
       // Chapitre 15, leçon 3 : l'état du service, sans détail sensible, pour la surveillance (et le contrôle de santé de Docker, chapitre 15, leçon 5)
       if (req.method === "GET" && chemin === "/sante" && dependances.sante) {

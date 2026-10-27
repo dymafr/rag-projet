@@ -450,3 +450,17 @@ test("Claude : les tokens écrits dans le cache comptent dans l'entrée et à pa
   const liste = await morceaux(streamerAvecClaude(client, "modele-test", prompt));
   assert.deepEqual(liste.at(-1), { type: "fin", usage: { entree: 800, enCache: 0, sortie: 12, ecritCache: 700 } });
 });
+
+test("POST /drive/notifications : un secret juste avance la tâche drive, un faux est refusé (chapitre 16)", async () => {
+  const recues: [string, string][] = [];
+  const d = { ...serveurDeTest(), notificationDrive: async (secret: string, etat: string) => (recues.push([secret, etat]), secret === "bon") };
+  await avecServeur(d, async (adresse) => {
+    const notifier = (secret: string) => fetch(`${adresse}/drive/notifications`, { method: "POST", headers: { "x-goog-channel-token": secret, "x-goog-resource-state": "change" } });
+    assert.equal((await notifier("bon")).status, 200);
+    assert.equal((await notifier("faux")).status, 403);
+  });
+  assert.deepEqual(recues, [["bon", "change"], ["faux", "change"]]);
+  await avecServeur(serveurDeTest(), async (adresse) => {
+    assert.equal((await fetch(`${adresse}/drive/notifications`, { method: "POST" })).status, 404); // sans Drive configuré
+  });
+});

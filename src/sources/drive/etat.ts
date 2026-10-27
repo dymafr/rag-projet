@@ -3,6 +3,7 @@
 // synchronisation interrompue sans tout refaire, et de ne relire que les fichiers qui ont changé
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import type { Canal } from "./api.ts";
 
 export type Suivi = {
   document: string; // l'identifiant du document dans Rhéa (DRV-…)
@@ -20,6 +21,7 @@ export type EtatDrive = {
   jeton: string | null; // leçon 4 : le repère des changements, pris avant la première synchronisation complète
   dossiers: Record<string, { nom: string; parent: string | null }>;
   fichiers: Record<string, Suivi>;
+  canal?: Canal; // leçon 4 : le canal de notifications ouvert, s'il y en a un
 };
 
 export const ETAT_DRIVE = "donnees/drive.json";

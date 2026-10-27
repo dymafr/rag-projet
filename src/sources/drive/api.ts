@@ -1,5 +1,5 @@
 // Ce que Rhéa demande à l'API Google Drive (chapitre 16, leçon 2), en requêtes HTTP simples : lister un dossier, lire un
-// fichier, ses droits, et la liste des changements (leçon 4). Pas le SDK complet de Google (googleapis) : six appels
+// fichier, ses droits, et la liste des changements (leçon 4). Pas le SDK complet de Google (googleapis) : huit appels
 // suffisent, et chacun se lit en entier. L'adresse se change : les tests et les démonstrations parlent à un faux Drive
 // (faux-drive.ts), qui répond comme le vrai. Le jeton d'accès vient d'ailleurs (jeton.ts) : ce module ne voit aucun secret
 export const ADRESSE_DRIVE = "https://www.googleapis.com";
@@ -35,6 +35,12 @@ export type Permission = {
   deleted?: boolean; // le compte de cette personne ou de ce groupe a été supprimé
 };
 
+// Un changement (leçon 4) : removed, le fichier a disparu de ce que le compte voit (supprimé, ou accès retiré)
+export type Changement = { fileId: string; removed: boolean; time: string; file?: FichierDrive };
+
+// Leçon 4 : un canal de notifications. Drive prévient l'adresse donnée qu'il y a du nouveau, sans dire quoi
+export type Canal = { id: string; resourceId: string; expiration: string };
+
 export class ErreurDrive extends Error {
   readonly statut: number;
   readonly raison: string; // la raison que donne Google : notFound, rateLimitExceeded…
@@ -67,16 +73,22 @@ export class ClientDrive {
     this.#options = { adresse: ADRESSE_DRIVE, essais: 5, attendre: (ms) => new Promise((fini) => setTimeout(fini, ms)), ...options };
   }
 
-  // Une requête GET, réessayée tant que l'erreur est passagère. supportsAllDrives : les fichiers des drives partagés
-  // aussi, pas seulement ceux de « Mon Drive »
-  async #get(chemin: string, parametres: Record<string, string> = {}): Promise<Response> {
+  // Une requête, réessayée tant que l'erreur est passagère : un GET, ou un POST quand il y a un corps (leçon 4).
+  // supportsAllDrives : les fichiers des drives partagés aussi, pas seulement ceux de « Mon Drive » ; channels/stop ne
+  // touche aucun fichier et ne prend pas ce paramètre
+  async #requete(chemin: string, parametres: Record<string, string> = {}, corps?: object): Promise<Response> {
     const url = new URL(`/drive/v3/${chemin}`, this.#options.adresse);
-    for (const [cle, valeur] of Object.entries({ supportsAllDrives: "true", ...parametres })) url.searchParams.set(cle, valeur);
+    const communs = chemin === "channels/stop" ? {} : { supportsAllDrives: "true" };
+    for (const [cle, valeur] of Object.entries({ ...communs, ...parametres })) url.searchParams.set(cle, valeur);
     for (let essai = 0; ; essai++) {
-      const reponse = await fetch(url, { headers: { authorization: `Bearer ${await this.#options.jeton()}` } });
+      const authorization = `Bearer ${await this.#options.jeton()}`;
+      const reponse = await fetch(
+        url,
+        corps ? { method: "POST", headers: { authorization, "content-type": "application/json" }, body: JSON.stringify(corps) } : { headers: { authorization } },
+      );
       if (reponse.ok) return reponse;
-      const corps = (await reponse.json().catch(() => null)) as { error?: { message?: string; errors?: { reason?: string }[] } } | null;
-      const erreur = new ErreurDrive(reponse.status, corps?.error?.errors?.[0]?.reason ?? "inconnue", corps?.error?.message ?? reponse.statusText);
+      const lu = (await reponse.json().catch(() => null)) as { error?: { message?: string; errors?: { reason?: string }[] } } | null;
+      const erreur = new ErreurDrive(reponse.status, lu?.error?.errors?.[0]?.reason ?? "inconnue", lu?.error?.message ?? reponse.statusText);
       if (!passagere(erreur) || essai >= this.#options.essais) throw erreur;
       await this.#options.attendre(attenteDrive(essai));
     }
@@ -87,7 +99,7 @@ export class ClientDrive {
   async *contenuDu(dossier: string): AsyncGenerator<FichierDrive> {
     let page: string | undefined;
     do {
-      const reponse = await this.#get("files", {
+      const reponse = await this.#requete("files", {
         q: `'${dossier}' in parents and trashed = false`,
         fields: `nextPageToken,files(${CHAMPS_FICHIER})`,
         pageSize: "1000",
@@ -101,18 +113,18 @@ export class ClientDrive {
   }
 
   async fichier(id: string): Promise<FichierDrive> {
-    return (await this.#get(`files/${id}`, { fields: CHAMPS_FICHIER })).json() as Promise<FichierDrive>;
+    return (await this.#requete(`files/${id}`, { fields: CHAMPS_FICHIER })).json() as Promise<FichierDrive>;
   }
 
   // Un Google Doc n'a pas de fichier à télécharger : on l'exporte, ici en Markdown, qui garde les titres (le découpage du
   // chapitre 5 s'en sert). L'export est limité à 10 Mo
   async exporter(id: string, format = "text/markdown"): Promise<string> {
-    return (await this.#get(`files/${id}/export`, { mimeType: format })).text();
+    return (await this.#requete(`files/${id}/export`, { mimeType: format })).text();
   }
 
   // Un fichier ordinaire (un PDF) : son contenu, tel quel
   async telecharger(id: string): Promise<Buffer> {
-    return Buffer.from(await (await this.#get(`files/${id}`, { alt: "media" })).arrayBuffer());
+    return Buffer.from(await (await this.#requete(`files/${id}`, { alt: "media" })).arrayBuffer());
   }
 
   // Les droits d'un fichier, page par page (100 au plus par page)
@@ -120,7 +132,7 @@ export class ClientDrive {
     const droits: Permission[] = [];
     let page: string | undefined;
     do {
-      const reponse = await this.#get(`files/${id}/permissions`, {
+      const reponse = await this.#requete(`files/${id}/permissions`, {
         fields: "nextPageToken,permissions(id,type,role,emailAddress,domain,deleted)",
         pageSize: "100",
         ...(page && { pageToken: page }),
@@ -135,7 +147,46 @@ export class ClientDrive {
   // Leçon 4 : le repère de départ des changements, à demander avant de tout lister, pour ne rien perdre de ce qui change
   // pendant la synchronisation complète
   async jetonDeDepart(): Promise<string> {
-    const lu = (await (await this.#get("changes/startPageToken")).json()) as { startPageToken: string };
+    const lu = (await (await this.#requete("changes/startPageToken")).json()) as { startPageToken: string };
     return lu.startPageToken;
+  }
+
+  // Leçon 4 : les changements depuis un repère, du plus ancien au plus récent, page après page ; à la dernière page,
+  // newStartPageToken, le repère de la prochaine fois. includeRemoved : aussi les fichiers supprimés ou devenus invisibles
+  async changements(depuis: string): Promise<{ changements: Changement[]; prochain: string }> {
+    const changements: Changement[] = [];
+    let page = depuis;
+    for (;;) {
+      const reponse = await this.#requete("changes", {
+        pageToken: page,
+        fields: `nextPageToken,newStartPageToken,changes(fileId,removed,time,file(${CHAMPS_FICHIER}))`,
+        pageSize: "1000",
+        includeRemoved: "true",
+        includeItemsFromAllDrives: "true",
+      });
+      const lu = (await reponse.json()) as { changes: Changement[]; nextPageToken?: string; newStartPageToken?: string };
+      changements.push(...lu.changes);
+      if (lu.newStartPageToken) return { changements, prochain: lu.newStartPageToken };
+      if (!lu.nextPageToken) throw new Error("Drive : ni page suivante ni nouveau repère");
+      page = lu.nextPageToken;
+    }
+  }
+
+  // Leçon 4 : demander à Drive de prévenir une adresse HTTPS publique à chaque changement, pendant une semaine au plus.
+  // secret : renvoyé par Drive avec chaque notification, il prouve qu'elle vient bien de lui
+  async surveiller(depuis: string, canal: { id: string; adresse: string; secret: string; jours?: number }): Promise<Canal> {
+    const expiration = String(Date.now() + Math.min(canal.jours ?? 7, 7) * 86_400_000 - 60_000);
+    const reponse = await this.#requete("changes/watch", { pageToken: depuis, includeRemoved: "true", includeItemsFromAllDrives: "true" }, {
+      id: canal.id,
+      type: "web_hook",
+      address: canal.adresse,
+      token: canal.secret,
+      expiration,
+    });
+    return (await reponse.json()) as Canal;
+  }
+
+  async arreterLaSurveillance(canal: Pick<Canal, "id" | "resourceId">) {
+    await this.#requete("channels/stop", {}, { id: canal.id, resourceId: canal.resourceId });
   }
 }
