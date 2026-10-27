@@ -10,16 +10,18 @@ import { pdfVersMarkdown } from "./pdf.ts";
 import { chargerTickets, texteDuTicket } from "./tickets.ts";
 
 // Les dossiers du corpus à indexer. Les soldes de congés, en SQL, serviront au chapitre 10. Chapitre 12 : scans, où
-// npm run scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici)
-const DOSSIERS = ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets", "scans"];
+// npm run scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici).
+// Chapitre 16 : drive, le miroir d'un dossier Google Drive, qu'écrit npm run drive
+const DOSSIERS = ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets", "scans", "drive"];
+const FACULTATIFS = ["scans", "drive"];
 const FORMATS = [".pdf", ".html", ".md", ".json"];
 
 export async function listerFichiers(racine = "corpus"): Promise<string[]> {
   const fichiers: string[] = [];
   for (const dossier of DOSSIERS) {
-    // Un corpus sans document scanné n'a pas de dossier scans ; les autres dossiers, eux, sont obligatoires
+    // Un corpus sans document scanné n'a pas de dossier scans, ni de dossier drive sans Drive ; les autres sont obligatoires
     const noms = await readdir(join(racine, dossier)).catch((erreur) => {
-      if (dossier === "scans" && erreur.code === "ENOENT") return [];
+      if (FACULTATIFS.includes(dossier) && erreur.code === "ENOENT") return [];
       throw erreur;
     });
     for (const nom of noms.sort()) {

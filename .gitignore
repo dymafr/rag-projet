@@ -12,3 +12,5 @@ web/dist/
 # Chapitre 15, leçon 5 : les secrets et la configuration de production
 secrets/
 .env.production
+# Chapitre 16 : le miroir de Google Drive, réécrit à chaque synchronisation (son état est dans donnees/drive.json)
+corpus/drive/

@@ -1,6 +1,7 @@
 // Tests du modèle de document commun et du dédoublonnage. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { charger, listerFichiers } from "../src/ingestion/chargeurs.ts";
 import { dedoublonner, empreinte, normaliser, type Document } from "../src/ingestion/document.ts";
 import { htmlVersMarkdown } from "../src/ingestion/html.ts";
@@ -36,7 +37,9 @@ test("une page enregistrée deux fois, avec un autre menu, a la même empreinte 
 });
 
 test("tout le corpus se charge : 16 PDF, 15 pages, la FAQ, 95 tickets et la note scannée, sans doublon", async () => {
-  const documents = (await Promise.all((await listerFichiers()).map(charger))).flat();
+  // Sans le miroir de Drive (chapitre 16) : il n'existe que là où on a synchronisé un dossier
+  const fichiers = (await listerFichiers()).filter((f) => !f.startsWith(join("corpus", "drive")));
+  const documents = (await Promise.all(fichiers.map(charger))).flat();
   assert.equal(documents.length, 16 + 15 + 1 + 95 + 1); // + la note de service scannée et transcrite (chapitre 12)
   assert.equal(dedoublonner(documents).doublons.length, 0);
   const frais = documents.find((d) => d.id === "POL-NF-01")!;
