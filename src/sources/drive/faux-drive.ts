@@ -19,6 +19,8 @@ export class FauxDrive {
   pannes = 0; // les prochaines requêtes qui échoueront par un 429, comme un quota dépassé
   taillePage = 1000; // plus petit pour voir la pagination
   requetes = 0;
+  droitsLisibles = true; // false : le compte ne voit pas les partages (403), comme un compte qui ne peut pas partager
+  quotaDesDroits = false; // true : la liste des partages répond 403 userRateLimitExceeded, un quota dépassé qui dure
 
   readonly jeton: string; // le seul jeton d'accès accepté
   constructor(jeton = "jeton-de-test") {
@@ -91,6 +93,11 @@ export class FauxDrive {
   retirerPartage(id: string, email: string) {
     const e = this.#elements.get(id)!;
     e.droits = e.droits.filter((d) => d.emailAddress !== email);
+    this.#noter(id);
+  }
+  retirerDomaine(id: string) {
+    const e = this.#elements.get(id)!;
+    e.droits = e.droits.filter((d) => d.type !== "domain");
     this.#noter(id);
   }
   deplacer(id: string, parent: string) {
@@ -187,6 +194,8 @@ export class FauxDrive {
     const e = m && vu(m[1]);
     if (!m || !e) return erreur(404, "notFound", `File not found: ${m?.[1] ?? chemin}.`);
     if (m[2] === "/permissions") {
+      if (!this.droitsLisibles) return erreur(403, "insufficientFilePermissions", `The user does not have sufficient permissions for file ${e.id}.`);
+      if (this.quotaDesDroits) return erreur(403, "userRateLimitExceeded", "User Rate Limit Exceeded");
       const { elements, suivant } = this.#page(e.droits, p.get("pageToken"), Math.min(Number(p.get("pageSize") ?? 100), this.taillePage));
       return json(200, { permissions: elements, ...(suivant && { nextPageToken: suivant }) });
     }

@@ -9,12 +9,8 @@ import type { ConfigDrive } from "./config.ts";
 import type { EtatDrive } from "./etat.ts";
 import { ecrireDansLeMiroir, idDuDocument, MIROIR, metadonneesDrive, retirerDuMiroir } from "./miroir.ts";
 
-// Le niveau d'accès d'un fichier dans Rhéa, ou la raison de ne pas le prendre
+// Le niveau d'accès d'un fichier dans Rhéa, ou la raison de ne pas le prendre : il vient de ses droits (droits.ts)
 export type Acces = (fichier: FichierDrive) => Promise<{ niveau: Metadonnees["acces"] } | { refus: string }>;
-
-// En attendant la leçon 3, qui lit les droits de chaque fichier : tout document de Drive est réservé au service RH, le
-// niveau le plus fermé. Un fichier dont on ignore qui peut le lire ne s'ouvre pas à tous par défaut
-export const accesProvisoire: Acces = async () => ({ niveau: "rh" });
 
 export type Bilan = { ajoutes: string[]; modifies: string[]; retires: string[]; ignores: string[]; refuses: string[]; erreurs: string[]; inchanges: number };
 export const bilanVide = (): Bilan => ({ ajoutes: [], modifies: [], retires: [], ignores: [], refuses: [], erreurs: [], inchanges: 0 });
@@ -26,6 +22,9 @@ export type Synchronisation = {
   acces: Acces;
   enregistrer: (etat: EtatDrive) => Promise<void>;
   racine?: string; // le miroir ; corpus/drive par défaut
+  // Relire chaque fichier, même inchangé : après un changement de la traduction des droits ou de config/drive.json, que
+  // la version des fichiers ne reflète pas
+  relire?: boolean;
 };
 
 const existe = (chemin: string) => access(chemin).then(() => true, () => false);
@@ -44,13 +43,17 @@ function sousDossier(etat: EtatDrive, dossier: string): string | null {
 // Un fichier : le relire s'il a changé, puis l'écrire dans le miroir, ou l'en retirer s'il n'a plus sa place dans Rhéa
 export async function traiter(s: Synchronisation, fichier: FichierDrive, dossier: string, bilan: Bilan) {
   const connu = s.etat.fichiers[fichier.id];
-  if (connu && connu.version === fichier.version && connu.dossier === dossier && (connu.chemin === null || (await existe(connu.chemin)))) {
+  if (!s.relire && connu && connu.version === fichier.version && connu.dossier === dossier && (connu.chemin === null || (await existe(connu.chemin)))) {
     bilan.inchanges++;
     return;
   }
   const suivi = { document: idDuDocument(fichier.id), nom: fichier.name, mimeType: fichier.mimeType, version: fichier.version ?? "", dossier };
   const ecarter = async (raison: string, liste: string[]) => {
-    if (connu?.chemin) await retirerDuMiroir(connu.chemin);
+    // Il était dans le miroir : il en sort, c'est un retrait. Le compter, sinon rien ne réindexe et il reste dans l'index
+    if (connu?.chemin) {
+      await retirerDuMiroir(connu.chemin);
+      bilan.retires.push(`${connu.document} ${connu.nom}`);
+    }
     s.etat.fichiers[fichier.id] = { ...suivi, chemin: null, acces: null, refus: raison };
     liste.push(`${fichier.name} : ${raison}`);
   };

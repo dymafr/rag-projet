@@ -14,3 +14,5 @@ secrets/
 .env.production
 # Chapitre 16 : le miroir de Google Drive, réécrit à chaque synchronisation (son état est dans donnees/drive.json)
 corpus/drive/
+# Leçon 3 : la configuration Drive d'un compte de test (ses Google Groupes), à côté de config/drive.json
+config/*.local.json

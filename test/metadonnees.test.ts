@@ -1,6 +1,7 @@
 // Tests des métadonnées. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { join } from "node:path";
 import { charger, listerFichiers } from "../src/ingestion/chargeurs.ts";
 import { detecterLangue, lierVersions, lireBalisesMeta, valider } from "../src/ingestion/metadonnees.ts";
 
@@ -34,7 +35,9 @@ test("la langue d'un ticket est détectée", () => {
 });
 
 test("tout le corpus a des métadonnées valides, et l'accord de 2023 sait qu'il est remplacé", async () => {
-  const documents = (await Promise.all((await listerFichiers()).map(charger))).flat();
+  // Sans le miroir de Drive (chapitre 16) : il n'existe que là où on a synchronisé un dossier
+  const fichiers = (await listerFichiers()).filter((f) => !f.startsWith(join("corpus", "drive")));
+  const documents = (await Promise.all(fichiers.map(charger))).flat();
   lierVersions(documents);
   const parId = new Map(documents.map((d) => [d.id, d]));
   assert.equal(parId.size, documents.length); // aucun identifiant en double

@@ -7,7 +7,7 @@ import type { Permission } from "./api.ts";
 import type { FauxDrive } from "./faux-drive.ts";
 
 export const DOMAINE = "kalyo.example";
-export const GROUPES = { tous: `salaries@${DOMAINE}`, manager: `managers@${DOMAINE}`, rh: `rh@${DOMAINE}` };
+export const GROUPES = { salarie: `salaries@${DOMAINE}`, manager: `managers@${DOMAINE}`, rh: `rh@${DOMAINE}` };
 
 type Droit = Omit<Permission, "id">;
 // Le propriétaire d'un fichier est toujours une personne : celle qui l'a créé
@@ -163,7 +163,7 @@ export function scenarioKalyo(drive: FauxDrive) {
     rh,
     faq,
     parrainage: drive.doc("Parrainage des nouveaux arrivants", politiques, PARRAINAGE, [...base, domaine]),
-    solidaire: drive.doc("Journée solidaire", politiques, JOURNEE_SOLIDAIRE, [...base, groupe(GROUPES.tous)]),
+    solidaire: drive.doc("Journée solidaire", politiques, JOURNEE_SOLIDAIRE, [...base, groupe(GROUPES.salarie)]),
     livret: drive.pdf("Livret d'accueil.pdf", politiques, LIVRET, [...base, domaine]),
     recadrage: drive.doc("Conduire un entretien de recadrage", managers, RECADRAGE, [...base, groupe(GROUPES.manager), groupe(GROUPES.rh)]),
     primes: drive.doc("Enveloppe des primes d'équipe 2027 (brouillon)", racine, PRIMES_BROUILLON, [...base, groupe(GROUPES.manager, "writer")]),

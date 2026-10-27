@@ -1,17 +1,19 @@
 // Synchroniser le dossier Google Drive de Kalyo avec le corpus de Rhéa (chapitre 16). Le miroir s'écrit dans corpus/drive ;
 // ensuite, l'ingestion, le découpage et l'indexation habituels (npm run tache -- reindexer, ou --reindexer ici)
-// Lancement : npm run drive -- synchroniser [--reindexer]   tout le dossier (leçon 2)
+// Lancement : npm run drive -- synchroniser [--reindexer]   tout le dossier (leçon 2) ; --relire : même les fichiers
+//             inchangés (après avoir modifié config/drive.json, leçon 3)
 //             npm run drive -- etat                         ce que Rhéa sait du dossier
 // Le vrai Drive : GOOGLE_APPLICATION_CREDENTIALS (le fichier de clé du compte de service) et DRIVE_DOSSIER.
 // Le faux Drive des démonstrations (npm run drive:faux) : DRIVE_ADRESSE=http://127.0.0.1:4555
 import { parseArgs } from "node:util";
 import { ClientDrive } from "../sources/drive/api.ts";
 import { lireConfigDrive } from "../sources/drive/config.ts";
+import { accesParLesDroits } from "../sources/drive/droits.ts";
 import { enregistrerEtat, lireEtat } from "../sources/drive/etat.ts";
 import { jetonDuCompteDeService } from "../sources/drive/jeton.ts";
-import { accesProvisoire, synchroniserTout, type Bilan } from "../sources/drive/synchroniser.ts";
+import { synchroniserTout, type Bilan } from "../sources/drive/synchroniser.ts";
 
-const { values, positionals } = parseArgs({ allowPositionals: true, options: { reindexer: { type: "boolean", default: false } } });
+const { values, positionals } = parseArgs({ allowPositionals: true, options: { reindexer: { type: "boolean", default: false }, relire: { type: "boolean", default: false } } });
 const [commande] = positionals;
 const config = await lireConfigDrive();
 const etat = await lireEtat(config.dossier);
@@ -22,13 +24,13 @@ if (commande === "etat") {
   for (const f of fichiers) console.log(`  ${f.document}  ${(f.acces ?? "—").padEnd(7)} v${f.version.padEnd(4)} ${f.nom}${f.refus ? `  (écarté : ${f.refus})` : ""}`);
   process.exit(0);
 }
-if (commande !== "synchroniser") throw new Error("Attendu : npm run drive -- synchroniser [--reindexer] | etat");
+if (commande !== "synchroniser") throw new Error("Attendu : npm run drive -- synchroniser [--reindexer] [--relire] | etat");
 
 // Le faux Drive accepte un jeton de test ; le vrai, celui du compte de service
 const jeton = process.env.DRIVE_ADRESSE ? async () => process.env.DRIVE_JETON ?? "jeton-de-test" : jetonDuCompteDeService();
 const client = new ClientDrive({ jeton, ...(process.env.DRIVE_ADRESSE && { adresse: process.env.DRIVE_ADRESSE }) });
 const debut = performance.now();
-const bilan = await synchroniserTout({ client, config, etat, acces: accesProvisoire, enregistrer: (e) => enregistrerEtat(e) });
+const bilan = await synchroniserTout({ client, config, etat, acces: accesParLesDroits(client, config), enregistrer: (e) => enregistrerEtat(e), relire: values.relire });
 afficher(bilan);
 console.log(`Synchronisé en ${((performance.now() - debut) / 1000).toFixed(1)} s`);
 

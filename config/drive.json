@@ -2,5 +2,7 @@
   "dossier": "",
   "types": { "Politiques": "politique", "Accords": "accord", "Managers": "politique", "RH": "politique", "FAQ": "faq", "Intranet": "intranet" },
   "typeParDefaut": "intranet",
-  "sites": ["lyon", "nantes"]
+  "sites": ["lyon", "nantes"],
+  "domaine": "kalyo.example",
+  "groupes": { "salarie": "salaries@kalyo.example", "manager": "managers@kalyo.example", "rh": "rh@kalyo.example" }
 }
