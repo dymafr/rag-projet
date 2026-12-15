@@ -55,7 +55,12 @@ export function numeroter(texte: string, sources: Source[], lien: (document: str
 
 // Le texte du brouillon : une salutation, la réponse de Rhéa, ses sources (avec le lien Drive quand il y en a un), la
 // signature du service, et une phrase qui dit qu'un assistant l'a préparée
+// La salutation que le LLM écrit parfois lui-même (« Bonjour Morgane, ») : le brouillon a déjà la sienne (mesuré avec
+// gemma4 sous Ollama, le 15/12/2026 : « Bonjour Morgane, » deux fois)
+const SALUTATION = /^\s*(bonjour|bonsoir|hello)\b[^\n.?]{0,40}[,!]?[ \t]*\n+/i;
+
 export function rediger(prenom: string, texte: string, sources: SourceDuBrouillon[], signature: string): string {
+  texte = texte.replace(SALUTATION, "");
   const lignes = sources.map((s) => `[${s.numero}] ${s.titre} (${s.document})${s.lien ? `\n    ${s.lien}` : ""}`);
   return [`Bonjour ${prenom},`, texte.trim(), ...(lignes.length ? [`Sources :\n${lignes.join("\n")}`] : []), `Bien cordialement,\n${signature}`, "Réponse préparée avec Rhéa, l'assistant RH de Kalyo, et relue par le service RH."].join("\n\n");
 }

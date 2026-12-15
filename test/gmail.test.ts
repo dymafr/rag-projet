@@ -97,6 +97,13 @@ test("une réponse entre dans le fil : même sujet, In-Reply-To et References, t
   assert.equal(texte, "Bonjour Éric,\n\n45 € par personne à Paris [1].");
 });
 
+test("le brouillon n'a qu'une salutation, même quand le LLM en écrit une", () => {
+  const brouillon = rediger("Morgane", "Bonjour Morgane,\n\nTrois jours par semaine [1].", [], "Le service RH de Kalyo");
+  assert.equal(brouillon.match(/Bonjour/g)?.length, 1);
+  assert.ok(brouillon.startsWith("Bonjour Morgane,\n\nTrois jours par semaine [1]."));
+  assert.ok(rediger("Morgane", "Bonjour, une phrase sur la même ligne.", [], "RH").includes("Bonjour, une phrase sur la même ligne.")); // pas une salutation seule
+});
+
 test("les citations deviennent des numéros, une source par document, avec le lien Drive quand il y en a un", () => {
   const { texte, sources } = numeroter(REPONSES("télétravail").texte, REPONSES("télétravail").sources, () => null);
   assert.equal(texte, "Trois jours par semaine [1], avec un jour commun à l'équipe [1] [2].");
