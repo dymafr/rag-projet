@@ -4,7 +4,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { config } from "../config.ts";
 import type { Usage } from "../llm.ts";
-import { conseilOllama, ollama } from "../ollama.ts";
+import { conseilFenetre, conseilOllama, fenetreDOllama, ollama, verifierFenetre } from "../ollama.ts";
 import { repondreAvecClaude, streamerAvecClaude } from "./claude.ts";
 import { repondreAvecResponses, streamerAvecResponses, type Reglages } from "./openai.ts";
 import type { PromptAugmente } from "./prompt.ts";
@@ -22,9 +22,17 @@ export const LOCAL: Reglages = { temperature: 0, reasoning: { effort: "none" }, 
 
 // Le conseil d'Ollama (« Ollama est-il lancé ? ») ne vaut que pour une erreur de son API : serveur arrêté, modèle absent.
 // Une réponse coupée ou refusée, que signale openai.ts, garde son propre message
+// Chapitre 16 : une question trop longue pour la fenêtre de contexte d'Ollama a son propre conseil
 export function conseilSiErreurOllama(erreur: Error): never {
+  if (erreur instanceof OpenAI.APIError && /context size|context length/i.test(erreur.message)) conseilFenetre(erreur);
   if (erreur instanceof OpenAI.APIError) conseilOllama(erreur);
   throw erreur;
+}
+
+// Chapitre 16 : une réponse d'Ollama qui a rempli sa fenêtre de contexte est coupée, même « completed » ; on la refuse
+export async function verifierLaFenetreDOllama<T extends { usage: Usage }>(reponse: T, modele = config.LLM_MODEL): Promise<T> {
+  verifierFenetre(reponse.usage, await fenetreDOllama(modele));
+  return reponse;
 }
 
 export function creerGenerateur(): Generateur {
@@ -33,16 +41,20 @@ export function creerGenerateur(): Generateur {
     return (prompt, json) => repondreAvecResponses(client, config.LLM_MODEL, prompt, {}, json);
   }
   if (config.LLM_PROVIDER === "ollama") {
-    return (prompt, json) => repondreAvecResponses(ollama, config.LLM_MODEL, prompt, LOCAL, json).catch(conseilSiErreurOllama);
+    return (prompt, json) => repondreAvecResponses(ollama, config.LLM_MODEL, prompt, LOCAL, json).then((r) => verifierLaFenetreDOllama(r), conseilSiErreurOllama);
   }
   const client = new Anthropic(); // lit ANTHROPIC_API_KEY dans l'environnement
   return (prompt, json) => repondreAvecClaude(client, config.LLM_MODEL, prompt, json);
 }
 
 // Avec Ollama, en flux comme en mode simple : le conseil s'ajoute au message d'une erreur de son API
+// Chapitre 16 : la fin du flux dit les jetons consommés ; une réponse qui a rempli la fenêtre devient une erreur
 async function* avecConseilOllama(flux: AsyncGenerator<Morceau>): AsyncGenerator<Morceau> {
   try {
-    yield* flux;
+    for await (const morceau of flux) {
+      if (morceau.type === "fin") await verifierLaFenetreDOllama(morceau);
+      yield morceau;
+    }
   } catch (erreur) {
     conseilSiErreurOllama(erreur as Error);
   }

@@ -3,7 +3,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 import { config } from "../config.ts";
-import { conseilSiErreurOllama, LOCAL } from "../generation/generateur.ts";
+import { conseilSiErreurOllama, LOCAL, verifierLaFenetreDOllama } from "../generation/generateur.ts";
 import type { Usage } from "../llm.ts";
 import { ollama } from "../ollama.ts";
 import type { Resultat } from "../recherche/vectorielle.ts";
@@ -33,7 +33,8 @@ export function creerLlmAgent(modele = config.LLM_MODEL, fournisseur = config.LL
   if (fournisseur === "openai") return agentResponses(new OpenAI(), modele, { include: ["reasoning.encrypted_content"] });
   if (fournisseur === "ollama") {
     const llm = agentResponses(ollama, modele, LOCAL);
-    return (systeme, messages, outils, options) => llm(systeme, messages, outils, options).catch(conseilSiErreurOllama);
+    // Chapitre 16 : chaque tour vérifie qu'il n'a pas rempli la fenêtre de contexte d'Ollama (une réponse coupée en plein mot)
+    return (systeme, messages, outils, options) => llm(systeme, messages, outils, options).then((r) => verifierLaFenetreDOllama(r, modele), conseilSiErreurOllama);
   }
   return agentClaude(new Anthropic(), modele);
 }
