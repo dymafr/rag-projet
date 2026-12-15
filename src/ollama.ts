@@ -34,7 +34,8 @@ export async function fenetreDOllama(modele: string, adresse = config.OLLAMA_BAS
   try {
     const reponse = await fetch(new URL("/api/ps", adresse), { signal: AbortSignal.timeout(2000) });
     const { models = [] } = (await reponse.json()) as { models?: { name: string; model: string; context_length?: number }[] };
-    const charge = models.find((m) => m.name === modele || m.model === modele);
+    const nom = modele.includes(":") ? modele : `${modele}:latest`; // Ollama liste « gemma4 » sous « gemma4:latest »
+    const charge = models.find((m) => m.name === nom || m.model === nom);
     if (!charge?.context_length) return null;
     fenetres.set(modele, { fenetre: charge.context_length, lue: Date.now() });
     if (charge.context_length < FENETRE_CONSEILLEE && !averti) {

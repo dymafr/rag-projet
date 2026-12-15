@@ -24,7 +24,7 @@ test("la fenêtre se lit dans /api/ps, pour le modèle chargé ; Ollama muet ou 
   const appels: string[] = [];
   const ollama = http.createServer((req, res) => {
     appels.push(req.url ?? "");
-    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ models: [{ name: "gemma4:e4b", model: "gemma4:e4b", context_length: 4096 }] }));
+    res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ models: [{ name: "gemma4:e4b", model: "gemma4:e4b", context_length: 4096 }, { name: "mistral:latest", model: "mistral:latest", context_length: 8192 }] }));
   });
   await new Promise<void>((pret) => ollama.listen(0, "127.0.0.1", pret));
   t.after(() => ollama.close());
@@ -35,6 +35,7 @@ test("la fenêtre se lit dans /api/ps, pour le modèle chargé ; Ollama muet ou 
   assert.equal(await fenetreDOllama("gemma4:e4b", adresse), 4096); // gardée une minute : une seule lecture
   assert.equal(appels.length, 1);
   assert.match(String(avertissements[0]), /fenêtre de 4096 jetons/);
+  assert.equal(await fenetreDOllama("mistral", adresse), 8192); // sans étiquette : « latest », comme Ollama
   assert.equal(await fenetreDOllama("qwen3:8b", adresse), null);
   assert.equal(await fenetreDOllama("gemma4:e4b-x", "http://127.0.0.1:9"), null);
 });
