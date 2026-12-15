@@ -4,7 +4,7 @@
 // avec son matricule : mêmes droits, mêmes citations que dans l'interface. La réponse devient un brouillon dans le fil,
 // sources et liens Drive en bas, et le fil reçoit le libellé « brouillon prêt ». Rien ne part : un humain relit, corrige
 // s'il le faut, et envoie lui-même. Jamais d'envoi automatique
-import type { Rhea, Source } from "../../api/client.ts";
+import { ErreurDeRhea, type Rhea, type Source } from "../../api/client.ts";
 import { TOURS, type Echange } from "../../recherche/conversation.ts";
 import { ErreurGmail, type ClientGmail, type Message } from "./api.ts";
 import type { ConfigGmail } from "./config.ts";
@@ -134,9 +134,18 @@ export async function preparerLesBrouillons(p: Preparation): Promise<BilanGmail>
           const question = questionDu(dernier);
           // Une action (ouvrir une demande dans l'espace RH) demande l'accord du salarié, que personne ne peut donner ici :
           // refusée. Le brouillon dira qu'elle n'est pas faite ; l'humain qui relit décidera
-          const reponse = await p.rhea.poser(salarie.matricule, question, historiqueDu(messages, p.etat.boite!), (confirmation) => {
-            p.rhea.confirmer(salarie.matricule, confirmation, false).catch(() => {});
-          });
+          let reponse: Awaited<ReturnType<Rhea["poser"]>>;
+          try {
+            reponse = await p.rhea.poser(salarie.matricule, question, historiqueDu(messages, p.etat.boite!), (confirmation) => {
+              p.rhea.confirmer(salarie.matricule, confirmation, false).catch(() => {});
+            });
+          } catch (erreur) {
+            // Rhéa n'a pas pu répondre à cette question (sa réponse a échoué) : notée, le fil sera repris au passage suivant.
+            // Le serveur injoignable, lui, arrête le passage (ci-dessous)
+            if (!(erreur instanceof ErreurDeRhea)) throw erreur;
+            bilan.erreurs.push(`${id} ${sujet} : Rhéa n'a pas pu répondre (${erreur.message}), repris au passage suivant`);
+            continue;
+          }
           if (reponse.degradee) {
             // Aucun LLM n'a répondu : pas de brouillon fait de passages bruts ; le fil sera repris au passage suivant
             bilan.reportes.push(`${id} ${sujet} : Rhéa n'a pas pu rédiger (mode dégradé), repris au passage suivant`);

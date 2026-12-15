@@ -10,6 +10,10 @@ export type Source = { id: string; document: string; titre: string };
 // degradee : aucun LLM n'a répondu, le texte n'est qu'un message d'excuse et des passages (chapitre 15, leçon 3)
 export type Reponse = { texte: string; sources: Source[]; observation?: string; degradee: boolean };
 
+// Rhéa a reçu la question mais n'a pas pu y répondre (événement erreur du flux, ou un refus 4xx) : une erreur de cette
+// question, pas du serveur. Chapitre 16 : la préparation des brouillons la note et passe au fil suivant
+export class ErreurDeRhea extends Error {}
+
 // Ce dont un programme a besoin de Rhéa : poser une question (avec la demande d'accord avant une action), confirmer, noter
 export type Rhea = {
   poser: (matricule: string, question: string, historique: Echange[], confirmer: (id: string, action: string) => void) => Promise<Reponse>;
@@ -43,7 +47,8 @@ export function rheaParHttp(adresse: string): Rhea {
       const reponse = await envoyer("/ask", matricule, { question, historique });
       if (!reponse.ok || !reponse.body) {
         const { erreur } = (await reponse.json().catch(() => ({}))) as { erreur?: string };
-        throw new Error(erreur ?? `Rhéa a répondu ${reponse.status}`);
+        const message = erreur ?? `Rhéa a répondu ${reponse.status}`;
+        throw reponse.status >= 400 && reponse.status < 500 ? new ErreurDeRhea(message) : new Error(message);
       }
       const lue: Reponse = { texte: "", sources: [], degradee: false };
       for await (const { nom, donnees } of evenements(reponse.body)) {
@@ -51,7 +56,7 @@ export function rheaParHttp(adresse: string): Rhea {
         else if (nom === "sources") lue.sources = donnees.citees.map(({ id, document, titre }: Source) => ({ id, document, titre }));
         else if (nom === "confirmation") confirmer(donnees.id, donnees.action);
         else if (nom === "fin") Object.assign(lue, { observation: donnees.observation, degradee: donnees.degrade === true });
-        else if (nom === "erreur") throw new Error(donnees.message);
+        else if (nom === "erreur") throw new ErreurDeRhea(donnees.message);
       }
       return lue;
     },

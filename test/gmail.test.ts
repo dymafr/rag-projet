@@ -8,7 +8,7 @@ import http from "node:http";
 import type { AddressInfo } from "node:net";
 import { PGlite } from "@electric-sql/pglite";
 import { OAuth2Client } from "google-auth-library";
-import { rheaParHttp, type Reponse, type Rhea } from "../src/api/client.ts";
+import { ErreurDeRhea, rheaParHttp, type Reponse, type Rhea } from "../src/api/client.ts";
 import { ADRESSES, associerAdresse, matriculeDeLAdresse } from "../src/rh/adresses.ts";
 import { liensDrive } from "../src/sources/drive/liens.ts";
 import { ClientDrive } from "../src/sources/drive/api.ts";
@@ -372,4 +372,23 @@ test("une boîte ou un Drive qui ne répondent plus : l'appel échoue au bout du
   // Un serveur arrêté : une erreur de réseau, statut 0 aussi
   const ferme = new ClientGmail({ jeton: async () => "j", adresse: "http://127.0.0.1:9", delai: 1000 });
   await assert.rejects(ferme.adresse(), (e: unknown) => e instanceof ErreurGmail && e.statut === 0 && e.raison === "reseau");
+});
+
+// Une question à laquelle Rhéa n'a pas pu répondre (sa réponse a échoué) : notée, le passage continue avec les autres fils
+test("une réponse de Rhéa en échec n'arrête pas le passage : le fil est noté et repris au passage suivant", async (t) => {
+  const { gmail, ids, client } = await boite(t);
+  let echoue = true;
+  const { rhea } = fausseRhea(REPONSES);
+  const poser = rhea.poser;
+  rhea.poser = async (matricule, question, historique, confirmer) => {
+    if (echoue && question.includes("télétravail")) throw new ErreurDeRhea("Rhéa n'a pas pu terminer sa réponse.");
+    return poser(matricule, question, historique, confirmer);
+  };
+  const p = preparation(client, rhea);
+  const bilan = await preparerLesBrouillons(p);
+  assert.deepEqual(bilan.erreurs, [`${ids.teletravail.fil} Jours de télétravail : Rhéa n'a pas pu répondre (Rhéa n'a pas pu terminer sa réponse.), repris au passage suivant`]);
+  assert.equal(bilan.brouillons.length, 1); // le parrainage, lui, a son brouillon
+  echoue = false;
+  assert.equal((await preparerLesBrouillons(p)).brouillons.length, 1); // le télétravail, au passage suivant
+  assert.equal(gmail.envoisRefuses, 0);
 });
