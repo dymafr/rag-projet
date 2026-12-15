@@ -61,7 +61,7 @@ export function questionDu(message: Message, max = 1000): string {
 }
 
 // Un en-tête qui contient autre chose que de l'ASCII (un sujet accentué) s'encode en « mot encodé » (RFC 2047)
-const motEncode = (texte: string) => (/^[\x20-\x7e]*$/.test(texte) ? texte : `=?UTF-8?B?${Buffer.from(texte, "utf8").toString("base64")}?=`);
+export const motEncode = (texte: string) => (/^[\x20-\x7e]*$/.test(texte) ? texte : `=?UTF-8?B?${Buffer.from(texte, "utf8").toString("base64")}?=`);
 
 export type Reponse = { a: string; sujet: string; enReponseA: string; references: string; texte: string };
 
@@ -81,9 +81,11 @@ export function reponseA(message: Message, texte: string): Reponse {
 
 // Le message au format RFC 2822, en base64url : ce que drafts.create attend dans raw. Le texte en UTF-8, encodé en base64,
 // en lignes de 76 caractères : il passe tel quel, accents et symboles compris
-export function enRaw(r: Reponse): string {
+// entetes : ceux d'un message entier, pour un courriel inséré dans la boîte (From, Date, Message-ID ; exemples.ts)
+export function enRaw(r: Reponse, entetes: Record<string, string> = {}): string {
   const corps = Buffer.from(r.texte.replace(/\r?\n/g, "\r\n"), "utf8").toString("base64").replace(/.{76}/g, "$&\r\n");
   const lignes = [
+    ...Object.entries(entetes).map(([nom, valeur]) => `${nom}: ${valeur}`),
     `To: ${r.a}`,
     `Subject: ${motEncode(r.sujet)}`,
     ...(r.enReponseA ? [`In-Reply-To: ${r.enReponseA}`, `References: ${r.references}`] : []),

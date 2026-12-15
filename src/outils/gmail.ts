@@ -5,6 +5,8 @@
 //             npm run gmail -- preparer                     un passage : un brouillon par question nouvelle
 //             npm run gmail -- etat                         ce que Rhéa sait de la boîte
 //             npm run gmail -- adresse <email> <matricule>  ajouter une adresse à l'annuaire (un compte de test)
+//             npm run gmail -- exemples                     insérer dix questions d'exemple (libellé RH), sans doublon
+//             npm run gmail -- exemples retirer             les mettre à la corbeille, avec leurs fils
 // Le vrai Gmail : secrets/gmail-client.json (le client OAuth) et secrets/gmail-jeton.json (écrit par autoriser).
 // Le faux Gmail des démonstrations (npm run gmail:faux) : GMAIL_ADRESSE=http://127.0.0.1:4556. RHEA_ADRESSE : l'adresse
 // du serveur de Rhéa (par défaut http://127.0.0.1:3000)
@@ -24,6 +26,7 @@ import { liensDrive } from "../sources/drive/liens.ts";
 import { ClientGmail } from "../sources/gmail/api.ts";
 import { lireConfigGmail } from "../sources/gmail/config.ts";
 import { enregistrerEtatGmail, lireEtatGmail } from "../sources/gmail/etat.ts";
+import { EXEMPLES, insererLesExemples, retirerLesExemples } from "../sources/gmail/exemples.ts";
 import { autoriser, jetonGmail } from "../sources/gmail/jeton.ts";
 import { preparerLesBrouillons, type BilanGmail } from "../sources/gmail/preparer.ts";
 
@@ -44,11 +47,24 @@ try {
     const fils = Object.entries(etat.fils);
     console.log(`Boîte ${etat.boite ?? "pas encore lue"} : ${fils.length} fil(s) suivis`);
     for (const [id, f] of fils) console.log(`  ${id}  ${f.etat.padEnd(9)} ${f.sujet ?? ""}${f.raison ? `  (${f.raison})` : ""}`);
+  } else if (commande === "exemples") {
+    // Des courriels insérés dans la boîte (users.messages.insert), jamais envoyés : la boîte de test se remplit sans filtre
+    const client = await clientGmail();
+    if (args[0] === "retirer") {
+      const { retires } = await retirerLesExemples(client);
+      for (const r of retires) console.log(`  corbeille  ${r}`);
+      console.log(`${retires.length} fil(s) d'exemple à la corbeille (récupérables 30 jours dans Gmail)`);
+    } else {
+      const config = await lireConfigGmail();
+      const { inseres, deja } = await insererLesExemples(client, config.libelle);
+      for (const r of inseres) console.log(`  inséré    ${r}`);
+      if (deja.length) console.log(`  déjà là   ${deja.map((d) => d.split(" ")[0]).join(", ")}`);
+      console.log(`${inseres.length} exemple(s) inséré(s) sous le libellé ${config.libelle}, ${deja.length} déjà dans la boîte (sur ${EXEMPLES.length})`);
+    }
   } else if (commande === "preparer") {
     const debut = performance.now();
     const config = await lireConfigGmail();
-    const jeton = process.env.GMAIL_ADRESSE ? async () => process.env.GMAIL_JETON_DE_TEST ?? "jeton-de-test" : await jetonGmail();
-    const client = new ClientGmail({ jeton, ...(process.env.GMAIL_ADRESSE && { adresse: process.env.GMAIL_ADRESSE }) });
+    const client = await clientGmail();
     const drive = await readFile(ETAT_DRIVE, "utf8").then((t) => JSON.parse(t) as EtatDrive, () => null); // pas de Drive : pas de liens
     const etat = await lireEtatGmail();
     const bilan = await preparerLesBrouillons({
@@ -82,10 +98,16 @@ try {
     // En dernier, le résumé : c'est la ligne que le travailleur garde de chaque étape
     console.log(`Boîte RH lue en ${((performance.now() - debut) / 1000).toFixed(1)} s : ${bilan.brouillons.length} brouillon(s) préparé(s), ${bilan.aLaMain.length} pour un humain${bilan.corriges.length ? `, ${bilan.corriges.length} correction(s) proposée(s)` : ""}`);
   } else {
-    throw new Error("Attendu : npm run gmail -- autoriser | preparer | etat | adresse <email> <matricule>");
+    throw new Error("Attendu : npm run gmail -- autoriser | preparer | etat | adresse <email> <matricule> | exemples [retirer]");
   }
 } finally {
   await pool.end();
+}
+
+// Le client de la boîte : le faux Gmail si GMAIL_ADRESSE est donnée, sinon le vrai, avec le jeton de npm run gmail -- autoriser
+async function clientGmail(): Promise<ClientGmail> {
+  const jeton = process.env.GMAIL_ADRESSE ? async () => process.env.GMAIL_JETON_DE_TEST ?? "jeton-de-test" : await jetonGmail();
+  return new ClientGmail({ jeton, ...(process.env.GMAIL_ADRESSE && { adresse: process.env.GMAIL_ADRESSE }) });
 }
 
 function afficher(b: BilanGmail) {

@@ -2,7 +2,7 @@
 // boîte, ses libellés, les fils d'un libellé, un fil entier, créer un brouillon, poser un libellé sur un fil. Aucun appel
 // d'envoi : ce client ne sait pas envoyer un courriel, et c'est voulu. Rhéa prépare, un humain relit et envoie.
 // L'adresse se change : les tests et les démonstrations parlent à un faux Gmail (faux-gmail.ts), qui répond comme le vrai
-import { attenteDrive, passagere } from "../drive/api.ts";
+import { attenteDrive, avecDelai, DELAI_REQUETE, passagere } from "../drive/api.ts";
 
 export const ADRESSE_GMAIL = "https://gmail.googleapis.com";
 
@@ -39,28 +39,37 @@ type Options = {
   adresse?: string;
   essais?: number;
   attendre?: (ms: number) => Promise<void>;
+  delai?: number; // en millisecondes, de l'envoi à la fin de la lecture (DELAI_REQUETE)
 };
 
 export class ClientGmail {
   readonly #options: Required<Options>;
   constructor(options: Options) {
-    this.#options = { adresse: ADRESSE_GMAIL, essais: 5, attendre: (ms) => new Promise((fini) => setTimeout(fini, ms)), ...options };
+    this.#options = { adresse: ADRESSE_GMAIL, essais: 5, attendre: (ms) => new Promise((fini) => setTimeout(fini, ms)), delai: DELAI_REQUETE, ...options };
   }
 
   // Une requête sur la boîte de l'utilisateur connecté (me), réessayée tant que l'erreur est passagère : mêmes règles et
   // même attente que pour Drive (quota par minute dépassé, serveur en difficulté)
-  async #requete<T>(chemin: string, parametres: Record<string, string | string[]> = {}, corps?: object): Promise<T> {
+  async #requete<T>(chemin: string, parametres: Record<string, string | string[]> = {}, corps?: object, methode = corps ? "POST" : "GET"): Promise<T> {
     const url = new URL(`/gmail/v1/users/me/${chemin}`, this.#options.adresse);
     for (const [cle, valeur] of Object.entries(parametres)) for (const v of [valeur].flat()) url.searchParams.append(cle, v);
     for (let essai = 0; ; essai++) {
       const authorization = `Bearer ${await this.#options.jeton()}`;
-      const reponse = await fetch(
-        url,
-        corps ? { method: "POST", headers: { authorization, "content-type": "application/json" }, body: JSON.stringify(corps) } : { headers: { authorization } },
+      // Un délai par requête (lecture du corps comprise) : une boîte qui ne répond plus arrête le passage en 30 s
+      const { reponse, lu } = await avecDelai(
+        this.#options.delai,
+        async (signal) => {
+          const reponse = await fetch(
+            url,
+            corps ? { method: methode, headers: { authorization, "content-type": "application/json" }, body: JSON.stringify(corps), signal } : { method: methode, headers: { authorization }, signal },
+          );
+          return { reponse, lu: (await reponse.json().catch(() => null)) as unknown };
+        },
+        (raison, message) => new ErreurGmail(0, raison, message),
       );
-      if (reponse.ok) return (await reponse.json()) as T;
-      const lu = (await reponse.json().catch(() => null)) as { error?: { message?: string; errors?: { reason?: string }[]; status?: string } } | null;
-      const erreur = new ErreurGmail(reponse.status, lu?.error?.errors?.[0]?.reason ?? lu?.error?.status ?? "inconnue", lu?.error?.message ?? reponse.statusText);
+      if (reponse.ok) return lu as T;
+      const echec = lu as { error?: { message?: string; errors?: { reason?: string }[]; status?: string } } | null;
+      const erreur = new ErreurGmail(reponse.status, echec?.error?.errors?.[0]?.reason ?? echec?.error?.status ?? "inconnue", echec?.error?.message ?? reponse.statusText);
       if (!passagere(erreur) || essai >= this.#options.essais) throw erreur;
       await this.#options.attendre(attenteDrive(essai));
     }
@@ -106,5 +115,23 @@ export class ClientGmail {
   // Poser (ou retirer) des libellés sur tous les messages d'un fil
   async marquer(fil: string, ajouter: string[], retirer: string[] = []): Promise<void> {
     await this.#requete(`threads/${fil}/modify`, {}, { addLabelIds: ajouter, removeLabelIds: retirer });
+  }
+
+  // Les courriels d'exemple (exemples.ts). Insérer un message dans la boîte, comme s'il était arrivé, sans l'envoyer à
+  // personne : users.messages.insert (portée gmail.modify). La date du message est celle de son en-tête Date
+  async inserer(raw: string, libelles: string[]): Promise<Message> {
+    return this.#requete<Message>("messages", { internalDateSource: "dateHeader" }, { raw, labelIds: libelles });
+  }
+
+  // Les messages qui répondent à une recherche, avec la syntaxe du champ de recherche de Gmail (rfc822msgid:…). Sans
+  // la corbeille ni les spams, comme Gmail par défaut
+  async chercher(q: string): Promise<{ id: string; threadId: string }[]> {
+    return (await this.#requete<{ messages?: { id: string; threadId: string }[] }>("messages", { q })).messages ?? [];
+  }
+
+  // Un fil à la corbeille, avec tous ses messages (et les brouillons qu'il contient). Gmail le supprime pour de bon
+  // au bout de 30 jours ; on peut l'en sortir d'ici là. Rhéa ne supprime jamais rien définitivement
+  async mettreALaCorbeille(fil: string): Promise<void> {
+    await this.#requete(`threads/${fil}/trash`, {}, undefined, "POST"); // corps vide, comme le veut l'API
   }
 }

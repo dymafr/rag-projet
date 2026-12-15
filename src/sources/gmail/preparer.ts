@@ -160,7 +160,8 @@ export async function preparerLesBrouillons(p: Preparation): Promise<BilanGmail>
     } catch (erreur) {
       // Une erreur de ce fil (un message illisible, un refus de Gmail) n'arrête pas les autres ; une panne passagère qui
       // dure, ou le serveur de Rhéa injoignable, arrête le passage : le suivant reprendra
-      if (erreur instanceof ErreurGmail && !passagere(erreur)) bilan.erreurs.push(`${id} : ${erreur.message}`);
+      // (statut 0 : Gmail n'a pas répondu dans le délai, ou le réseau a coupé ; les fils suivants n'iraient pas mieux)
+      if (erreur instanceof ErreurGmail && erreur.statut > 0 && !passagere(erreur)) bilan.erreurs.push(`${id} : ${erreur.message}`);
       else throw erreur;
     }
     await p.enregistrer(p.etat);

@@ -206,11 +206,41 @@ export class FauxGmail {
       const page = fils.slice(debut, debut + taille).map(([id, f]) => ({ id, historyId: String(f.historyId), snippet: this.#courriels.get(f.courriels.at(-1)!)!.texte.slice(0, 100) }));
       return json(200, { threads: page, resultSizeEstimate: fils.length, ...(debut + taille < fils.length && { nextPageToken: String(debut + taille) }) });
     }
-    const fil = chemin.match(/^threads\/([\w-]+)(\/modify)?$/);
+    // Les courriels d'exemple (exemples.ts) : insérés dans la boîte sans être envoyés, retrouvés par leur Message-ID
+    if (chemin === "messages" && req.method === "POST") {
+      if (!corps.raw) return erreur(400, "invalidArgument", "Missing message raw");
+      const { entetes, texte: contenu } = lireRaw(corps.raw);
+      const id = this.#id("18f");
+      this.#fils.set(id, { historyId: 0, courriels: [id] });
+      this.#courriels.set(id, {
+        id, fil: id, libelles: new Set(corps.labelIds ?? []), de: entetes.from ?? "", a: entetes.to ?? this.adresseDeLaBoite, sujet: entetes.subject ?? "",
+        messageId: entetes["message-id"] ?? `<${id}@faux.kalyo.example>`, texte: contenu,
+        date: p.get("internalDateSource") === "dateHeader" && entetes.date ? new Date(entetes.date) : new Date(),
+      });
+      this.#toucher(id);
+      return json(200, { id, threadId: id, labelIds: corps.labelIds ?? [] });
+    }
+    if (chemin === "messages" && req.method === "GET") {
+      // Seule la recherche par Message-ID est prise en charge : c'est la seule dont Rhéa se sert
+      const q = p.get("q") ?? "";
+      const voulu = /^rfc822msgid:<?([^>\s]+)>?$/.exec(q)?.[1];
+      if (q && !voulu) return erreur(400, "invalidArgument", `Faux Gmail : recherche non prise en charge (${q})`);
+      const corbeille = p.get("includeSpamTrash") === "true";
+      const trouves = [...this.#courriels.values()].filter(
+        (c) => (!voulu || c.messageId === `<${voulu}>`) && (corbeille || (!c.libelles.has("TRASH") && !c.libelles.has("SPAM"))),
+      );
+      return json(200, { ...(trouves.length > 0 && { messages: trouves.map((c) => ({ id: c.id, threadId: c.fil })) }), resultSizeEstimate: trouves.length });
+    }
+    const fil = chemin.match(/^threads\/([\w-]+)(\/modify|\/trash)?$/);
     if (fil) {
       const f = this.#fils.get(fil[1]);
       if (!f) return erreur(404, "notFound", "Requested entity was not found.");
-      if (fil[2] && req.method === "POST") {
+      if (fil[2] === "/trash" && req.method === "POST") {
+        if (texte) return erreur(400, "invalidArgument", "The request body must be empty");
+        for (const i of f.courriels) this.#courriels.get(i)!.libelles.add("TRASH");
+        this.#toucher(fil[1]);
+      }
+      if (fil[2] === "/modify" && req.method === "POST") {
         for (const i of f.courriels) {
           const c = this.#courriels.get(i)!;
           for (const l of corps.addLabelIds ?? []) c.libelles.add(l);

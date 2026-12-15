@@ -11,7 +11,9 @@ import { OAuth2Client } from "google-auth-library";
 import { rheaParHttp, type Reponse, type Rhea } from "../src/api/client.ts";
 import { ADRESSES, associerAdresse, matriculeDeLAdresse } from "../src/rh/adresses.ts";
 import { liensDrive } from "../src/sources/drive/liens.ts";
-import { ClientGmail } from "../src/sources/gmail/api.ts";
+import { ClientDrive } from "../src/sources/drive/api.ts";
+import { ClientGmail, ErreurGmail } from "../src/sources/gmail/api.ts";
+import { EXEMPLES, insererLesExemples, retirerLesExemples } from "../src/sources/gmail/exemples.ts";
 import type { ConfigGmail } from "../src/sources/gmail/config.ts";
 import { enRaw, lireRaw, questionDu, reponseA, sansCitation, texteDu } from "../src/sources/gmail/courriel.ts";
 import type { EtatGmail } from "../src/sources/gmail/etat.ts";
@@ -317,4 +319,57 @@ test("une erreur du serveur, avant ou pendant le flux, devient une erreur", asyn
   const rhea = rheaParHttp(adresse);
   await assert.rejects(rhea.poser("K0101", "trop", [], () => {}), /trop de questions/);
   await assert.rejects(rhea.poser("K0101", "autre", [], () => {}), /pas pu terminer/);
+});
+
+// Les courriels d'exemple : insérés sans envoi, sans doublon, retrouvés par leur Message-ID, retirés à la corbeille
+test("les exemples s'insèrent sous le libellé RH sans doublon, Rhéa les traite, et ils partent à la corbeille", async (t) => {
+  const gmail = new FauxGmail();
+  await gmail.demarrer();
+  t.after(() => gmail.arreter());
+  const client = new ClientGmail({ jeton: async () => gmail.jeton, adresse: gmail.adresse, attendre: async () => {} });
+  const maintenant = new Date("2026-12-15T10:00:00Z");
+  const premier = await insererLesExemples(client, "RH", maintenant);
+  assert.equal(premier.inseres.length, EXEMPLES.length);
+  assert.deepEqual((await insererLesExemples(client, "RH", maintenant)).inseres, []); // relancée : rien de plus
+  const fils = gmail.liste();
+  assert.equal(fils.length, EXEMPLES.length);
+  const eric = fils.find((f) => f.messages[0].sujet === "Repas avec un client à Paris")!.messages[0];
+  assert.equal(eric.de, "Éric Leblanc <eric.leblanc@kalyo.example>"); // le nom, encodé en UTF-8, relu tel quel
+  assert.deepEqual(eric.libelles.sort(), ["INBOX", "RH", "UNREAD"]);
+
+  // Rhéa les lit comme des courriels arrivés : l'adresse inconnue reste à un humain, sans question posée
+  const { rhea, posees } = fausseRhea(REPONSES);
+  const annuaire = Object.fromEntries(EXEMPLES.filter((e) => e.email.endsWith("@kalyo.example")).map((e, i) => [e.email, { matricule: `K${String(i + 1).padStart(4, "0")}`, prenom: e.nom.split(" ")[0] }]));
+  const bilan = await preparerLesBrouillons({ ...preparation(client, rhea), annuaire: async (email) => annuaire[email] ?? null });
+  assert.equal(posees.length, EXEMPLES.length - 1);
+  assert.ok(bilan.aLaMain.some((l) => l.includes("Salaires chez Kalyo : expéditeur inconnu")));
+  assert.equal(gmail.envoisRefuses, 0);
+
+  const { retires } = await retirerLesExemples(client);
+  assert.equal(retires.length, EXEMPLES.length);
+  assert.ok(gmail.liste().every((f) => f.messages.every((m) => m.libelles.includes("TRASH")))); // brouillons compris
+  assert.equal((await retirerLesExemples(client)).retires.length, 0); // déjà à la corbeille
+  assert.equal((await insererLesExemples(client, "RH", maintenant)).inseres.length, EXEMPLES.length); // et on peut les remettre
+});
+
+// Un délai par requête : une API qui ne répond plus fait échouer l'appel (statut 0), et le passage s'arrête
+test("une boîte ou un Drive qui ne répondent plus : l'appel échoue au bout du délai, sans nouvel essai", async (t) => {
+  const muet = http.createServer(() => {}); // accepte la connexion, ne répond jamais
+  await new Promise<void>((pret) => muet.listen(0, "127.0.0.1", pret));
+  t.after(() => muet.close());
+  muet.unref();
+  const adresse = `http://127.0.0.1:${(muet.address() as AddressInfo).port}`;
+  const attentes: number[] = [];
+  const gmail = new ClientGmail({ jeton: async () => "j", adresse, delai: 150, attendre: async (ms) => void attentes.push(ms) });
+  const debut = performance.now();
+  await assert.rejects(gmail.adresse(), (e: unknown) => e instanceof ErreurGmail && e.statut === 0 && e.raison === "delai" && /pas de réponse en 0.15 s/.test(e.message));
+  assert.ok(performance.now() - debut < 2000);
+  assert.deepEqual(attentes, []); // pas de nouvel essai
+  const { rhea } = fausseRhea(REPONSES);
+  await assert.rejects(preparerLesBrouillons(preparation(gmail, rhea)), /pas de réponse/);
+  const drive = new ClientDrive({ jeton: async () => "j", adresse, delai: 150, attendre: async () => {} });
+  await assert.rejects(drive.fichier("1Abc"), /Drive 0 delai : pas de réponse en 0.15 s/);
+  // Un serveur arrêté : une erreur de réseau, statut 0 aussi
+  const ferme = new ClientGmail({ jeton: async () => "j", adresse: "http://127.0.0.1:9", delai: 1000 });
+  await assert.rejects(ferme.adresse(), (e: unknown) => e instanceof ErreurGmail && e.statut === 0 && e.raison === "reseau");
 });

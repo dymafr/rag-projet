@@ -71,7 +71,8 @@ export async function traiter(s: Synchronisation, fichier: FichierDrive, dossier
   } catch (erreur) {
     // Une erreur qui ne passera pas en réessayant (fichier trop gros pour l'export, introuvable) : on note, et on continue.
     // Une erreur passagère qui dure (quota, panne) remonte : la synchronisation s'arrête, et reprendra plus tard
-    if (!(erreur instanceof ErreurDrive) || passagere(erreur)) throw erreur;
+    // Statut 0 (Drive muet dans le délai, réseau coupé) : la synchronisation s'arrête aussi
+    if (!(erreur instanceof ErreurDrive) || erreur.statut === 0 || passagere(erreur)) throw erreur;
     bilan.erreurs.push(`${fichier.name} : ${erreur.message}`);
   }
 }

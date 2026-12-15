@@ -60,17 +60,35 @@ export const passagere = (e: ErreurDrive) =>
 // (que des clients repartis ensemble ne reviennent pas ensemble), au plus 32 secondes
 export const attenteDrive = (essai: number, hasard = Math.random()) => Math.min(2 ** essai * 1000 + Math.floor(hasard * 1000), 32_000);
 
+// Le délai d'une requête, de l'envoi à la fin de la lecture du corps. Sans lui, une API qui ne répond plus bloque le
+// passage jusqu'au délai de fetch (300 s pour les en-têtes, aucun pour le corps). Une requête qui le dépasse, ou que le
+// réseau coupe, échoue avec le statut 0 : on ne la réessaie pas, le passage s'arrête, le suivant reprendra
+export const DELAI_REQUETE = 30_000;
+
+// fetch avec ce délai : un dépassement ou une coupure du réseau devient une erreur de statut 0 (fabriquer), qui dit
+// laquelle des deux et combien de temps on a attendu
+export async function avecDelai<T>(delai: number, appel: (signal: AbortSignal) => Promise<T>, fabriquer: (raison: string, message: string) => Error): Promise<T> {
+  try {
+    return await appel(AbortSignal.timeout(delai));
+  } catch (erreur) {
+    if (erreur instanceof DOMException && erreur.name === "TimeoutError") throw fabriquer("delai", `pas de réponse en ${delai / 1000} s`);
+    if (erreur instanceof TypeError) throw fabriquer("reseau", `${erreur.message}${erreur.cause instanceof Error ? ` (${erreur.cause.message})` : ""}`);
+    throw erreur;
+  }
+}
+
 type Options = {
   jeton: () => Promise<string>; // un jeton d'accès valide, renouvelé par l'appelant quand il expire
   adresse?: string;
   essais?: number; // nouveaux essais au plus, après le premier
   attendre?: (ms: number) => Promise<void>; // les tests n'attendent pas vraiment
+  delai?: number; // en millisecondes (DELAI_REQUETE)
 };
 
 export class ClientDrive {
   readonly #options: Required<Options>;
   constructor(options: Options) {
-    this.#options = { adresse: ADRESSE_DRIVE, essais: 5, attendre: (ms) => new Promise((fini) => setTimeout(fini, ms)), ...options };
+    this.#options = { adresse: ADRESSE_DRIVE, essais: 5, attendre: (ms) => new Promise((fini) => setTimeout(fini, ms)), delai: DELAI_REQUETE, ...options };
   }
 
   // Une requête, réessayée tant que l'erreur est passagère : un GET, ou un POST quand il y a un corps (leçon 4).
@@ -82,12 +100,26 @@ export class ClientDrive {
     for (const [cle, valeur] of Object.entries({ ...communs, ...parametres })) url.searchParams.set(cle, valeur);
     for (let essai = 0; ; essai++) {
       const authorization = `Bearer ${await this.#options.jeton()}`;
-      const reponse = await fetch(
-        url,
-        corps ? { method: "POST", headers: { authorization, "content-type": "application/json" }, body: JSON.stringify(corps) } : { headers: { authorization } },
+      // Le corps est lu ici, sous le même délai (un export peut se figer au milieu), puis rendu dans une Response
+      const { reponse, octets } = await avecDelai(
+        this.#options.delai,
+        async (signal) => {
+          const reponse = await fetch(
+            url,
+            corps ? { method: "POST", headers: { authorization, "content-type": "application/json" }, body: JSON.stringify(corps), signal } : { headers: { authorization }, signal },
+          );
+          return { reponse, octets: await reponse.arrayBuffer() };
+        },
+        (raison, message) => new ErreurDrive(0, raison, message),
       );
-      if (reponse.ok) return reponse;
-      const lu = (await reponse.json().catch(() => null)) as { error?: { message?: string; errors?: { reason?: string }[] } } | null;
+      if (reponse.ok) return new Response([204, 205, 304].includes(reponse.status) ? null : octets, { status: reponse.status, headers: reponse.headers });
+      const lu = (() => {
+        try {
+          return JSON.parse(new TextDecoder().decode(octets)) as { error?: { message?: string; errors?: { reason?: string }[] } };
+        } catch {
+          return null;
+        }
+      })();
       const erreur = new ErreurDrive(reponse.status, lu?.error?.errors?.[0]?.reason ?? "inconnue", lu?.error?.message ?? reponse.statusText);
       if (!passagere(erreur) || essai >= this.#options.essais) throw erreur;
       await this.#options.attendre(attenteDrive(essai));
