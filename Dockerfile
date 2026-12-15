@@ -1,9 +1,9 @@
 # L'image de Rhéa (chapitre 15, leçon 5) : une seule, pour le serveur, le travailleur, les migrations et l'ingestion ;
 # le compose de production choisit la commande de chaque service. Versions figées : une image reconstruite demain doit
-# être la même qu'aujourd'hui (Node 24, LTS de maintenance jusqu'au 30 avril 2028)
+# être la même qu'aujourd'hui (Node 26, LTS active, maintenue jusqu'au 30 avril 2029)
 
 # 1. L'interface (Vite) se construit à part : on n'en garde que web/dist, sans ses outils de construction
-FROM node:24.22.1-trixie-slim AS interface
+FROM node:26.15.0-trixie-slim AS interface
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -12,7 +12,7 @@ COPY src ./src
 RUN npm run web:construire
 
 # 2. L'image finale : les dépendances de production seulement, le code, les prompts, l'interface construite
-FROM node:24.22.1-trixie-slim
+FROM node:26.15.0-trixie-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
