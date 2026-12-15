@@ -22,7 +22,7 @@ x-rhea: &rhea
   read_only: true # le système de fichiers du conteneur ne s'écrit pas ; seuls les volumes ci-dessous
   tmpfs: [/tmp]
   cap_drop: [ALL]
-  security_opt: [no-new-privileges:true]
+  security_opt: [no-new-privileges=true]
   volumes:
     - ./corpus:/app/corpus:ro # les documents, mis à jour sans reconstruire l'image
     # le registre des effacements (chapitre 13) : relu à chaque ingestion, complété par la tâche effacer du travailleur
@@ -33,7 +33,7 @@ x-rhea: &rhea
 
 services:
   db:
-    image: pgvector/pgvector:0.8.7-pg18-trixie
+    image: pgvector/pgvector:1.0.0-pg18-trixie
     shm_size: 1gb # un gros index HNSW se construit en parallèle dans la mémoire partagée (64 Mo par défaut)
     environment:
       POSTGRES_USER: rhea
