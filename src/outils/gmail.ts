@@ -11,7 +11,12 @@
 import { readFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { rheaParHttp } from "../api/client.ts";
+import { cleDuJournal, pseudonyme } from "../agent/journal.ts";
 import { pool } from "../db.ts";
+import { caviarder } from "../ingestion/secrets.ts";
+import { proposerUneCorrection } from "../observabilite/candidats.ts";
+import { creerObservations, sansMatricule } from "../observabilite/observations.ts";
+import { lireAnnuaire, masquer } from "../rgpd/minimisation.ts";
 import { associerAdresse } from "../rh/adresses.ts";
 import type { EtatDrive } from "../sources/drive/etat.ts";
 import { ETAT_DRIVE } from "../sources/drive/etat.ts";
@@ -60,6 +65,14 @@ try {
       },
       lien: liensDrive(drive),
       enregistrer: enregistrerEtatGmail,
+      // Leçon 7 : un brouillon corrigé avant l'envoi devient une question candidate, sous pseudonyme comme celles de l'interface
+      // (secrets caviardés, matricules sous pseudonyme, noms des salariés masqués) : la table se relit, et reste trois mois
+      corrige: async (c) => {
+        await creerObservations(pool);
+        const [cle, noms] = await Promise.all([cleDuJournal(), lireAnnuaire().catch(() => [])]);
+        const anonyme = (texte: string) => masquer(sansMatricule(caviarder(texte).texte, (m) => pseudonyme(m, cle)), noms).texte;
+        await proposerUneCorrection(pool, { observation: c.observation, question: anonyme(c.question), proposee: anonyme(c.proposee), envoyee: anonyme(c.envoyee) });
+      },
     });
     afficher(bilan);
     // Leçon 6 : le passage, pour l'état des synchronisations dans l'interface
@@ -67,7 +80,7 @@ try {
     etat.dernier = { quand: new Date().toISOString(), duree_ms: Math.round(performance.now() - debut), brouillons: brouillons.length, aLaMain: aLaMain.length, reportes: reportes.length, erreurs: erreurs.length };
     await enregistrerEtatGmail(etat);
     // En dernier, le résumé : c'est la ligne que le travailleur garde de chaque étape
-    console.log(`Boîte RH lue en ${((performance.now() - debut) / 1000).toFixed(1)} s : ${bilan.brouillons.length} brouillon(s) préparé(s), ${bilan.aLaMain.length} pour un humain`);
+    console.log(`Boîte RH lue en ${((performance.now() - debut) / 1000).toFixed(1)} s : ${bilan.brouillons.length} brouillon(s) préparé(s), ${bilan.aLaMain.length} pour un humain${bilan.corriges.length ? `, ${bilan.corriges.length} correction(s) proposée(s)` : ""}`);
   } else {
     throw new Error("Attendu : npm run gmail -- autoriser | preparer | etat | adresse <email> <matricule>");
   }
@@ -84,6 +97,7 @@ function afficher(b: BilanGmail) {
   liste("Brouillons préparés", b.brouillons);
   liste("Pour un humain, sans brouillon", b.aLaMain);
   liste("Déjà répondus", b.repondus);
+  liste("Corrigés avant l'envoi, proposés comme cas d'évaluation (npm run retours)", b.corriges);
   liste("Reportés", b.reportes);
   liste("Erreurs", b.erreurs);
   console.log(`Inchangés : ${b.inchanges}`);

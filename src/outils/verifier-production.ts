@@ -54,7 +54,9 @@ for (const q of questions) {
 }
 
 // 3. La couverture
-const parType = Object.fromEntries(TYPES.map((t) => [t, questions.filter((q) => q.type === t).length]));
+// Chapitre 16 : les cas venus des retours des salariés s'ajoutent aux quotas, sans compter dedans
+const retours = questions.filter((q) => q.origine === "retour");
+const parType = Object.fromEntries(TYPES.map((t) => [t, questions.filter((q) => q.type === t && q.origine !== "retour").length]));
 const parProfil = Object.fromEntries(PROFILS.map((p) => [p, questions.filter((q) => q.profil === p).length]));
 console.log(`${fichier} : ${questions.length} questions, empreinte ${empreinte.slice(0, 12)}\n`);
 console.log("Par type (quota) :");
@@ -62,6 +64,7 @@ for (const t of TYPES) {
   const quota = QUOTAS[t][cache ? "cache" : "travail"];
   console.log(`  ${t.padEnd(20)} ${String(parType[t]).padStart(4)}  (${quota})${parType[t] === quota ? "" : "  ← écart"}`);
 }
+if (retours.length > 0) console.log(`  et ${retours.length} cas venus des retours des salariés (hors quotas)`);
 console.log(`Par profil : ${PROFILS.map((p) => `${p} ${parProfil[p]}`).join(", ")}`);
 if (!cache) {
   const cites = new Map<string, number>();

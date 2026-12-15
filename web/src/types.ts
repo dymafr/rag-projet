@@ -242,4 +242,5 @@ export type BrouillonGmail = {
   question?: string;
   brouillon?: { id: string; texte: string; sources: SourceDuBrouillon[]; observation?: string };
   raison?: string;
+  corrige?: boolean; // leçon 7 : corrigé par le service RH avant l'envoi, proposé comme cas d'évaluation
 };

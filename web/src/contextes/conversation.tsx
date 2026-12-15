@@ -39,7 +39,7 @@ export type Echange = {
 };
 
 // L'avis du salarié sur une réponse (chapitre 15, leçon 2) : pouce levé ou baissé, un commentaire facultatif
-export type Avis = { note: 1 | -1; commentaire: string; etat: "envoi" | "ok" | "erreur"; erreur?: string; absent?: boolean };
+export type Avis = { note: 1 | -1; commentaire: string; transmise?: boolean; etat: "envoi" | "ok" | "erreur"; erreur?: string; absent?: boolean };
 
 type Etat = { echanges: Echange[]; selection: string | null; notice: string | null };
 
@@ -128,7 +128,7 @@ type Valeur = Etat & {
   nouvelle: () => void;
   choisir: (id: string) => void;
   repondre: (echange: string, confirmation: string, accord: boolean) => void;
-  donnerAvis: (echange: string, note: 1 | -1, commentaire: string) => void;
+  donnerAvis: (echange: string, note: 1 | -1, commentaire: string, transmettre?: boolean) => void;
   effacerNotice: () => void;
   historiqueEnvoye: number; // combien d'échanges partiraient avec la prochaine question
 };
@@ -226,21 +226,23 @@ export function FournisseurConversation({ children }: { children: ReactNode }) {
     [matricule],
   );
 
-  // L'avis du salarié (chapitre 15, leçon 2) : POST /retours, avec son matricule ; noter une seconde fois remplace la note
+  // L'avis du salarié (chapitre 15, leçon 2) : POST /retours, avec son matricule ; noter une seconde fois remplace la note.
+  // Chapitre 16, leçon 7 : avec un avis négatif, et seulement si le salarié coche la case, la question part avec lui
   const donnerAvis = useCallback(
-    async (id: string, note: 1 | -1, commentaire: string) => {
+    async (id: string, note: 1 | -1, commentaire: string, transmettre = false) => {
       const echange = echanges.current.find((e) => e.id === id);
       const observation = echange?.fin?.observation;
-      if (!observation) return;
+      if (!observation || !echange) return;
       const texte = commentaire.trim();
-      dispatch({ type: "avis", id, avis: { note, commentaire: texte, etat: "envoi" } });
+      const transmise = note === -1 && transmettre;
+      dispatch({ type: "avis", id, avis: { note, commentaire: texte, transmise, etat: "envoi" } });
       try {
-        await appeler<{ ok: true }>("/retours", { matricule, corps: { observation, note, ...(texte && { commentaire: texte }) } });
-        dispatch({ type: "avis", id, avis: { note, commentaire: texte, etat: "ok" } });
+        await appeler<{ ok: true }>("/retours", { matricule, corps: { observation, note, ...(texte && { commentaire: texte }), ...(transmise && { question: echange.question }) } });
+        dispatch({ type: "avis", id, avis: { note, commentaire: texte, transmise, etat: "ok" } });
       } catch (erreur) {
         const e = erreur instanceof ErreurApi ? erreur : null;
         const message = e?.routeAbsente ? "Les avis arrivent à la leçon 2 du chapitre 15\u00a0: ce serveur ne les enregistre pas encore." : e?.statut === 404 ? "Réponse introuvable\u00a0: l'avis n'a pas été enregistré." : (e?.message ?? SERVEUR_INJOIGNABLE);
-        dispatch({ type: "avis", id, avis: { note, commentaire: texte, etat: "erreur", erreur: message, absent: e?.routeAbsente } });
+        dispatch({ type: "avis", id, avis: { note, commentaire: texte, transmise, etat: "erreur", erreur: message, absent: e?.routeAbsente } });
       }
     },
     [matricule],
@@ -258,7 +260,7 @@ export function FournisseurConversation({ children }: { children: ReactNode }) {
       nouvelle,
       choisir,
       repondre: (e, c, a) => void repondre(e, c, a),
-      donnerAvis: (e, n, c) => void donnerAvis(e, n, c),
+      donnerAvis: (e, n, c, t) => void donnerAvis(e, n, c, t),
       effacerNotice,
       historiqueEnvoye: historiqueDe(etat.echanges).length,
     }),

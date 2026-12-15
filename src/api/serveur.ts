@@ -45,6 +45,8 @@ const Retour = z.strictObject({
   observation: z.uuid("observation inconnue"),
   note: z.union([z.literal(1), z.literal(-1)], "note : 1 ou -1"),
   commentaire: z.string().trim().max(500, "commentaire : 500 caractères au plus").optional(),
+  // Chapitre 16, leçon 7 : la question elle-même, si le salarié accepte de la transmettre (un retour négatif seulement)
+  question: z.string().trim().min(1).max(1000, "la question dépasse 1 000 caractères").optional(),
 });
 
 // Le serveur a besoin, en plus de l'agent, du profil d'un salarié (chapitre 13), lu dans l'annuaire (null : matricule
@@ -56,7 +58,8 @@ export type DependancesServeur = DependancesAgent & {
   limiteur?: Limiteur; // chapitre 15, leçon 3 : au plus tant de questions à la fois, puis une file bornée ; au-delà, 503
   sante?: () => Promise<{ ok: boolean } & Record<string, unknown>>; // chapitre 15, leçon 3 : GET /sante, pour la surveillance et Docker
   // Chapitre 15, leçon 2 : enregistrer l'avis du salarié ; false : observation inconnue, ou d'un autre salarié
-  retour?: (observation: string, matricule: string, note: 1 | -1, commentaire: string | null) => Promise<boolean>;
+  // Chapitre 16, leçon 7 : question, celle que le salarié accepte de transmettre (null : il ne l'a pas transmise)
+  retour?: (observation: string, matricule: string, note: 1 | -1, commentaire: string | null, question: string | null) => Promise<boolean>;
   // Chapitre 16, leçon 4 : une notification de Google Drive (src/sources/drive/notifications.ts) ; false : pas de Drive
   notificationDrive?: (secret: string, etat: string) => Promise<boolean>;
 };
@@ -208,7 +211,8 @@ async function retour(req: http.IncomingMessage, res: http.ServerResponse, depen
   if (!session) return;
   const avis = await lireCorps(req, res, Retour);
   if (!avis) return;
-  const ok = await dependances.retour!(avis.observation, session.matricule, avis.note, avis.commentaire || null);
+  if (avis.question && avis.note !== -1) return repondreJson(res, 400, { erreur: "une question ne se transmet qu'avec un retour négatif" });
+  const ok = await dependances.retour!(avis.observation, session.matricule, avis.note, avis.commentaire || null, avis.question ?? null);
   repondreJson(res, ok ? 200 : 404, ok ? { ok: true } : { erreur: "réponse introuvable" });
 }
 

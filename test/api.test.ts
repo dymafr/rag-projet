@@ -490,3 +490,19 @@ test("POST /drive/notifications : un secret juste avance la tâche drive, un fau
     assert.equal((await fetch(`${adresse}/drive/notifications`, { method: "POST" })).status, 404); // sans Drive configuré
   });
 });
+
+test("POST /retours : la question transmise accompagne un retour négatif, et lui seul (chapitre 16)", async () => {
+  const recus: unknown[][] = [];
+  const d = { ...serveurDeTest(), retour: async (...args: unknown[]) => (recus.push(args), true) };
+  const observation = "0b6f1a5e-6d1b-4b67-9d55-0b6f1a5e6d1b";
+  await avecServeur(d, async (adresse) => {
+    const noter = (corps: object) => fetch(`${adresse}/retours`, { method: "POST", headers: ENTETES_JSON, body: JSON.stringify({ observation, ...corps }) });
+    assert.equal((await noter({ note: -1, question: "Combien de jours pour un déménagement ?" })).status, 200);
+    assert.equal((await noter({ note: 1, question: "Combien de jours pour un déménagement ?" })).status, 400);
+    assert.equal((await noter({ note: -1 })).status, 200);
+  });
+  assert.deepEqual(recus, [
+    [observation, "K0101", -1, null, "Combien de jours pour un déménagement ?"],
+    [observation, "K0101", -1, null, null],
+  ]);
+});

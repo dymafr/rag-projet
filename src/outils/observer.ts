@@ -3,6 +3,7 @@
 // Lancement : npm run observer -- [--jours 30] [--purger] (--purger : efface les observations de plus de six mois)
 import { parseArgs } from "node:util";
 import { pool } from "../db.ts";
+import { purgerCandidats } from "../observabilite/candidats.ts";
 import { creerObservations, derive, parJour, purgerObservations } from "../observabilite/observations.ts";
 import { aujourdhui } from "../recherche/passages.ts";
 
@@ -12,6 +13,8 @@ if (!Number.isInteger(jours) || jours < 1) throw new Error("--jours attend un no
 await creerObservations(pool);
 try {
   if (values.purger) console.log(`${await purgerObservations(pool)} observation(s) de plus de six mois effacée(s)\n`);
+  // Chapitre 16, leçon 7 : les questions candidates que personne n'a triées en trois mois
+  if (values.purger) console.log(`${await purgerCandidats(pool)} question(s) candidate(s) de plus de trois mois effacée(s)\n`);
   const liste = await parJour(pool, Math.max(jours, 35)); // la dérive compare aux 28 jours d'avant les 7 derniers
   const pct = (n: number, total: number) => (total ? `${Math.round((100 * n) / total)} %` : "-").padStart(5);
   console.log("jour         questions  sans source  dégradées  p50     p95     coût      score  avis + / -");

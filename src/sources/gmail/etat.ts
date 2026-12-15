@@ -17,6 +17,7 @@ export type SuiviFil = {
   question?: string;
   brouillon?: { id: string; texte: string; sources: SourceDuBrouillon[]; observation?: string };
   raison?: string; // à la main : pourquoi Rhéa n'a rien préparé
+  corrige?: boolean; // leçon 7 : le service RH a corrigé le brouillon avant de l'envoyer
 };
 
 // Leçon 6 : le dernier passage, pour l'état des synchronisations dans l'interface

@@ -97,9 +97,13 @@ function AvisDuSalarie({ echange }: { echange: Echange }) {
   const avis = echange.avis;
   const [commentaire, setCommentaire] = useState(avis?.commentaire ?? "");
   const [ecrire, setEcrire] = useState(false);
+  const [transmettre, setTransmettre] = useState(avis?.transmise ?? false); // chapitre 16, leçon 7 : décochée par défaut
   const envoi = avis?.etat === "envoi";
+  // Chapitre 16, leçon 7 : le pouce baissé de nouveau garde la question transmise ; levé, il la retire de la file
   const noter = (note: 1 | -1) => {
-    donnerAvis(echange.id, note, avis?.commentaire ?? "");
+    const transmise = note === -1 && (avis?.transmise ?? false);
+    setTransmettre(transmise);
+    donnerAvis(echange.id, note, avis?.commentaire ?? "", transmise);
     if (note === -1 && !avis?.commentaire) setEcrire(true);
   };
   if (avis?.absent) {
@@ -123,7 +127,7 @@ function AvisDuSalarie({ echange }: { echange: Echange }) {
           {avis?.etat === "envoi" && <span className="muet">Envoi…</span>}
           {avis?.etat === "ok" && (
             <span className="ok-texte">
-              <Icone nom="coche" taille={13} /> Merci{avis.commentaire ? ", commentaire compris" : ""}
+              <Icone nom="coche" taille={13} /> Merci{avis.commentaire ? ", commentaire compris" : ""}{avis.transmise ? " ; question transmise à l'équipe" : ""}
             </span>
           )}
           {avis?.etat === "erreur" && <span className="erreur-texte">{avis.erreur}</span>}
@@ -139,7 +143,7 @@ function AvisDuSalarie({ echange }: { echange: Echange }) {
           className="avis-commentaire"
           onSubmit={(e) => {
             e.preventDefault();
-            donnerAvis(echange.id, avis.note, commentaire);
+            donnerAvis(echange.id, avis.note, commentaire, transmettre);
             setEcrire(false);
           }}
         >
@@ -161,6 +165,15 @@ function AvisDuSalarie({ echange }: { echange: Echange }) {
             }}
             autoFocus
           />
+          {avis.note === -1 && (
+            <label className="avis-transmettre">
+              <input type="checkbox" checked={transmettre} onChange={(e) => setTransmettre(e.target.checked)} />
+              <span>
+                Transmettre aussi ma question à l'équipe qui améliore Rhéa
+                <span className="muet petit"> · sans mon nom ni mon matricule. Si l'équipe la retient, elle devient un cas de test, gardé pour tester les prochaines versions ; sinon, elle est effacée au plus tard dans trois mois</span>
+              </span>
+            </label>
+          )}
           <div className="avis-commentaire-pied">
             <span className={`compteur-champ${commentaire.length >= COMMENTAIRE_MAX ? " plein" : ""}`}>
               {nombre(commentaire.length)} / {nombre(COMMENTAIRE_MAX)}

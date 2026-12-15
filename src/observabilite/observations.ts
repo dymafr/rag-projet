@@ -9,6 +9,7 @@
 import { createHmac } from "node:crypto";
 import type { Base } from "../stockage/base.ts";
 import type { EtapeTracee } from "../trace/trace.ts";
+import { creerCandidats } from "./candidats.ts";
 
 export const SCHEMA_OBSERVATIONS = `
 CREATE TABLE IF NOT EXISTS observations (
@@ -43,6 +44,7 @@ export async function creerObservations(base: Base) {
   await base.query(SCHEMA_OBSERVATIONS);
   await base.query(SCHEMA_RETOURS);
   await base.query(INDEX_OBSERVATIONS);
+  await creerCandidats(base); // chapitre 16, leçon 7 : les questions que les salariés acceptent de transmettre
 }
 
 // L'empreinte d'une question : la même question, aux majuscules et aux espaces près, donne la même empreinte. Courte : elle

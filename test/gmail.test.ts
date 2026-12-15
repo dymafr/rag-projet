@@ -168,6 +168,30 @@ test("une question de suite reçoit un nouveau brouillon, avec l'historique du f
   assert.equal(gmail.envoisRefuses, 0);
 });
 
+// Leçon 7 : un brouillon corrigé avant l'envoi devient une question candidate ; envoyé tel quel, rien
+test("un brouillon que le service RH corrige avant de l'envoyer est proposé comme cas d'évaluation ; envoyé tel quel, non", async (t) => {
+  const { gmail, ids, client } = await boite(t);
+  const { rhea } = fausseRhea(REPONSES);
+  const corrections: { observation: string | null; question: string; proposee: string; envoyee: string }[] = [];
+  const p = { ...preparation(client, rhea), corrige: async (c: (typeof corrections)[number]) => void corrections.push(c) };
+  await preparerLesBrouillons(p);
+  const fils = gmail.liste();
+  const [teletravail] = fils.find((f) => f.id === ids.teletravail.fil)!.brouillons;
+  const [parrainage] = fils.find((f) => f.id === ids.parrainage.fil)!.brouillons;
+  gmail.envoyerBrouillon(teletravail); // tel quel
+  gmail.envoyerBrouillon(parrainage, "Bonjour Adèle,\n\nVotre parrain vous est désigné le premier jour, pour six mois.\n\nLe service RH de Kalyo");
+  const bilan = await preparerLesBrouillons(p);
+  assert.equal(bilan.repondus.length, 2);
+  assert.deepEqual(bilan.corriges, [`${ids.parrainage.fil} Re: Parrainage d'une nouvelle collègue`]);
+  assert.equal(corrections.length, 1);
+  assert.deepEqual([corrections[0].observation, corrections[0].question], ["obs-2", p.etat.fils[ids.parrainage.fil].question]);
+  assert.match(corrections[0].proposee, /trois mois \[1\]/);
+  assert.match(corrections[0].envoyee, /pour six mois/);
+  assert.equal(p.etat.fils[ids.parrainage.fil].corrige, true);
+  assert.equal((await preparerLesBrouillons(p)).corriges.length, 0); // une seule fois
+  assert.equal(gmail.envoisRefuses, 0);
+});
+
 test("sans LLM (mode dégradé), pas de brouillon : le fil est repris au passage suivant ; une action est refusée", async (t) => {
   const { gmail, ids, client } = await boite(t);
   let panne = true;

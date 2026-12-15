@@ -125,6 +125,11 @@ function Detail({ fil }: { fil: BrouillonGmail }) {
                 envoyé par le service RH
               </Pastille>
             )}
+            {fil.corrige && (
+              <Pastille ton="alerte" icone="retour" titre="La réponse envoyée diffère du brouillon : la question attend dans npm run retours">
+                corrigé avant l'envoi
+              </Pastille>
+            )}
           </h4>
           <pre className="boite-rh-brouillon">{fil.brouillon.texte}</pre>
           {fil.brouillon.sources.length > 0 && (

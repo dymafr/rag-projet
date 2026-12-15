@@ -17,8 +17,10 @@ import { plancherMesure, plancherPour } from "../generation/abstention.ts";
 import { PASSAGES_DEMANDES } from "../generation/prompt.ts";
 import { lirePromptSysteme } from "../generation/systeme.ts";
 import { caviarder } from "../ingestion/secrets.ts";
+import { proposer, retirer } from "../observabilite/candidats.ts";
 import { creerObservations, enregistrer, retour, sansMatricule, sourcesSansMatricule } from "../observabilite/observations.ts";
 import { profilDuSalarie } from "../recherche/droits.ts";
+import { lireAnnuaire, masquer } from "../rgpd/minimisation.ts";
 import { aujourdhui, trouverPassages } from "../recherche/passages.ts";
 import { RECHERCHE } from "../recherche/reglages.ts";
 import { recevoirNotification } from "../sources/drive/notifications.ts";
@@ -46,6 +48,7 @@ const limiteur = new Limiteur(entier("QUESTIONS_SIMULTANEES", 4, 1), entier("QUE
 // Chapitre 15, leçon 2 : une observation par question, le salarié sous un pseudonyme (la clé du journal, chapitre 13)
 await creerObservations(pool);
 const cle = await cleDuJournal();
+const noms = await lireAnnuaire().catch(() => []); // les noms des salariés, à masquer dans une question transmise
 // Chapitre 15, leçon 1 : le cache sémantique, si .env le demande. Sa clé comprend la version de l'index : recalculée chaque minute, elle
 // change dès qu'une réindexation (le travailleur) modifie un passage, et le cache ne sert plus les anciennes réponses
 let versionDeLIndex = "";
@@ -106,9 +109,17 @@ const serveur = creerServeur({
   observer: (session, o) =>
     enregistrer(pool, { ...o, citees: sourcesSansMatricule(o.citees, (m) => pseudonyme(m, cle)), pseudonyme: pseudonyme(session.matricule, cle), profil: session.profil }, cle),
   // Un commentaire est un texte libre : un secret collé par erreur y est caviardé (chapitre 13)
-  // (et un matricule qu'il cite passe sous pseudonyme ; un nom écrit en toutes lettres, lui, reste : un texte libre se relit)
-  retour: (observation, matricule, note, commentaire) =>
-    retour(pool, observation, pseudonyme(matricule, cle), note, commentaire && sansMatricule(caviarder(commentaire).texte, (m) => pseudonyme(m, cle))),
+  // (et un matricule qu'il cite passe sous pseudonyme ; un nom écrit en toutes lettres, lui, reste : un texte libre se relit).
+  // Chapitre 16, leçon 7 : une question transmise, et son commentaire, sont gardés plus longtemps et relus par d'autres :
+  // les noms des collègues y sont masqués aussi (la minimisation du chapitre 13)
+  retour: async (observation, matricule, note, commentaire, question) => {
+    const masque = (texte: string) => sansMatricule(caviarder(texte).texte, (m) => pseudonyme(m, cle));
+    const ok = await retour(pool, observation, pseudonyme(matricule, cle), note, commentaire && masque(commentaire));
+    const anonyme = (texte: string) => masquer(masque(texte), noms).texte;
+    if (ok && question) await proposer(pool, observation, pseudonyme(matricule, cle), anonyme(question), commentaire && anonyme(commentaire));
+    if (ok && !question) await retirer(pool, observation, pseudonyme(matricule, cle)); // sans la case : l'accord est retiré
+    return ok;
+  },
   passagesSeuls: (question, session, date) => trouverPassages(pool, question, PASSAGES_DEMANDES, session.profil, date, SANS_LLM),
   plancher: plancherPour(nomDuModele()),
   notificationDrive,

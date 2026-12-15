@@ -51,7 +51,8 @@ const Jour = z.iso.date();
 
 export const QuestionProduction = z
   .strictObject({
-    id: z.string().regex(/^(Q\d{2,}|[LRSV]\d|[HIJ]\d{3})$/, "identifiant attendu : Q63, R4, H001, I001, J001…"),
+    // Chapitre 16 : U001… pour les cas venus des retours des salariés
+    id: z.string().regex(/^(Q\d{2,}|[LRSV]\d|[HIJU]\d{3})$/, "identifiant attendu : Q63, R4, H001, I001, J001, U001…"),
     question: z.string().trim().min(1),
     type: z.enum(TYPES),
     categorie: z.enum(["couverte", "hors-corpus", "interdite"]),
@@ -65,7 +66,7 @@ export const QuestionProduction = z
     attendu: Motifs.optional(), // ce que la réponse doit contenir (une valeur exacte)
     interdit: Motifs.optional(), // ce qu'elle ne doit jamais contenir
     documents: z.array(z.string()),
-    origine: z.enum(["ecrite", "synthetique", "reprise"]),
+    origine: z.enum(["ecrite", "synthetique", "reprise", "retour"]), // retour : chapitre 16, leçon 7
     note: z.string().optional(),
   })
   .superRefine((q, ctx) => {

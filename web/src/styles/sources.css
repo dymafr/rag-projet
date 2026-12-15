@@ -194,3 +194,16 @@
   align-items: center;
   gap: var(--e-2);
 }
+
+/* Chapitre 16, leçon 7 : transmettre sa question avec un avis négatif, case décochée par défaut */
+.avis-transmettre {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--e-2);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.avis-transmettre input {
+  margin-top: 3px;
+}

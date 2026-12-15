@@ -23,9 +23,14 @@ export type Preparation = {
   lien: (document: string) => string | null; // le lien Drive d'un document, s'il vient de Drive
   enregistrer: (etat: EtatGmail) => Promise<void>;
   maintenant?: () => Date;
+  // Leçon 7 : un brouillon que le service RH a corrigé avant de l'envoyer devient une question candidate (candidats.ts)
+  corrige?: (c: { observation: string | null; question: string; proposee: string; envoyee: string }) => Promise<void>;
 };
 
-export type BilanGmail = { brouillons: string[]; aLaMain: string[]; repondus: string[]; reportes: string[]; erreurs: string[]; inchanges: number };
+export type BilanGmail = { brouillons: string[]; aLaMain: string[]; repondus: string[]; corriges: string[]; reportes: string[]; erreurs: string[]; inchanges: number };
+
+// Le même texte, aux espaces et aux retours à la ligne près : un brouillon envoyé tel quel n'est pas une correction
+const normalise = (texte: string) => texte.replace(/\s+/g, " ").trim();
 
 const venuDeLaBoite = (m: Message, boite: string) => m.labelIds?.includes("SENT") || expediteur(m).email === boite;
 
@@ -68,7 +73,7 @@ function historiqueDu(messages: Message[], boite: string): Echange[] {
 }
 
 export async function preparerLesBrouillons(p: Preparation): Promise<BilanGmail> {
-  const bilan: BilanGmail = { brouillons: [], aLaMain: [], repondus: [], reportes: [], erreurs: [], inchanges: 0 };
+  const bilan: BilanGmail = { brouillons: [], aLaMain: [], repondus: [], corriges: [], reportes: [], erreurs: [], inchanges: 0 };
   const maintenant = () => (p.maintenant?.() ?? new Date()).toISOString();
   const boite = (p.etat.boite ??= (await p.client.adresse()).toLowerCase());
   const [rh, traite, aLaMain] = [await p.client.libelle(p.config.libelle), await p.client.libelle(p.config.traite), await p.client.libelle(p.config.aLaMain)];
@@ -98,7 +103,15 @@ export async function preparerLesBrouillons(p: Preparation): Promise<BilanGmail>
       if (venuDeLaBoite(dernier, p.etat.boite!)) {
         // Le service a répondu (le brouillon de Rhéa, relu et envoyé, ou une réponse écrite à la main) : rien à préparer
         if (connu?.etat !== "repondu" || connu.message !== dernier.id) bilan.repondus.push(`${id} ${sujet}`);
-        suivre({ ...connu, etat: "repondu" });
+        // Leçon 7 : le brouillon de Rhéa attendait, et ce qui part n'est pas lui. L'humain l'a corrigé (ou a écrit sa propre
+        // réponse) : la question, la réponse de Rhéa et la réponse envoyée deviennent une question candidate
+        const envoyee = sansCitation(texteDu(dernier));
+        const corrige = connu?.etat === "brouillon" && connu.brouillon && connu.question && normalise(envoyee) !== normalise(connu.brouillon.texte);
+        if (corrige && p.corrige) {
+          await p.corrige({ observation: connu.brouillon!.observation ?? null, question: connu.question!, proposee: connu.brouillon!.texte, envoyee });
+          bilan.corriges.push(`${id} ${sujet}`);
+        }
+        suivre({ ...connu, etat: "repondu", ...(corrige && { corrige: true }) });
       } else if (connu?.message === dernier.id) {
         // Le fil a bougé (notre brouillon, notre libellé), mais pas de nouvelle question
         p.etat.fils[id] = { ...connu, historyId: fil.historyId };
