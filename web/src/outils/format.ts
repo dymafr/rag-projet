@@ -89,3 +89,16 @@ export function typographie(texte: string): string {
     .replace(/« /g, `«${INSECABLE}`)
     .replace(/ »/g, `${INSECABLE}»`);
 }
+
+// Chapitre 16, leçon 6 : la fraîcheur, « il y a 4 min », « il y a 3 h », puis la date au-delà d'une semaine
+const relatif = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
+export function ilYA(iso: string, maintenant = Date.now()): string {
+  const ecart = (new Date(iso).getTime() - maintenant) / 1000;
+  if (Number.isNaN(ecart)) return iso;
+  const passe = Math.abs(ecart);
+  if (passe < 45) return ecart <= 0 ? "à l'instant" : "dans un instant";
+  if (passe < 3600) return relatif.format(Math.round(ecart / 60), "minute");
+  if (passe < 86_400) return relatif.format(Math.round(ecart / 3600), "hour");
+  if (passe < 7 * 86_400) return relatif.format(Math.round(ecart / 86_400), "day");
+  return `le ${dateCourte(new Date(iso).toLocaleDateString("sv-SE"))}`;
+}

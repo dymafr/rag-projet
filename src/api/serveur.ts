@@ -257,6 +257,16 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, chemin: 
       if (!passage) return repondreJson(res, 404, { erreur: "passage introuvable" });
       repondreJson(res, 200, passage);
     }],
+    // Chapitre 16, leçon 6 : les sources de Rhéa, vues du salarié connecté ; les brouillons Gmail, du service RH seulement
+    ["GET", /^\/api\/sources$/, async (s) => {
+      if (!inspecter.sources) return repondreJson(res, 404, { erreur: "route inconnue" });
+      repondreJson(res, 200, await inspecter.sources(s.profil));
+    }],
+    ["GET", /^\/api\/brouillons$/, async (s) => {
+      if (!inspecter.brouillons) return repondreJson(res, 404, { erreur: "route inconnue" });
+      if (s.profil !== "rh") return repondreJson(res, 403, { erreur: "réservé au service RH : ce sont les questions des salariés et les réponses qu'on va leur envoyer" });
+      repondreJson(res, 200, await inspecter.brouillons());
+    }],
     ["POST", /^\/api\/rechercher$/, async (s) => {
       if (!enJson(req)) return repondreJson(res, 415, { erreur: "Content-Type: application/json attendu" });
       const demande = await lireCorps(req, res, RechercheSeule);

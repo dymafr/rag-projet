@@ -14,7 +14,12 @@ export type Suivi = {
   chemin: string | null; // son fichier dans le miroir ; null : non retenu (format, ou droits : refus)
   acces: string | null;
   refus?: string; // pourquoi il n'est pas dans Rhéa
+  modifie?: string; // chapitre 16, leçon 6 : sa dernière modification dans Drive (la fraîcheur, dans l'interface)
+  lu?: string; // et quand Rhéa l'a lu
 };
+
+// Chapitre 16, leçon 6 : le dernier passage sur Drive, pour l'état des synchronisations dans l'interface
+export type PassageDrive = { type: "synchroniser" | "suivre"; quand: string; duree_ms: number; ajoutes: number; modifies: number; retires: number; refuses: number; erreurs: number };
 
 export type EtatDrive = {
   dossier: string; // le dossier synchronisé
@@ -22,6 +27,7 @@ export type EtatDrive = {
   dossiers: Record<string, { nom: string; parent: string | null }>;
   fichiers: Record<string, Suivi>;
   canal?: Canal; // leçon 4 : le canal de notifications ouvert, s'il y en a un
+  dernier?: PassageDrive;
 };
 
 export const ETAT_DRIVE = "donnees/drive.json";

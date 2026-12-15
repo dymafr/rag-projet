@@ -18,6 +18,8 @@ import { VueIntrouvable } from "./vues/VueIntrouvable.tsx";
 import { VueQuestion } from "./vues/VueQuestion.tsx";
 import { VueObservabilite } from "./vues/VueObservabilite.tsx";
 import { VueRecherche } from "./vues/VueRecherche.tsx";
+import { VueBrouillons } from "./vues/VueBrouillons.tsx";
+import { VueSources } from "./vues/VueSources.tsx";
 
 const TITRES: Record<Route["vue"], string> = {
   conversation: "Conversation",
@@ -29,6 +31,8 @@ const TITRES: Record<Route["vue"], string> = {
   question: "Question",
   observabilite: "Observabilité",
   configuration: "Configuration",
+  sources: "Sources",
+  brouillons: "Boîte RH",
   introuvable: "Page introuvable",
 };
 
@@ -59,6 +63,10 @@ function Vue({ route }: { route: Route }) {
       return <VueObservabilite />;
     case "configuration":
       return <VueConfiguration />;
+    case "sources":
+      return <VueSources />;
+    case "brouillons":
+      return <VueBrouillons />;
     case "introuvable":
       return <VueIntrouvable chemin={route.chemin} />;
   }
@@ -75,11 +83,11 @@ export function App() {
     document.title = `${titreDe(route)} · Rhéa`;
   }, [route]);
 
-  // Les raccourcis de toute la page : ? (l'aide), / (le champ principal de la vue), Alt+1 à Alt+6 (les vues)
+  // Les raccourcis de toute la page : ? (l'aide), / (le champ principal de la vue), Alt+1 à Alt+8 (les vues)
   useEffect(() => {
     const surTouche = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
-      if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-6]$/.test(e.code)) {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && /^Digit[1-8]$/.test(e.code)) {
         e.preventDefault();
         naviguer(VUES[Number(e.code.slice(5)) - 1].vers);
         return;
@@ -142,7 +150,7 @@ const RACCOURCIS: [string[], string][] = [
   [["←", "→"], "Replier, déplier une étape qui en contient d'autres"],
   [["Entrée"], "Ouvrir le détail de l'étape"],
   [["Échap"], "Fermer un détail, un passage, une liste"],
-  [["Alt", "1…6"], "Conversation, Recherche, Index, Évaluations, Observabilité, Configuration"],
+  [["Alt", "1…8"], "Conversation, Recherche, Index, Sources, Boîte RH, Évaluations, Observabilité, Configuration"],
   [["?"], "Afficher cette aide"],
 ];
 

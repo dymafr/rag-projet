@@ -7,8 +7,11 @@ import { PastillePassage } from "../../composants/PastillePassage.tsx";
 import { TexteRiche } from "../../composants/TexteRiche.tsx";
 import { useConversation, type Confirmation, type Echange } from "../../contextes/conversation.tsx";
 import { useOuvrirPassage } from "../../contextes/passage.tsx";
-import { cout as formaterCout, coutFourchette, duree as formaterDuree, nombre, pluriel, score as formaterScore, secondes } from "../../outils/format.ts";
-import { estTerminee, type SourceCitee } from "../../types.ts";
+import { useRequete } from "../../api/requete.ts";
+import { useServeur } from "../../contextes/serveur.tsx";
+import { useSession } from "../../contextes/session.tsx";
+import { cout as formaterCout, coutFourchette, duree as formaterDuree, ilYA, nombre, pluriel, score as formaterScore, secondes } from "../../outils/format.ts";
+import { estTerminee, type EtatDesSources, type FichierDeLaSource, type SourceCitee } from "../../types.ts";
 import { estLocal } from "../../pipeline/calculs.ts";
 
 const DELAI_CONFIRMATION_MS = 120_000; // DELAI_CONFIRMATION_MS côté serveur (serveur : api/confirmations.ts)
@@ -254,8 +257,17 @@ function CarteConfirmation({ echange, confirmation }: { echange: string; confirm
   );
 }
 
+// Chapitre 16, leçon 6 : les fichiers venus de Drive, pour le lien et la fraîcheur de chaque source qui en vient
+function useFichiersDrive(): Map<string, FichierDeLaSource> {
+  const serveur = useServeur();
+  const { matricule } = useSession();
+  const lu = useRequete<EtatDesSources>(serveur.inspection ? "/api/sources" : null, matricule);
+  return useMemo(() => new Map(lu.etat === "ok" ? (lu.donnees.drive?.fichiers ?? []).map((f) => [f.document, f]) : []), [lu]);
+}
+
 function Sources({ citees, inventees }: { citees: SourceCitee[]; inventees: string[] }) {
   const ouvrir = useOuvrirPassage();
+  const drive = useFichiersDrive();
   return (
     <section className="sources" aria-label="Sources">
       <h3 className="sources-titre">
@@ -274,6 +286,7 @@ function Sources({ citees, inventees }: { citees: SourceCitee[]; inventees: stri
               <span className="source-titre">{s.titre || s.document}</span>
               <span className="source-extrait">{extrait(s.texte)}</span>
             </button>
+            {drive.has(s.document) && <FraicheurDrive fichier={drive.get(s.document)!} />}
           </li>
         ))}
         {inventees.map((id) => (
@@ -290,6 +303,22 @@ function Sources({ citees, inventees }: { citees: SourceCitee[]; inventees: stri
         ))}
       </ul>
     </section>
+  );
+}
+
+// Une source venue de Drive : sa dernière modification là-bas, sa lecture par Rhéa, et le lien pour l'ouvrir dans Drive
+function FraicheurDrive({ fichier }: { fichier: FichierDeLaSource }) {
+  return (
+    <p className="source-drive">
+      <Icone nom="dossier" taille={13} />
+      <span title={fichier.modifie ?? undefined}>Drive · modifié {fichier.modifie ? ilYA(fichier.modifie) : "–"}</span>
+      <span className="muet" title={fichier.lu ?? undefined}>
+        lu par Rhéa {fichier.lu ? ilYA(fichier.lu) : "–"}
+      </span>
+      <a className="lien-externe" href={fichier.lien} target="_blank" rel="noreferrer noopener" aria-label={`Ouvrir ${fichier.nom} dans Drive`}>
+        Ouvrir <Icone nom="externe" taille={12} />
+      </a>
+    </p>
   );
 }
 

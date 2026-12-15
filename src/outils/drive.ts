@@ -69,6 +69,14 @@ const synchronisation = { client, config, etat, acces: accesParLesDroits(client,
 const bilan = commande === "suivre" ? await suivreLesChangements(synchronisation) : await synchroniserTout(synchronisation);
 afficher(bilan);
 const duree = ((performance.now() - debut) / 1000).toFixed(1);
+// Leçon 6 : le passage, pour l'état des synchronisations dans l'interface
+etat.dernier = {
+  type: commande === "suivre" ? "suivre" : "synchroniser",
+  quand: new Date().toISOString(),
+  duree_ms: Math.round(performance.now() - debut),
+  ...Object.fromEntries((["ajoutes", "modifies", "retires", "refuses", "erreurs"] as const).map((k) => [k, bilan[k].length])),
+} as NonNullable<typeof etat.dernier>;
+await enregistrerEtat(etat);
 
 const change = bilan.ajoutes.length + bilan.modifies.length + bilan.retires.length > 0;
 if (change && values.reindexer) {

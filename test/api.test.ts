@@ -392,6 +392,32 @@ test("les routes d'inspection lisent avec le profil du salarié connecté, et ne
   assert.deepEqual(profils, ["manager", "manager", "manager", "manager", "salarie 2026-10-20 Télétravail ?"]);
 });
 
+// Chapitre 16, leçon 6 : les sources vues du salarié connecté, et la boîte RH réservée au service RH
+test("GET /api/sources lit avec le profil du salarié ; GET /api/brouillons est réservé au profil rh", async () => {
+  const profils: string[] = [];
+  const base = {} as Inspection;
+  const inspecter: Inspection = {
+    ...base,
+    sources: async (profil) => (profils.push(profil), { drive: null, gmail: null, taches: [] }),
+    brouillons: async () => [{ fil: "f1", historyId: "1", message: "m1", etat: "brouillon", le: "2026-12-15T10:00:00Z", sujet: "Télétravail" }],
+  };
+  const d = { ...serveurDeTest({ inspecter }), profil: async (m: string) => ({ K0005: "rh", K0101: "salarie" } as Record<string, Profil>)[m] ?? null };
+  await avecServeur(d, async (adresse) => {
+    const lire = (chemin: string, matricule: string) => fetch(`${adresse}${chemin}`, { headers: { "X-Matricule": matricule } });
+    assert.equal((await fetch(`${adresse}/api/sources`)).status, 401);
+    assert.deepEqual(await (await lire("/api/sources", "K0101")).json(), { drive: null, gmail: null, taches: [] });
+    const refus = await lire("/api/brouillons", "K0101");
+    assert.equal(refus.status, 403);
+    assert.match((await refus.json()).erreur, /réservé au service RH/);
+    assert.equal((await (await lire("/api/brouillons", "K0005")).json())[0].fil, "f1");
+  });
+  assert.deepEqual(profils, ["salarie"]);
+  // Un serveur sans ces lectures (une version antérieure) : la route n'existe pas
+  await avecServeur({ ...d, inspecter: base }, async (adresse) => {
+    assert.equal((await fetch(`${adresse}/api/sources`, { headers: { "X-Matricule": "K0101" } })).status, 404);
+  });
+});
+
 // 3. Le streaming de chaque API (chapitre 7)
 const prompt: PromptAugmente = { systeme: "Tu es Rhéa.", utilisateur: "…", passages: [faq], ecartes: [], question: "Combien ?", date: "2026-10-05" };
 async function morceaux(flux: AsyncGenerator<Morceau>) {

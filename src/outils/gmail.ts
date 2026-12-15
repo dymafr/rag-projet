@@ -45,10 +45,11 @@ try {
     const jeton = process.env.GMAIL_ADRESSE ? async () => process.env.GMAIL_JETON_DE_TEST ?? "jeton-de-test" : await jetonGmail();
     const client = new ClientGmail({ jeton, ...(process.env.GMAIL_ADRESSE && { adresse: process.env.GMAIL_ADRESSE }) });
     const drive = await readFile(ETAT_DRIVE, "utf8").then((t) => JSON.parse(t) as EtatDrive, () => null); // pas de Drive : pas de liens
+    const etat = await lireEtatGmail();
     const bilan = await preparerLesBrouillons({
       client,
       config,
-      etat: await lireEtatGmail(),
+      etat,
       rhea: rheaParHttp(process.env.RHEA_ADRESSE ?? "http://127.0.0.1:3000"),
       annuaire: async (email) => {
         const { rows } = await pool.query<{ matricule: string; prenom: string }>(
@@ -61,6 +62,10 @@ try {
       enregistrer: enregistrerEtatGmail,
     });
     afficher(bilan);
+    // Leçon 6 : le passage, pour l'état des synchronisations dans l'interface
+    const { brouillons, aLaMain, reportes, erreurs } = bilan;
+    etat.dernier = { quand: new Date().toISOString(), duree_ms: Math.round(performance.now() - debut), brouillons: brouillons.length, aLaMain: aLaMain.length, reportes: reportes.length, erreurs: erreurs.length };
+    await enregistrerEtatGmail(etat);
     // En dernier, le résumé : c'est la ligne que le travailleur garde de chaque étape
     console.log(`Boîte RH lue en ${((performance.now() - debut) / 1000).toFixed(1)} s : ${bilan.brouillons.length} brouillon(s) préparé(s), ${bilan.aLaMain.length} pour un humain`);
   } else {

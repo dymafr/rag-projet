@@ -20,6 +20,7 @@ import { basePour, type Profil } from "../recherche/droits.ts";
 import { aujourdhui, LLM_DE_LA_RECHERCHE, RECHERCHE_DE_PRODUCTION, trouverPassages } from "../recherche/passages.ts";
 import { RECHERCHE } from "../recherche/reglages.ts";
 import { destinations } from "../rgpd/localisation.ts";
+import { lecteurDesSources, type BrouillonGmail, type EtatDesSources } from "./sources.ts";
 import { lireIndexation } from "../stockage/schema.ts";
 import { avecTrace, enBref, Trace, type EtapeTracee } from "../trace/trace.ts";
 
@@ -93,6 +94,9 @@ export type Inspection = {
   // Leçon 4 : les désaccords entre deux juges (les mêmes réponses), et la décision humaine sur l'un d'eux
   desaccords: (a: string, b: string) => Promise<{ desaccords: Desaccord[]; etiquettes: Etiquette[] } | null>;
   etiqueter: (a: string, id: string, reussie: boolean, raison: string) => Promise<boolean>;
+  // Chapitre 16, leçon 6 : les sources (Drive, boîte RH, tâches planifiées) et les brouillons Gmail (sources.ts)
+  sources?: (profil: Profil) => Promise<EtatDesSources>;
+  brouillons?: () => Promise<BrouillonGmail[]>;
 };
 
 export const RESULTATS = "eval/production/resultats";
@@ -164,8 +168,11 @@ const enPassage = (r: Record<string, unknown>) => ({ ...r, date_effet: jour(r.da
 
 export function inspectionDe(pool: pg.Pool, autres: { version: string; tarifs?: Tarifs; resultats?: string }): Inspection {
   const executions = lecteurDExecutions(autres.resultats);
+  const lecteur = lecteurDesSources(pool);
   return {
     evaluations: () => executions.resumes(),
+    sources: (profil) => lecteur.sources(profil),
+    brouillons: () => lecteur.brouillons(),
 
     async desaccords(a, b) {
       const [ea, eb] = [await executions.lire(a), await executions.lire(b)];

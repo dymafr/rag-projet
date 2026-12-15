@@ -1,0 +1,196 @@
+/* Chapitre 16, leçon 6 : les sources (Drive, boîte RH) et la fraîcheur des sources d'une réponse */
+
+/* Une source venue de Drive : la carte, puis une ligne sous elle (fraîcheur et lien) */
+.sources-cartes > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  min-width: 0;
+}
+
+.sources-cartes > li > .source-carte {
+  flex: 1;
+}
+
+.source-drive {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-1) var(--e-2);
+  margin: 0;
+  padding: 0 var(--e-2);
+  font-size: 0.8125rem;
+  color: var(--f-recherche-texte);
+}
+
+.lien-externe {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-texte);
+  font-weight: var(--graisse-moyenne);
+  white-space: nowrap;
+}
+
+.lien-externe:hover {
+  text-decoration: underline;
+}
+
+/* La vue Sources */
+.sources-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--e-4);
+}
+
+@media (max-width: 1100px) {
+  .sources-grille {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sources-passages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sources-passages li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--e-3);
+  align-items: start;
+}
+
+.sources-passages p {
+  margin: 0 0 2px;
+}
+
+.tableau-sources td {
+  vertical-align: middle;
+}
+
+.tableau-sources td:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.source-fichier-nom {
+  font-weight: var(--graisse-moyenne);
+}
+
+.tableau-sources tr.ecarte {
+  color: var(--texte-3);
+}
+
+/* La boîte RH : la liste des fils à gauche, le fil choisi à droite */
+.boite-rh {
+  display: grid;
+  grid-template-columns: minmax(280px, 2fr) minmax(0, 5fr);
+  gap: var(--e-4);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .boite-rh {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.boite-rh-liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boite-rh-fil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  width: 100%;
+  padding: var(--e-3);
+  border-radius: var(--r-2);
+  border: 1px solid transparent;
+  background: none;
+  text-align: left;
+}
+
+.boite-rh-fil:hover {
+  background: var(--survol);
+}
+
+.boite-rh-fil.actif {
+  border-color: var(--bordure-forte);
+  background: var(--surface-2);
+}
+
+.boite-rh-fil-sujet {
+  font-weight: var(--graisse-moyenne);
+}
+
+.boite-rh-fil-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}
+
+.boite-rh-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-2);
+  margin-bottom: var(--e-4);
+}
+
+.boite-rh-bloc h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--e-2);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.boite-rh-question {
+  margin: 0;
+  padding: var(--e-3) var(--e-4);
+  border-left: 3px solid var(--bordure-forte);
+  background: var(--surface-2);
+  border-radius: 0 var(--r-2) var(--r-2) 0;
+  white-space: pre-wrap;
+}
+
+.boite-rh-brouillon {
+  margin: 0;
+  padding: var(--e-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  font-family: var(--police);
+  font-size: 0.9375rem;
+  line-height: var(--interligne);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.boite-rh-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--e-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boite-rh-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-2);
+}

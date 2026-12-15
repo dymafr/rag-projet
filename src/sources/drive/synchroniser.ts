@@ -47,7 +47,7 @@ export async function traiter(s: Synchronisation, fichier: FichierDrive, dossier
     bilan.inchanges++;
     return;
   }
-  const suivi = { document: idDuDocument(fichier.id), nom: fichier.name, mimeType: fichier.mimeType, version: fichier.version ?? "", dossier };
+  const suivi = { document: idDuDocument(fichier.id), nom: fichier.name, mimeType: fichier.mimeType, version: fichier.version ?? "", dossier, modifie: fichier.modifiedTime, lu: new Date().toISOString() };
   const ecarter = async (raison: string, liste: string[]) => {
     // Il était dans le miroir : il en sort, c'est un retrait. Le compter, sinon rien ne réindexe et il reste dans l'index
     if (connu?.chemin) {

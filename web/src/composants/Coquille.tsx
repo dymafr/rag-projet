@@ -9,6 +9,8 @@ export const VUES: { vue: Route["vue"][]; vers: string; libelle: string; icone: 
   { vue: ["conversation"], vers: "/", libelle: "Conversation", icone: "conversation" },
   { vue: ["recherche"], vers: "/recherche", libelle: "Recherche", icone: "recherche" },
   { vue: ["index", "document"], vers: "/index", libelle: "Index", icone: "index" },
+  { vue: ["sources"], vers: "/sources", libelle: "Sources", icone: "dossier" }, // chapitre 16, leçon 6
+  { vue: ["brouillons"], vers: "/brouillons", libelle: "Boîte RH", icone: "courriel" },
   { vue: ["evaluations", "execution", "question"], vers: "/evaluations", libelle: "Évaluations", icone: "evaluations" },
   { vue: ["observabilite"], vers: "/observabilite", libelle: "Observabilité", icone: "activite" },
   { vue: ["configuration"], vers: "/configuration", libelle: "Configuration", icone: "configuration" },

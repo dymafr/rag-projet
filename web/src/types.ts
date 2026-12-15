@@ -217,3 +217,29 @@ export type Sante = {
 export type EtapeEnCours = Pick<EtapeTracee, "id" | "parent" | "nom" | "titre" | "debut_ms"> & { statut: "en-cours" | "interrompue" };
 export type EtapeVue = EtapeTracee | EtapeEnCours;
 export const estTerminee = (e: EtapeVue): e is EtapeTracee => e.statut === "ok" || e.statut === "erreur";
+
+// Les sources de Rhéa (chapitre 16, leçon 6) : GET /api/sources (le dossier Drive, la boîte RH, les tâches planifiées)
+export type FichierDeLaSource = { document: string; nom: string; acces: string | null; refus: string | null; version: string; modifie: string | null; lu: string | null; lien: string };
+export type PassageDrive = { type: "synchroniser" | "suivre"; quand: string; duree_ms: number; ajoutes: number; modifies: number; retires: number; refuses: number; erreurs: number };
+export type PassageGmail = { quand: string; duree_ms: number; brouillons: number; aLaMain: number; reportes: number; erreurs: number };
+export type TachePlanifiee = { type: string; derniere: string | null; prochaine: string | null; echecs: number; erreur: string | null };
+export type EtatDesSources = {
+  drive: { dossier: string; repere: boolean; notifications: string | null; dernier: PassageDrive | null; fichiers: FichierDeLaSource[]; ecartes: number } | null;
+  gmail: { boite: string | null; dernier: PassageGmail | null; brouillons: number; aLaMain: number; repondus: number } | null;
+  taches: TachePlanifiee[];
+};
+
+// Les fils de la boîte RH (chapitre 16, leçon 6) : GET /api/brouillons, réservé au profil rh
+export type SourceDuBrouillon = { numero: number; document: string; titre: string; lien: string | null };
+export type BrouillonGmail = {
+  fil: string;
+  historyId: string;
+  message: string;
+  etat: "brouillon" | "a-la-main" | "repondu";
+  le: string;
+  sujet?: string;
+  matricule?: string;
+  question?: string;
+  brouillon?: { id: string; texte: string; sources: SourceDuBrouillon[]; observation?: string };
+  raison?: string;
+};

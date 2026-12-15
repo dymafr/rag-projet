@@ -10,6 +10,7 @@ import "./styles/pipeline.css";
 import "./styles/vues.css";
 import "./styles/pages.css";
 import "./styles/production.css";
+import "./styles/sources.css";
 
 const racine = document.getElementById("racine");
 if (!racine) throw new Error("élément #racine absent de index.html");

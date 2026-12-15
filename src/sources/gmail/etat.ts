@@ -19,7 +19,10 @@ export type SuiviFil = {
   raison?: string; // à la main : pourquoi Rhéa n'a rien préparé
 };
 
-export type EtatGmail = { boite: string | null; fils: Record<string, SuiviFil> };
+// Leçon 6 : le dernier passage, pour l'état des synchronisations dans l'interface
+export type PassageGmail = { quand: string; duree_ms: number; brouillons: number; aLaMain: number; reportes: number; erreurs: number };
+
+export type EtatGmail = { boite: string | null; fils: Record<string, SuiviFil>; dernier?: PassageGmail };
 
 export const ETAT_GMAIL = "donnees/gmail.json";
 

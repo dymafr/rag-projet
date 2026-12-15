@@ -12,6 +12,8 @@ export type Route =
   | { vue: "question"; nom: string; id: string }
   | { vue: "observabilite" }
   | { vue: "configuration" }
+  | { vue: "sources" }
+  | { vue: "brouillons" }
   | { vue: "introuvable"; chemin: string };
 
 const CHANGEMENT = "rhea:navigation";
@@ -38,6 +40,8 @@ export function lireRoute(chemin: string): Route {
   if (premier === "evaluations" && morceaux.length === 3) return { vue: "question", nom: deuxieme, id: troisieme };
   if (premier === "observabilite" && morceaux.length === 1) return { vue: "observabilite" };
   if (premier === "configuration" && morceaux.length === 1) return { vue: "configuration" };
+  if (premier === "sources" && morceaux.length === 1) return { vue: "sources" };
+  if (premier === "brouillons" && morceaux.length === 1) return { vue: "brouillons" };
   return { vue: "introuvable", chemin };
 }
 
