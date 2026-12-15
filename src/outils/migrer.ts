@@ -8,6 +8,7 @@ import pg from "pg";
 import { config } from "../config.ts";
 import { pool } from "../db.ts";
 import { creerObservations } from "../observabilite/observations.ts";
+import { ADRESSES } from "../rh/adresses.ts";
 import { SCHEMA_DEMANDES } from "../rh/donnees.ts";
 import { preparerAcces } from "../sql/acces.ts";
 import { creerFile } from "../taches/file.ts";
@@ -33,6 +34,8 @@ const etapes: [string, () => Promise<unknown>][] = [
     const { rows } = await pool.query<{ existe: boolean }>("SELECT to_regclass('salaries') IS NOT NULL AS existe");
     if (!rows[0].existe) await pool.query(await readFile("corpus/soldes/soldes.sql", "utf8"));
   }],
+  // Chapitre 16, leçon 5 : l'adresse professionnelle de chaque salarié, pour reconnaître qui écrit au service RH
+  ["adresses professionnelles", async () => pool.query(await readFile(ADRESSES, "utf8"))],
   ["demandes de l'espace RH", () => pool.query(SCHEMA_DEMANDES)],
   ["accès du text-to-SQL (rôle, sécurité par ligne)", () => preparerAcces(pool)], // chapitre 12
   ["file des tâches", () => creerFile(pool)], // chapitre 14, leçon 1

@@ -7,8 +7,8 @@
 // Graphile Worker) ; le principe est celui-ci
 import type { Base } from "../stockage/base.ts";
 
-// Chapitre 16, leçon 4 : drive, suivre les changements du dossier Google Drive
-export const TYPES_DE_TACHE = ["reindexer", "effacer", "drive"] as const;
+// Chapitre 16, leçon 4 : drive, suivre les changements du dossier Google Drive ; leçon 5 : gmail, préparer les brouillons
+export const TYPES_DE_TACHE = ["reindexer", "effacer", "drive", "gmail"] as const;
 export type TypeDeTache = (typeof TYPES_DE_TACHE)[number];
 export type Etat = "en_attente" | "en_cours" | "faite" | "echouee";
 

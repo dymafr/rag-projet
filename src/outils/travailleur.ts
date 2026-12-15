@@ -12,6 +12,8 @@ const ATTENTE_MS = 30_000;
 // Chapitre 16, leçon 4 : l'intervalle entre deux passages sur Drive, en secondes. Un document retiré de Drive reste
 // lisible dans Rhéa jusqu'au passage suivant, plus le temps de la réindexation
 const INTERVALLE_DRIVE = Number(process.env.DRIVE_INTERVALLE ?? 300);
+// Leçon 5 : l'intervalle entre deux passages sur la boîte du service RH, en secondes
+const INTERVALLE_GMAIL = Number(process.env.GMAIL_INTERVALLE ?? 300);
 
 // Une étape : un outil du projet, lancé comme on le lancerait à la main, avec le même environnement (DATABASE_URL…).
 // --env-file-if-exists : en développement, .env ; dans un conteneur (chapitre 15, leçon 5), il n'y en a pas, tout vient du compose.
@@ -52,6 +54,12 @@ const FAIRE: Record<Tache["type"], (tache: Tache) => Promise<void>> = {
   async drive() {
     await prevoir(pool, "drive", INTERVALLE_DRIVE);
     await etape("drive.ts", ["suivre", "--reindexer"]);
+  },
+  // Leçon 5 : préparer les brouillons des nouvelles questions du libellé RH, de la même façon : le prochain passage d'abord.
+  // Le serveur de Rhéa doit tourner : c'est lui qui répond (RHEA_ADRESSE)
+  async gmail() {
+    await prevoir(pool, "gmail", INTERVALLE_GMAIL);
+    await etape("gmail.ts", ["preparer"]);
   },
 };
 

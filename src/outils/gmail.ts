@@ -1,0 +1,85 @@
+// Rhéa et la boîte du service RH (chapitre 16, leçon 5). Rhéa lit les fils du libellé RH et prépare dans chacun un brouillon
+// de réponse, que le service relit et envoie lui-même. Le serveur de Rhéa doit tourner (npm run serveur) : c'est lui qui
+// répond, par POST /ask, comme dans l'interface
+// Lancement : npm run gmail -- autoriser                    une fois : ouvrir l'accès à la boîte (OAuth, dans le navigateur)
+//             npm run gmail -- preparer                     un passage : un brouillon par question nouvelle
+//             npm run gmail -- etat                         ce que Rhéa sait de la boîte
+//             npm run gmail -- adresse <email> <matricule>  ajouter une adresse à l'annuaire (un compte de test)
+// Le vrai Gmail : secrets/gmail-client.json (le client OAuth) et secrets/gmail-jeton.json (écrit par autoriser).
+// Le faux Gmail des démonstrations (npm run gmail:faux) : GMAIL_ADRESSE=http://127.0.0.1:4556. RHEA_ADRESSE : l'adresse
+// du serveur de Rhéa (par défaut http://127.0.0.1:3000)
+import { readFile } from "node:fs/promises";
+import { parseArgs } from "node:util";
+import { rheaParHttp } from "../api/client.ts";
+import { pool } from "../db.ts";
+import { associerAdresse } from "../rh/adresses.ts";
+import type { EtatDrive } from "../sources/drive/etat.ts";
+import { ETAT_DRIVE } from "../sources/drive/etat.ts";
+import { liensDrive } from "../sources/drive/liens.ts";
+import { ClientGmail } from "../sources/gmail/api.ts";
+import { lireConfigGmail } from "../sources/gmail/config.ts";
+import { enregistrerEtatGmail, lireEtatGmail } from "../sources/gmail/etat.ts";
+import { autoriser, jetonGmail } from "../sources/gmail/jeton.ts";
+import { preparerLesBrouillons, type BilanGmail } from "../sources/gmail/preparer.ts";
+
+const { positionals } = parseArgs({ allowPositionals: true });
+const [commande, ...args] = positionals;
+
+try {
+  if (commande === "autoriser") {
+    const { portees } = await autoriser();
+    console.log(`Accès accordé (${portees}) ; jeton gardé dans secrets/, jamais affiché`);
+  } else if (commande === "adresse") {
+    const [email, matricule] = args;
+    if (!email || !/^K\d{4}$/.test(matricule ?? "")) throw new Error("Attendu : npm run gmail -- adresse <email> <matricule>");
+    await associerAdresse(pool, email, matricule);
+    console.log(`${email.toLowerCase()} → ${matricule} dans l'annuaire`);
+  } else if (commande === "etat") {
+    const etat = await lireEtatGmail();
+    const fils = Object.entries(etat.fils);
+    console.log(`Boîte ${etat.boite ?? "pas encore lue"} : ${fils.length} fil(s) suivis`);
+    for (const [id, f] of fils) console.log(`  ${id}  ${f.etat.padEnd(9)} ${f.sujet ?? ""}${f.raison ? `  (${f.raison})` : ""}`);
+  } else if (commande === "preparer") {
+    const debut = performance.now();
+    const config = await lireConfigGmail();
+    const jeton = process.env.GMAIL_ADRESSE ? async () => process.env.GMAIL_JETON_DE_TEST ?? "jeton-de-test" : await jetonGmail();
+    const client = new ClientGmail({ jeton, ...(process.env.GMAIL_ADRESSE && { adresse: process.env.GMAIL_ADRESSE }) });
+    const drive = await readFile(ETAT_DRIVE, "utf8").then((t) => JSON.parse(t) as EtatDrive, () => null); // pas de Drive : pas de liens
+    const bilan = await preparerLesBrouillons({
+      client,
+      config,
+      etat: await lireEtatGmail(),
+      rhea: rheaParHttp(process.env.RHEA_ADRESSE ?? "http://127.0.0.1:3000"),
+      annuaire: async (email) => {
+        const { rows } = await pool.query<{ matricule: string; prenom: string }>(
+          "SELECT s.matricule, s.prenom FROM adresses a JOIN salaries s USING (matricule) WHERE a.email = $1",
+          [email],
+        );
+        return rows[0] ?? null;
+      },
+      lien: liensDrive(drive),
+      enregistrer: enregistrerEtatGmail,
+    });
+    afficher(bilan);
+    // En dernier, le résumé : c'est la ligne que le travailleur garde de chaque étape
+    console.log(`Boîte RH lue en ${((performance.now() - debut) / 1000).toFixed(1)} s : ${bilan.brouillons.length} brouillon(s) préparé(s), ${bilan.aLaMain.length} pour un humain`);
+  } else {
+    throw new Error("Attendu : npm run gmail -- autoriser | preparer | etat | adresse <email> <matricule>");
+  }
+} finally {
+  await pool.end();
+}
+
+function afficher(b: BilanGmail) {
+  const liste = (titre: string, elements: string[]) => {
+    if (elements.length === 0) return;
+    console.log(`${titre} (${elements.length}) :`);
+    for (const e of elements) console.log(`  ${e}`);
+  };
+  liste("Brouillons préparés", b.brouillons);
+  liste("Pour un humain, sans brouillon", b.aLaMain);
+  liste("Déjà répondus", b.repondus);
+  liste("Reportés", b.reportes);
+  liste("Erreurs", b.erreurs);
+  console.log(`Inchangés : ${b.inchanges}`);
+}
