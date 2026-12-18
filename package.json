@@ -13,6 +13,8 @@
     "essai:ollama": "node --env-file=.env src/outils/essai-ollama.ts",
     "corpus": "node src/outils/inventaire-corpus.ts",
     "carte": "node --env-file=.env src/outils/carte-des-sens.ts",
+    "tokens": "node --env-file=.env src/outils/tokens.ts",
+    "paires": "node --env-file=.env src/outils/paires.ts",
     "similarite": "node --env-file=.env src/outils/essai-similarite.ts",
     "test": "node --test",
     "essai:embeddings": "node --env-file=.env src/outils/essai-embeddings.ts",
@@ -26,17 +28,17 @@
     "ingest": "node src/outils/ingest.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@huggingface/transformers": "^4.3.0",
     "@joplin/turndown-plugin-gfm": "^1.0.68",
     "cheerio": "^1.2.0",
-    "openai": "^7.23.0",
+    "openai": "^7.77.0",
     "pg": "^8.23.0",
     "pgvector": "^0.3.0",
     "turndown": "^7.2.4",
     "unpdf": "^1.8.1",
     "yaml": "^2.9.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.3",
