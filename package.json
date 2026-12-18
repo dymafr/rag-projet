@@ -13,6 +13,8 @@
     "essai:ollama": "node --env-file=.env src/outils/essai-ollama.ts",
     "corpus": "node src/outils/inventaire-corpus.ts",
     "carte": "node --env-file=.env src/outils/carte-des-sens.ts",
+    "tokens": "node --env-file=.env src/outils/tokens.ts",
+    "paires": "node --env-file=.env src/outils/paires.ts",
     "similarite": "node --env-file=.env src/outils/essai-similarite.ts",
     "test": "node --test",
     "essai:embeddings": "node --env-file=.env src/outils/essai-embeddings.ts",
@@ -33,17 +35,17 @@
     "enregistrer": "node --env-file=.env src/outils/enregistrer-exemples.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.132.1",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@huggingface/transformers": "^4.3.1",
-    "@joplin/turndown-plugin-gfm": "^1.0.68",
+    "@joplin/turndown-plugin-gfm": "^1.0.71",
     "cheerio": "^1.2.0",
-    "openai": "^7.31.0",
+    "openai": "^7.77.0",
     "pg": "^8.23.1",
     "pgvector": "^0.3.0",
-    "turndown": "^7.2.4",
-    "unpdf": "^1.8.1",
+    "turndown": "^7.2.5",
+    "unpdf": "^3.1.0",
     "yaml": "^2.9.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
