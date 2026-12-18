@@ -9,7 +9,7 @@ import { conseilOllama, ollama } from "./ollama.ts";
 export type Usage = { entree: number; enCache: number; sortie: number }; // enCache : tokens d'entrée relus dans le cache
 export type Llm = (debut: string, fin: string) => Promise<{ texte: string; usage: Usage }>;
 
-const MAX_TOKENS = 1024; // plafond de la réponse, large pour une ou deux phrases
+const MAX_TOKENS = 1024; // plafond de la sortie (réflexion comprise chez Claude), large pour une ou deux phrases
 
 // Claude : le bloc marqué cache_control est gardé quelques minutes ; relu par l'appel suivant, il coûte bien moins cher
 function appelAnthropic(): Llm {
@@ -18,6 +18,7 @@ function appelAnthropic(): Llm {
     const reponse = await client.messages.create({
       model: config.LLM_MODEL,
       max_tokens: MAX_TOKENS,
+      output_config: { effort: "low" }, // la réflexion des derniers modèles compte dans max_tokens : peu d'effort pour une phrase
       messages: [
         {
           role: "user",
