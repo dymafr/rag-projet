@@ -1,7 +1,7 @@
 // Essai multilingue : des questions en français, dont la réponse n'existe qu'en anglais
 // (la politique voyages du groupe Ostrane). Chaque modèle retrouve-t-il le bon passage ?
 // Lancement : npm run multilingue -- [fournisseur:modèle …]
-// Sans argument, seul le modèle de .env est testé. Exemple : npm run multilingue -- ollama:<modèle>
+// Sans argument, seul le modèle de .env est testé. Exemple : npm run multilingue -- ollama:bge-m3
 import { config, type Config } from "../config.ts";
 import { creerEmbedder } from "../embeddings/fournisseurs.ts";
 import { produitScalaire } from "../embeddings/similarite.ts";
