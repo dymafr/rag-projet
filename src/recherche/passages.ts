@@ -1,5 +1,5 @@
-// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là et ouverts à tous les salariés. Au
-// chapitre 6, la recherche vectorielle seule ; le chapitre 9 ajoute d'autres étapes, chacune mesurée sur le jeu
+// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là et ouverts à tous les salariés. La
+// recherche vectorielle d'abord ; d'autres étapes s'y ajoutent, chacune mesurée sur le jeu
 // d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
 import { config } from "../config.ts";
 import { nomDuModele, vectoriser } from "../embeddings/fournisseurs.ts";

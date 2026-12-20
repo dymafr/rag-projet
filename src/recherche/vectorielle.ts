@@ -13,7 +13,7 @@ export type Filtres = {
 export type Resultat = { id: string; document: string; titres: string[]; texte: string; score: number };
 
 // Les conditions SQL des filtres, à mettre dans le WHERE. Chaque valeur s'ajoute à valeurs et prend le numéro de
-// paramètre suivant : la recherche plein texte (chapitre 9) partage ces filtres avec la recherche vectorielle
+// paramètre suivant : la recherche plein texte partage ces filtres avec la recherche vectorielle
 export function conditions(filtres: Filtres, valeurs: unknown[]): string[] {
   const liste: string[] = [];
   const filtrer = (condition: (parametre: string) => string, valeur: unknown) => {
@@ -48,7 +48,7 @@ export async function chercher(base: Base, vecteur: number[], k = 5, filtres: Fi
   return rows;
 }
 
-// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés (chapitre 9)
+// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés
 export async function similarites(base: Base, vecteur: number[], ids: string[]): Promise<Resultat[]> {
   if (ids.length === 0) return [];
   const { rows } = await base.query<Resultat>(

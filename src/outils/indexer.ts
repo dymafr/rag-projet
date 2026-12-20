@@ -84,7 +84,7 @@ debut = performance.now();
 try {
   await client.query("BEGIN");
   if (reconstruire) await creerTable(client, dimension, stockage, table);
-  await ajouterPleinTexte(client, table); // la recherche plein texte du chapitre 9 : colonne tsv et son index
+  await ajouterPleinTexte(client, table); // la recherche plein texte : colonne tsv et son index
   await insererParLots(client, plan.aVectoriser.map((voulu, i) => ligne(voulu.chunk, voulu.document, vecteurs[i], voulu.dateFin)), lot, table);
   for (const voulu of plan.aMettreAJour) {
     await mettreAJour(client, voulu.id, metadonnees(voulu.document, voulu.dateFin), voulu.empreinte_meta, table);

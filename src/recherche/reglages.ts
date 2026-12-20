@@ -1,4 +1,4 @@
-// Les réglages de la recherche de Rhéa (chapitre 9). Chaque étape ajoutée au fil du chapitre a le sien ; elle n'entre
+// Les réglages de la recherche de Rhéa. Chaque étape ajoutée à la recherche a le sien ; elle n'entre
 // dans RECHERCHE qu'après avoir été mesurée sur le jeu d'évaluation. Ce fichier ne fait que décrire : il ne lit pas .env
 // et ne se connecte à rien, les outils et les tests peuvent l'importer sans rien lancer
 import type { Transformation } from "./transformations.ts";
