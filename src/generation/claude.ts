@@ -72,12 +72,18 @@ export async function repondreAvecClaude(client: Anthropic, modele: string, prom
   return { texte, citations, usage: usageDe(reponse.usage) };
 }
 
-// 4. En flux (leçon 8) : la même requête, en flux. Les morceaux de texte arrivent au fil de l'écriture, et chaque
+// 4. En flux : la même requête, avec le même effort. Les morceaux de texte arrivent au fil de l'écriture, et chaque
 // citation dès qu'elle est prête. Comme lireReponse, on ajoute [n] à la fin de chaque bloc de texte qui cite le passage n
 export async function* streamerAvecClaude(client: Anthropic, modele: string, prompt: PromptAugmente, signal?: AbortSignal): AsyncGenerator<Morceau> {
   const contenu: Anthropic.ContentBlockParam[] = [...prompt.passages.map(blocDeRecherche), { type: "text", text: finDuMessage(prompt.question, prompt.date) }];
   const flux = client.messages.stream(
-    { model: modele, max_tokens: MAX_TOKENS, system: prompt.systeme, messages: [{ role: "user", content: contenu }] },
+    {
+      model: modele,
+      max_tokens: MAX_TOKENS,
+      output_config: { effort: EFFORT },
+      system: prompt.systeme,
+      messages: [{ role: "user", content: contenu }],
+    },
     { signal },
   );
   const numerosDuBloc = new Set<number>();

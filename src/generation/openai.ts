@@ -56,7 +56,7 @@ export async function repondreAvecResponses(
   };
 }
 
-// En flux (leçon 8) : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
+// En flux : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
 // des morceaux de texte, puis la réponse complète avec ses tokens. signal : l'appel s'arrête si le client part
 export async function* streamerAvecResponses(
   client: OpenAI,
