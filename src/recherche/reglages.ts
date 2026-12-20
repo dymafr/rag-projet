@@ -15,7 +15,7 @@ export type Reglages = {
   mode: (typeof MODES)[number];
   candidats: number; // les passages que chaque recherche propose à la fusion, puis au reclassement ou à MMR
   poids: [number, number]; // en hybride : le poids de la recherche vectorielle, puis celui du plein texte
-  vocabulaire: boolean; // enrichir la requête du plein texte avec les sigles et synonymes du lexique (leçon 4)
+  vocabulaire: boolean; // enrichir la requête du plein texte avec les sigles et synonymes du lexique
   reclassement: boolean; // reclasser les candidats (leçon 5)
   reclasseur: (typeof RECLASSEURS)[number]; // le cross-encoder local de .env, ou le LLM du projet
   transformation: Transformation | null; // transformer la question avec le LLM avant de chercher (leçon 6)
@@ -25,7 +25,7 @@ export type Reglages = {
 };
 
 // Les réglages de Rhéa : ceux de l'API et des évaluations, sauf option contraire. Chacun a été choisi sur le jeu
-// d'évaluation (voir les leçons) : ce qui n'a pas gagné, ou coûte trop de temps, reste désactivé
+// d'évaluation : ce qui n'a pas gagné, ou coûte trop de temps, reste désactivé
 export const RECHERCHE: Reglages = {
   mode: "hybride",
   candidats: 50,

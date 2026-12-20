@@ -27,7 +27,7 @@ let outilsDeEnv: Required<Outils> | undefined;
 export const outilsParDefaut = (): Required<Outils> => (outilsDeEnv ??= { llm: creerLlm(), crossEncoder: crossEncoder(config.RERANK_MODEL) });
 
 // Une recherche, pour une requête : celle du mode choisi. Le plein texte cherche des mots-clés : la requête, enrichie du
-// vocabulaire de Kalyo si le réglage vocabulaire est actif (leçon 4)
+// vocabulaire de Kalyo si le réglage vocabulaire est actif
 async function chercherUneFois(base: Base, requete: string, k: number, filtres: Filtres, reglages: Reglages): Promise<Resultat[]> {
   const motsCles = reglages.vocabulaire ? enrichir(requete) : requete;
   if (reglages.mode === "plein-texte") return chercherPleinTexte(base, motsCles, k, filtres);
