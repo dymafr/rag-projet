@@ -16,7 +16,7 @@ const MAX_TOKENS = 4096;
 // Un modèle OpenAI qui raisonne refuserait la température : ces réglages ne partent qu'à Ollama
 export type Reglages = { temperature?: number; reasoning?: { effort: "none" }; max_output_tokens?: number };
 
-// En JSON (leçon 5) : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
+// En JSON : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
 export const FORMAT_JSON = zodTextFormat(ReponseRhea, "reponse_rhea");
 
 const usageDe = (usage?: OpenAI.Responses.ResponseUsage) => ({

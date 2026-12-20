@@ -50,8 +50,8 @@ function usageDe({ input_tokens, cache_creation_input_tokens, cache_read_input_t
 }
 
 // 3. L'appel : le prompt système, puis un seul message avec les blocs des passages, la date du jour et la question.
-// En JSON (leçon 5), Claude refuse les citations natives (erreur 400) : les passages partent alors en texte,
-// numérotés comme pour OpenAI, et output_config donne le schéma à suivre
+// En JSON, les citations natives ne reviennent pas (la réponse arrive sans citation) : les passages partent alors en texte,
+// numérotés comme pour OpenAI, et output_config donne aussi le schéma à suivre
 export async function repondreAvecClaude(client: Anthropic, modele: string, prompt: PromptAugmente, json?: DemandeJson): Promise<Generation> {
   const contenu: Anthropic.ContentBlockParam[] = json
     ? [{ type: "text", text: json.consigne ? `${prompt.utilisateur}\n\n${json.consigne}` : prompt.utilisateur }]
