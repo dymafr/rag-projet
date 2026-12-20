@@ -56,8 +56,8 @@ export async function trouverPassages(
     if (!outils.llm) throw new Error("Ces réglages demandent un LLM : passez-le dans les outils");
     return outils.llm;
   };
-  // 1. Les filtres : acces, en attendant le chapitre 13, qui filtrera selon le rôle de chaque salarié (Rhéa ne lit ni les
-  // documents réservés aux managers ni les tickets) ; la date du jour, sauf si la question en précise une autre. Le LLM
+  // 1. Les filtres : acces (Rhéa ne sait pas qui pose la question : elle ne lit ni les documents réservés aux managers ni
+  // les tickets) ; la date du jour, sauf si la question en précise une autre. Le LLM
   // n'est appelé que si la question contient un indice (une année, un mois, un type de document…)
   const filtres: Filtres = { enVigueurLe: date, acces: ["tous"] };
   const extraits = reglages.filtresExtraits && aDesIndices(question) ? await extraireFiltres(question, date, llm()) : {};

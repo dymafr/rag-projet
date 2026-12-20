@@ -6,7 +6,7 @@ import type { CitationVerifiee } from "./citations.ts";
 // Le score du meilleur passage en dessous duquel la question est jugée hors du corpus. Un score cosinus n'est pas
 // une probabilité, et sa plage dépend du modèle d'embedding : ce seuil a été mesuré avec npm run seuils, sur nos
 // questions et avec ce modèle-là. À mesurer de nouveau si l'un ou l'autre change
-export const SEUIL = 0.49;
+export const SEUIL = 0.48;
 export const MODELE_DU_SEUIL = "transformers Xenova/bge-m3";
 
 export const MESSAGE_ABSTENTION =

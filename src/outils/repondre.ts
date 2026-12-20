@@ -1,6 +1,6 @@
 // Poser une question à Rhéa : la recherche, le prompt augmenté, puis la réponse du LLM choisi dans .env
 // Lancement : npm run repondre -- "votre question" [--k 8] [--budget 1500] [--date 2026-01-15]
-//             [--json] (une réponse structurée, validée par zod) [--seuil 0.49] (le seuil d'abstention)
+//             [--json] (une réponse structurée, validée par zod) [--seuil 0.48] (le seuil d'abstention)
 import { parseArgs } from "node:util";
 import { config } from "../config.ts";
 import { pool } from "../db.ts";
