@@ -17,7 +17,7 @@ concurrency: # un nouveau push annule l'exécution précédente de la même bran
 
 jobs:
   recuperation:
-    runs-on: ubuntu-26.04 # une version précise : ubuntu-latest change de système sans prévenir
+    runs-on: ubuntu-26.04 # une version précise : ubuntu-latest change de système sans aucun changement dans le dépôt
     timeout-minutes: 20
     env: # ces variables l'emportent sur le fichier .env ; aucun LLM n'est appelé, donc aucune clé n'est demandée
       LLM_PROVIDER: ollama
