@@ -2,7 +2,7 @@
 // Lancement : npm run rechercher -- "votre question" [--k 5] [--site lyon] [--type politique] [--langue fr] [--plan]
 //             [--date 2026-01-15] (les règles en vigueur ce jour-là ; par défaut aujourd'hui) [--toutes-versions]
 //             options de démonstration : --index (passer par l'index HNSW, comme sur une grande table), --sans-iteratif
-//             --mode plein-texte : chercher les mots de la question plutôt que son sens ; --mode hybride : les deux (chapitre 9)
+//             --mode plein-texte : chercher les mots de la question plutôt que son sens ; --mode hybride : les deux
 //             --vocabulaire : ajouter aux mots cherchés en plein texte les sigles et synonymes du lexique (chapitre 9)
 //             --filtres-extraits : ajouter les filtres que la question précise (une date, un type), extraits par le LLM
 import { parseArgs } from "node:util";

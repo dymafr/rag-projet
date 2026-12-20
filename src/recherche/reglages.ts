@@ -3,7 +3,7 @@
 // et ne se connecte à rien, les outils et les tests peuvent l'importer sans rien lancer
 import type { Transformation } from "./transformations.ts";
 
-// vectorielle : les passages les plus proches par le sens (chapitre 6) ; plein-texte : ceux qui contiennent les mots ;
+// vectorielle : les passages les plus proches par le sens ; plein-texte : ceux qui contiennent les mots ;
 // hybride : les deux, fusionnés par leurs rangs
 export const MODES = ["vectorielle", "plein-texte", "hybride"] as const;
 export const RECLASSEURS = ["cross-encoder", "llm"] as const;
@@ -14,7 +14,7 @@ export const CANDIDATS_LLM = 20;
 export type Reglages = {
   mode: (typeof MODES)[number];
   candidats: number; // les passages que chaque recherche propose à la fusion, puis au reclassement ou à MMR
-  poids: [number, number]; // en hybride : le poids de la recherche vectorielle, puis celui du plein texte (leçon 3)
+  poids: [number, number]; // en hybride : le poids de la recherche vectorielle, puis celui du plein texte
   vocabulaire: boolean; // enrichir la requête du plein texte avec les sigles et synonymes du lexique (leçon 4)
   reclassement: boolean; // reclasser les candidats (leçon 5)
   reclasseur: (typeof RECLASSEURS)[number]; // le cross-encoder local de .env, ou le LLM du projet

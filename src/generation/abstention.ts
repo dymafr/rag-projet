@@ -12,8 +12,8 @@ export const MODELE_DU_SEUIL = "transformers Xenova/bge-m3";
 export const MESSAGE_ABSTENTION =
   "Je ne trouve pas cette information dans la documentation RH de Kalyo. Pour une question RH, vous pouvez ouvrir un ticket dans l'espace RH.";
 
-// Le score du passage le plus proche de la question (0 sans passage). Ce n'est pas forcément celui du premier : depuis le
-// chapitre 9, la fusion et le reclassement changent l'ordre des passages, pas leurs scores
+// Le score du passage le plus proche de la question (0 sans passage). Ce n'est pas forcément celui du premier : la
+// fusion et le reclassement changent l'ordre des passages, pas leurs scores
 export const meilleurScore = (resultats: Resultat[]) => Math.max(0, ...resultats.map((r) => r.score));
 
 // 1. Avant le LLM : même le passage le plus proche est loin de la question
