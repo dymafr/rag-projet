@@ -9,6 +9,8 @@ import { ReponseRhea, type DemandeJson } from "./structure.ts";
 
 // La réflexion, active d'office sur certains modèles, compte dans cette limite, comme le texte de la réponse
 const MAX_TOKENS = 4096;
+// Un effort bas : Rhéa répond en quelques phrases à partir des passages, sans longue réflexion préalable
+const EFFORT = "low";
 
 // 1. Un passage devient un bloc search_result. Claude cite des blocs de texte entiers :
 // un bloc par paragraphe donne des citations plus précises qu'un seul bloc pour tout le passage
@@ -59,7 +61,7 @@ export async function repondreAvecClaude(client: Anthropic, modele: string, prom
     max_tokens: MAX_TOKENS,
     system: prompt.systeme,
     messages: [{ role: "user", content: contenu }],
-    ...(json && { output_config: { format: zodOutputFormat(ReponseRhea) } }),
+    output_config: { effort: EFFORT, ...(json && { format: zodOutputFormat(ReponseRhea) }) },
   });
   // Un refus de sécurité ou une réponse coupée ne doit pas passer pour une réponse complète
   if (reponse.stop_reason !== "end_turn") {
