@@ -38,6 +38,7 @@ const flux = await ollama.chat.completions
   .create({
     model: config.LLM_MODEL,
     stream: true,
+    reasoning_effort: "none",
     messages: [
       { role: "system", content: "Tu es Rhéa, l'assistant RH de Kalyo. Réponds en une phrase, à partir du contexte." },
       { role: "user", content: `Contexte : ${classement[0].texte}\n\nQuestion : ${question}` },
