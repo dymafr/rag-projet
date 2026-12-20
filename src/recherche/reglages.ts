@@ -20,7 +20,7 @@ export type Reglages = {
   reclasseur: (typeof RECLASSEURS)[number]; // le cross-encoder local de .env, ou le LLM du projet
   transformation: Transformation | null; // transformer la question avec le LLM avant de chercher
   filtresExtraits: boolean; // appliquer la date ou le type de document que la question précise
-  condensation: boolean; // condenser une question de suite avec l'historique, avant de chercher (leçon 8)
+  condensation: boolean; // condenser une question de suite avec l'historique, avant de chercher
   diversite: number | null; // le lambda de MMR : des passages pertinents et différents (leçon 9) ; null : sans MMR
 };
 

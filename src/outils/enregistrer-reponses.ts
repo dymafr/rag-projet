@@ -58,7 +58,7 @@ for (const q of await lireJeu()) {
       systeme,
       budget,
       date: () => q.date ?? jour,
-      // Une question de suite est condensée avec son historique, comme dans la page de chat (chapitre 9)
+      // Une question de suite est condensée avec son historique, comme dans la page de chat
       condenser: reglages.condensation
         ? async (question, historique) => {
             espion.autonome = await condenser(question, historique, outils.llm);
