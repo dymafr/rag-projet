@@ -14,7 +14,7 @@ export async function trouverPassages(base: Base, question: string, k: number, d
     throw new Error(`La base a été indexée avec ${indexation.modele}, le projet est réglé sur ${nomDuModele()} : relancez npm run indexer -- --reconstruire`);
   }
   const [vecteur] = await vectoriser([question], "requete");
-  // acces : en attendant le chapitre 13, qui filtrera selon le rôle de chaque salarié, Rhéa ne lit
-  // ni les documents réservés aux managers ni les tickets, réservés au service RH
+  // acces : Rhéa ne sait pas qui pose la question. Elle ne lit donc ni les documents réservés aux managers,
+  // ni les tickets, réservés au service RH
   return chercher(base, vecteur, k, { enVigueurLe: date, acces: ["tous"] });
 }
