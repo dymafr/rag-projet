@@ -21,7 +21,7 @@ export type Reglages = {
   transformation: Transformation | null; // transformer la question avec le LLM avant de chercher
   filtresExtraits: boolean; // appliquer la date ou le type de document que la question précise
   condensation: boolean; // condenser une question de suite avec l'historique, avant de chercher
-  diversite: number | null; // le lambda de MMR : des passages pertinents et différents (leçon 9) ; null : sans MMR
+  diversite: number | null; // le lambda de MMR : des passages pertinents et différents ; null : sans MMR
 };
 
 // Les réglages de Rhéa : ceux de l'API et des évaluations, sauf option contraire. Chacun a été choisi sur le jeu
