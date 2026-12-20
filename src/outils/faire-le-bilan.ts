@@ -1,6 +1,6 @@
 // Le bilan d'une exécution de l'évaluation : les mesures, avec l'intervalle de confiance de chaque taux, puis, s'il y a
 // une ligne de base, la comparaison question par question. Aucun appel au LLM ni à la base
-// Lancement : npm run eval:bilan -- --dossier eval/resultats/2026-10-09 [--comparer eval/ligne-de-base.json] [--ligne-de-base]
+// Lancement : npm run eval:bilan -- --dossier eval/resultats/AAAA-MM-JJ [--comparer eval/ligne-de-base.json] [--ligne-de-base]
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { z } from "zod";
