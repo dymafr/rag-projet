@@ -1,6 +1,6 @@
 # Évaluer Rhéa à chaque push et à chaque pull request : les tests, puis la récupération sur le jeu d'évaluation.
 # Aucun LLM ni aucune clé : les embeddings sont calculés en local, la base tourne dans un conteneur, comme sur votre
-# machine, et la recherche est mesurée sans ses étapes à LLM (--sans-llm, chapitre 9). Les étapes avec un LLM (réponses,
+# machine, et la recherche est mesurée sans ses étapes à LLM (--sans-llm). Les étapes avec un LLM (réponses,
 # juge, filtres extraits de la question…) coûtent et demandent un secret : elles se lancent à la main
 name: Évaluation
 
