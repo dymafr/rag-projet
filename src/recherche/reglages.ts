@@ -16,7 +16,7 @@ export type Reglages = {
   candidats: number; // les passages que chaque recherche propose à la fusion, puis au reclassement ou à MMR
   poids: [number, number]; // en hybride : le poids de la recherche vectorielle, puis celui du plein texte
   vocabulaire: boolean; // enrichir la requête du plein texte avec les sigles et synonymes du lexique
-  reclassement: boolean; // reclasser les candidats (leçon 5)
+  reclassement: boolean; // reclasser les candidats
   reclasseur: (typeof RECLASSEURS)[number]; // le cross-encoder local de .env, ou le LLM du projet
   transformation: Transformation | null; // transformer la question avec le LLM avant de chercher (leçon 6)
   filtresExtraits: boolean; // appliquer la date ou le type de document que la question précise (leçon 7)
