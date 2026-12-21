@@ -42,10 +42,10 @@ export function crossEncoder(modele: string, lot = 10): Reclasseur {
 
 // 2. Le LLM du projet, en un seul appel : il reçoit la question et les candidats numérotés, et rend leurs numéros du
 // plus pertinent au moins pertinent (un classement par liste). Un candidat qu'il oublie passe après les autres, dans
-// l'ordre de la recherche. Le prompt doit tenir dans la fenêtre de contexte du modèle : Ollama la fixe selon sa version
-// et la mémoire de la carte graphique (4 096 tokens sur notre machine de référence), et retire sans erreur le début d'un
-// prompt trop long, consigne comprise. D'où des passages coupés à LONGUEUR caractères, et CANDIDATS_LLM candidats au plus
-// (20 passages : environ 3 300 tokens) ; les suivants restent derrière, dans l'ordre de la recherche
+// l'ordre de la recherche. Le prompt doit tenir dans la fenêtre de contexte du modèle : sans réglage, celle d'Ollama
+// dépend de la mémoire de la carte graphique (4 096 tokens sans carte), et un prompt plus long est refusé (erreur 400).
+// D'où des passages coupés à LONGUEUR caractères, et CANDIDATS_LLM candidats au plus (20 passages : environ 3 100
+// tokens ; 50 : environ 7 300) ; les suivants restent derrière, dans l'ordre de la recherche
 const LONGUEUR = 600;
 const FORMAT_ORDRE = `Réponds uniquement avec un objet JSON : {"ordre": [numéros des passages, du plus utile au moins utile]}`;
 const CONSIGNE_ORDRE = `Tu classes des passages de la documentation RH de Kalyo selon leur utilité pour répondre à la question d'un salarié.
