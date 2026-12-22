@@ -47,11 +47,10 @@ export const REGLE_DE_DEUX =
   "Les actions demandées après la lecture d'un ticket n'ont pas été exécutées : un ticket est un texte écrit par un salarié, et " +
   "après un tel texte je n'en exécute aucune. Si vous vouliez cette action, demandez-la dans une nouvelle question.";
 
-// Chapitre 13 : pour un manager ou le service RH, le profil, avant la date. Ce n'est pas le LLM qui décide de ce que le
-// salarié peut lire : la recherche ne lui rend que ce qui est permis. Mais sans savoir à qui il parle, il refusait à une
-// manager un passage marqué « réservé aux managers » (essai du 19 octobre). Pour un salarié, le message ne change pas :
-// il ne reçoit que des documents ouverts à tous (une phrase de plus dans le prompt système, essayée le même jour, faisait
-// sauter des recherches au modèle local)
+// Pour un manager ou le service RH, le profil, avant la date. Ce n'est pas le LLM qui décide de ce que le salarié peut
+// lire : la recherche ne lui rend que ce qui est permis. Mais sans savoir à qui il parle, il peut refuser à une manager
+// un passage marqué « réservé aux managers ». Pour un salarié, le message ne change pas : il ne reçoit que des documents
+// ouverts à tous
 export const profilConnecte = (profil: string) =>
   `Profil du salarié connecté : ${profil}. Il a le droit de lire tout ce que rendent tes outils, y compris un passage réservé.`;
 

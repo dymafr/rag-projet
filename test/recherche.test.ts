@@ -18,7 +18,7 @@ const question = (texte: string) => exemples.questions[texte];
 const TELETRAVAIL = "Combien de jours de télétravail par semaine ?";
 const REPAS = "Quel est le plafond pour un repas avec un client à Lyon ?";
 const ids = (resultats: { id: string }[]) => resultats.map((resultat) => resultat.id);
-// Le niveau d'accès est obligatoire (chapitre 13) : ces tests portent sur les autres filtres, avec un lecteur qui lit tout
+// Le niveau d'accès est obligatoire : ces tests portent sur les autres filtres, avec un lecteur qui lit tout
 const TOUT = ["tous", "manager", "rh"];
 
 // Une base neuve en mémoire, avec l'extension vector

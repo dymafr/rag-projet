@@ -46,7 +46,7 @@ after(async () => {
 });
 
 const ids = (resultats: { id: string }[]) => resultats.map((r) => r.id);
-// Le niveau d'accès est obligatoire (chapitre 13) : pour les tests qui portent sur autre chose, un lecteur qui lit tout
+// Le niveau d'accès est obligatoire : pour les tests qui portent sur autre chose, un lecteur qui lit tout
 const TOUT = { acces: ["tous", "manager", "rh"] };
 
 test("un code exact : le passage qui contient EMA arrive en tête", async () => {

@@ -39,7 +39,7 @@ export class EmbeddingsRhea extends Embeddings {
 
 // 2. Le magasin lit une table avec une colonne de métadonnées en JSON. Une vue la fabrique à partir de la table chunks,
 // sans rien copier. Les filtres de LangChain ne comparent que des nombres : les dates deviennent des entiers AAAAMMJJ,
-// et un texte toujours en vigueur reçoit une fin lointaine. security_invoker (chapitre 13) : la vue lit chunks avec les
+// et un texte toujours en vigueur reçoit une fin lointaine. security_invoker : la vue lit chunks avec les
 // droits de celui qui l'interroge ; sans lui, elle les lirait avec ceux de son propriétaire, et passerait outre la
 // sécurité par ligne
 export const VUE = `

@@ -1,6 +1,6 @@
-// Qui peut lire quoi (chapitre 13, leçon 1). Chaque document porte un niveau d'accès, sa métadonnée acces (chapitre 4) :
-// tous, manager ou rh. Chaque salarié a un profil, sa colonne role dans l'annuaire (chapitre 10) : salarie, manager ou
-// rh. Le profil donne les niveaux qu'il peut lire. Le tri se fait avant le LLM : un passage réservé n'entre jamais dans
+// Qui peut lire quoi. Chaque document porte un niveau d'accès, sa métadonnée acces : tous, manager ou rh. Chaque salarié
+// a un profil, sa colonne role dans l'annuaire (la table salaries) : salarie, manager ou rh.
+// Le profil donne les niveaux qu'il peut lire. Le tri se fait avant le LLM : un passage réservé n'entre jamais dans
 // le prompt, car aucune consigne ne garantit qu'un LLM taira ce qu'il a lu. Deux barrières : le filtre de la recherche
 // (vectorielle.ts), et la sécurité par ligne de PostgreSQL sur la table chunks, qui tient même si le filtre manque
 import type { Base } from "../stockage/base.ts";

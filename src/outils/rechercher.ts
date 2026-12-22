@@ -5,7 +5,7 @@
 //             --mode plein-texte : chercher les mots de la question plutôt que son sens ; --mode hybride : les deux
 //             --vocabulaire : ajouter aux mots cherchés en plein texte les sigles et synonymes du lexique
 //             --filtres-extraits : ajouter les filtres que la question précise (une date, un type), extraits par le LLM
-//             --matricule K0035 : chercher avec les droits de ce salarié (chapitre 13) ; sans matricule, les documents
+//             --matricule K0035 : chercher avec les droits de ce salarié ; sans matricule, les documents
 //             ouverts à tous
 import { parseArgs } from "node:util";
 import { pool } from "../db.ts";
@@ -44,7 +44,7 @@ if (!Number.isInteger(k) || k < 1) {
   console.error(`--k attend un nombre entier positif, pas « ${values.k} »`);
   process.exit(1);
 }
-// Les niveaux d'accès du profil : le filtre obligatoire du chapitre 13
+// Les niveaux d'accès du profil : le filtre obligatoire
 const profil = await profilDeSession(pool, values.matricule);
 const filtres: Filtres = { sites: values.site, types: values.type, langue: values.langue, acces: NIVEAUX[profil] };
 const mode = values.mode as Reglages["mode"];
@@ -89,7 +89,7 @@ if (!pleinTexte && indexation && indexation.modele !== nomDuModele()) {
   process.exit(1);
 }
 
-// La seconde barrière (chapitre 13) : cette connexion, à nous seuls jusqu'à la fin, lit chunks sous le rôle
+// La seconde barrière : cette connexion, à nous seuls jusqu'à la fin, lit chunks sous le rôle
 // rhea_recherche, avec les niveaux du profil. false : pour toute la session, pas seulement une transaction
 await client.query("SELECT set_config('rhea.niveaux', $1, false)", [NIVEAUX[profil].join(",")]);
 await client.query("SET ROLE rhea_recherche");

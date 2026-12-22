@@ -16,7 +16,7 @@ if (!question) throw new Error('Posez une question : npm run mastra -- "Combien 
 
 const recherche = chercherDocuments((requete, date, profil) => trouverPassages(pool, requete, PASSAGES_DEMANDES, profil, date));
 const systeme = await lirePromptSysteme("prompts/rhea-agent.md");
-// Aucun salarié connecté : le profil le plus restreint, les documents ouverts à tous (chapitre 13)
+// Aucun salarié connecté : le profil le plus restreint, les documents ouverts à tous
 const agent = agentMastra([recherche], { date: values.date, profil: "salarie" }, systeme.texte);
 
 try {

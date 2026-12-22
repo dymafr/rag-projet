@@ -9,7 +9,7 @@ test("requete trie sur la distance à la question ; le seul filtre toujours pré
   assert.deepEqual(valeurs, ["[0.6,0.8]", ["tous"]]);
 });
 
-test("requete refuse de chercher sans niveau d'accès, plutôt que de chercher partout (chapitre 13)", () => {
+test("requete refuse de chercher sans niveau d'accès, plutôt que de chercher partout", () => {
   // Le compilateur refuse déjà un filtre sans acces ; il ne voit ni une liste vide, ni un objet venu d'un JSON
   assert.throws(() => requete([0.6, 0.8], 3, { acces: [] }), /Recherche refusée : aucun niveau d'accès/);
   assert.throws(() => requete([0.6, 0.8], 3, JSON.parse('{"acces":"{tous,manager,rh}"}')), /Recherche refusée/); // une chaîne, pas une liste

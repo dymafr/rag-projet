@@ -96,7 +96,7 @@ try {
     await basculer(client);
     await ecrireIndexation(client, { modele, dimension, stockage });
   }
-  // La sécurité par ligne du chapitre 13, reposée à chaque fois : une table reconstruite n'en a pas
+  // La sécurité par ligne, reposée à chaque fois : une table reconstruite n'en a pas
   await protegerChunks(client);
   await client.query("COMMIT");
 } catch (erreur) {

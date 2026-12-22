@@ -1,4 +1,4 @@
-// Tests du contrôle d'accès documentaire (chapitre 13, leçon 1) : le profil lu dans l'annuaire, le filtre obligatoire,
+// Tests du contrôle d'accès documentaire : le profil lu dans l'annuaire, le filtre obligatoire,
 // et la sécurité par ligne sur chunks, sur une vraie base PostgreSQL, PGlite. Trois passages, un par niveau d'accès,
 // avec un vecteur factice ; puis le branchement des deux barrières dans trouverPassages (leçon 5). Pas de Docker.
 // Lancement : npm test
@@ -47,7 +47,7 @@ before(async () => {
   // exec : PGlite n'accepte plusieurs instructions qu'ainsi (le pool de pg les accepte dans query, sans paramètre)
   await base.exec(SCHEMA_DROITS);
   await base.exec(SCHEMA_DROITS); // une seconde fois : rien ne change (npm run indexer le relance à chaque fois)
-  // Un annuaire minimal : la table salaries du chapitre 10 a bien plus de colonnes
+  // Un annuaire minimal : la vraie table salaries a bien plus de colonnes
   await base.exec(`CREATE TABLE salaries (matricule text PRIMARY KEY, role text NOT NULL);
     INSERT INTO salaries VALUES ('K0101', 'salarie'), ('K0035', 'manager'), ('K0006', 'rh');`);
 });

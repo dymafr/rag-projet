@@ -125,7 +125,7 @@ test("executer garde hors du prompt la cause d'un outil qui échoue", async () =
   assert.equal(detail, "connexion refusée : 127.0.0.1:5433");
 });
 
-test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié (chapitre 13)", async () => {
+test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié", async () => {
   const { llm, recus } = fauxLlm({ texte: "Voici le barème [MGR-PR-01#3]." });
   await etapes(agir("Quel est le barème des primes ?", { llm, outils: [recherche], systeme: "" }, { ...contexte, profil: "manager" }));
   const message = recus[0][0].role === "utilisateur" ? recus[0][0].texte : "";

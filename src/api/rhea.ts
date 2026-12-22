@@ -29,7 +29,7 @@ export type Evenement =
   | { nom: "abstention"; donnees: { message: string } }
   | { nom: "fin"; donnees: { usage: Usage | null; prompt: string } };
 
-// profil : celui du salarié qui pose la question (chapitre 13). La recherche ne lit que ce qu'il a le droit de lire
+// profil : celui du salarié qui pose la question. La recherche ne lit que ce qu'il a le droit de lire
 export async function* repondreEnFlux(
   posee: string,
   profil: Profil,

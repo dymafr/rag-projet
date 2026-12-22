@@ -7,7 +7,7 @@ export type Filtres = {
   types?: string[]; // politique, accord, faq, intranet ou ticket
   langue?: string; // fr ou en
   enVigueurLe?: string; // une date, AAAA-MM-JJ : seulement les documents qui s'appliquaient ce jour-là
-  // tous, manager ou rh : les niveaux que le lecteur a le droit de lire (droits.ts). Obligatoire (chapitre 13) : une
+  // tous, manager ou rh : les niveaux que le lecteur a le droit de lire (droits.ts). Obligatoire : une
   // recherche qui l'oublierait montrerait tout
   acces: string[];
 };

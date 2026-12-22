@@ -20,7 +20,7 @@ const systeme = await lirePromptSysteme();
 const outils = outilsParDefaut(); // le LLM et le cross-encoder de .env, pour les réglages de recherche qui en demandent
 const serveur = creerServeur({
   chercher: (question, date, profil) => trouverPassages(pool, question, PASSAGES_DEMANDES, profil, date, RECHERCHE, outils),
-  profil: (matricule) => profilDuSalarie(pool, matricule), // chapitre 13 : l'annuaire dit qui peut lire quoi
+  profil: (matricule) => profilDuSalarie(pool, matricule), // l'annuaire dit qui peut lire quoi
   condenser: RECHERCHE.condensation ? (question, historique) => condenser(question, historique, outils.llm) : undefined,
   generer: creerGenerateurEnFlux(),
   systeme,

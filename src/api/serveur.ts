@@ -26,7 +26,7 @@ const Demande = z.strictObject(
   },
   "attendu : un objet JSON avec la clé question, et l'historique s'il y en a un",
 );
-// Le serveur a besoin, en plus, du profil d'un salarié (chapitre 13) : lu dans l'annuaire ; null, matricule inconnu
+// Le serveur a besoin, en plus, du profil d'un salarié : lu dans l'annuaire ; null, matricule inconnu
 export type DependancesServeur = Dependances & { profil: (matricule: string) => Promise<Profil | null> };
 
 // La page de chat, lue une fois au démarrage : son chemin part de ce fichier, pas du dossier d'où l'on lance Node
@@ -61,7 +61,7 @@ export function creerServeur(dependances: DependancesServeur): http.Server {
       return repondreJson(res, 415, { erreur: "Content-Type: application/json attendu" });
     }
 
-    // 3. Qui pose la question (chapitre 13). Ce projet n'a pas de vraie connexion : l'en-tête X-Matricule la simule. En
+    // 3. Qui pose la question. Ce projet n'a pas de vraie connexion : l'en-tête X-Matricule la simule. En
     // production, l'identité viendrait d'une session ou d'un jeton vérifiés, jamais d'une valeur que le client choisit.
     // Le profil, lui, se lit dans l'annuaire. Sans en-tête valide, ou pour un matricule inconnu : refus, avant toute recherche
     const matricule = req.headers["x-matricule"];

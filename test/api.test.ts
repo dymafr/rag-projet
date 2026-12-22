@@ -20,7 +20,7 @@ const llm = (...morceaux: Morceau[]): GenerateurEnFlux =>
   async function* () {
     yield* morceaux;
   };
-// Un annuaire de test : deux salariés connus (chapitre 13)
+// Un annuaire de test : deux salariés connus
 const ANNUAIRE: Record<string, Profil> = { K0101: "salarie", K0035: "manager" };
 const dependances = (generer: GenerateurEnFlux, score = 0.888, budget = 1500): DependancesServeur => ({
   chercher: async () => [{ ...faq, score }],
@@ -105,7 +105,7 @@ async function avecServeur(d: DependancesServeur, essai: (adresse: string) => Pr
     serveur.close();
   }
 }
-const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté (chapitre 13)
+const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté
 
 test("le serveur répond en flux à POST /ask, refuse une question vide et sert la page de chat", async () => {
   await avecServeur(dependances(llm({ type: "texte", texte: "Trois jours [1]." }, { type: "fin", usage })), async (adresse) => {

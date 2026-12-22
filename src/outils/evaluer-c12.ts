@@ -55,7 +55,7 @@ try {
     let reponse = "";
     // Avec un salarié connecté, sa fiche de l'organigramme d'office, comme dans npm run agent
     const office = q.matricule ? [{ id: "organigramme-d-office", nom: "consulter_organigramme", arguments: { personne: null } }] : [];
-    // Chapitre 13 : le profil du salarié de la question, lu dans l'annuaire ; sans salarié, les documents ouverts à tous
+    // Le profil du salarié de la question, lu dans l'annuaire ; sans salarié, les documents ouverts à tous
     const contexte = { date: values.date, matricule: q.matricule, profil: await profilDeSession(pool, q.matricule) };
     for await (const etape of agir(q.question, { ...agent, appelsDOffice: office }, contexte)) {
       if (etape.type === "appel") outils.push(etape.appel.nom);
