@@ -1,4 +1,4 @@
-// Tests des outils de la recherche sans vecteurs (leçon 7), sur deux fichiers écrits dans un dossier temporaire.
+// Tests des outils de la recherche sans vecteurs, sur deux fichiers écrits dans un dossier temporaire.
 // Ni base, ni LLM. Lancement : npm test
 import { test, before } from "node:test";
 import assert from "node:assert/strict";

@@ -92,7 +92,7 @@ test("index forcé et filtre sélectif : sans parcours itératif, il manque des 
   }
 });
 
-test("reconstruction : une vue construite sur chunks (celle de LangChain, chapitre 11) ne bloque pas la bascule", async () => {
+test("reconstruction : une vue construite sur chunks (celle de LangChain) ne bloque pas la bascule", async () => {
   const autre = await nouvelleBase();
   try {
     await creerTable(autre, 2);

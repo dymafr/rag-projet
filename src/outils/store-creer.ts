@@ -1,5 +1,5 @@
 // Confier la documentation de Kalyo au RAG géré d'OpenAI : créer un vector store, y téléverser le texte de chaque
-// document ouvert à tous (donnees/textes, écrit par npm run textes au chapitre 10) avec ses attributs, puis attendre que
+// document ouvert à tous (donnees/textes, écrit par npm run textes) avec ses attributs, puis attendre que
 // chaque fichier soit découpé et vectorisé. Le store et ses fichiers restent chez OpenAI jusqu'à leur suppression
 // (npm run store:supprimer) ; un store inactif pendant JOURS_INACTIF jours expire de lui-même
 // Lancement : npm run store:creer -- [--taille 800 --chevauchement 400] (sans option : le découpage auto d'OpenAI)

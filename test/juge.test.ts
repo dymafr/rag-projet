@@ -85,7 +85,18 @@ test("l'intervalle de Wilson s'élargit quand on a peu de cas", () => {
   assert.deepEqual(wilson(0, 0), { bas: 0, haut: 1 });
 });
 
-test("un prompt coupé par la fenêtre de contexte du juge ne donne pas de verdict (chapitre 11)", async () => {
+test("un prompt refusé parce qu'il dépasse la fenêtre de contexte du juge ne donne pas de verdict, et n'arrête rien", async () => {
+  const refuse: Llm = async () => {
+    throw new Error("400 the prompt is longer than the context length currently available to the model");
+  };
+  assert.deepEqual(await juger(refuse, "fidelite", aJuger), { verdict: null, raison: PROMPT_COUPE, essais: 1, usage: { entree: 0, enCache: 0, sortie: 0 } });
+  const arrete: Llm = async () => {
+    throw new Error("Connection error.");
+  };
+  await assert.rejects(juger(arrete, "fidelite", aJuger), /Connection error/); // toute autre erreur arrête l'évaluation
+});
+
+test("un prompt coupé par la fenêtre de contexte du juge ne donne pas de verdict", async () => {
   // 8 longs passages : le prompt fait environ 30 000 caractères, et le modèle n'en a compté que 2 051 tokens
   const long = { ...aJuger, passages: Array.from({ length: 8 }, (_, i) => ({ numero: i + 1, texte: "Article du guide. ".repeat(200) })) };
   const llm: Llm = async () => ({ texte: '{"raison": "Rien ne le dit.", "verdict": "non"}', usage: { entree: 2051, enCache: 0, sortie: 20 } });

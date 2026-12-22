@@ -2,7 +2,7 @@
 // citations, puis le bilan, comparé à la ligne de base si elle existe. Chaque exécution garde ses fichiers dans son
 // propre dossier ; relancer une exécution du même nom remplace ses fichiers
 // Lancement : npm run eval -- [--nom AAAA-MM-JJ] [--k 8] [--budget 1500] [--ligne-de-base]
-//             et les options de recherche du chapitre 9 (src/recherche/options.ts), transmises à eval:repondre
+//             et les options de recherche (src/recherche/options.ts), transmises à eval:repondre
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";

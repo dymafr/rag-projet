@@ -2,7 +2,7 @@
 // les passages trouvés, ceux envoyés au LLM, la réponse, les sources et l'abstention éventuelle
 // Lancement : npm run eval:repondre -- [--sortie eval/reponses.json] [--k 8] [--budget 1500]
 // --k et --budget changent les réglages de Rhéa le temps d'une évaluation, pour en comparer d'autres sans toucher au code,
-// comme les options de recherche du chapitre 9 (src/recherche/options.ts)
+// comme les options de recherche (src/recherche/options.ts)
 import { writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { repondreEnFlux } from "../api/rhea.ts";
@@ -58,7 +58,7 @@ for (const q of await lireJeu()) {
       systeme,
       budget,
       date: () => q.date ?? jour,
-      // Une question de suite est condensée avec son historique, comme dans la page de chat (chapitre 9)
+      // Une question de suite est condensée avec son historique, comme dans la page de chat
       condenser: reglages.condensation
         ? async (question, historique) => {
             espion.autonome = await condenser(question, historique, outils.llm);

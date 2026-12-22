@@ -8,8 +8,8 @@ import { lireBalisesMeta, lireEnteteYaml, lireYamlVoisin, metadonneesDuTicket, v
 import { pdfVersMarkdown } from "./pdf.ts";
 import { chargerTickets, texteDuTicket } from "./tickets.ts";
 
-// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, serviront au chapitre 10. Chapitre 12 : scans, où
-// npm run scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici)
+// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, ne sont pas du texte à indexer. Dans scans, npm run
+// scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici)
 const DOSSIERS = ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets", "scans"];
 const FORMATS = [".pdf", ".html", ".md", ".json"];
 

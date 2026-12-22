@@ -96,6 +96,7 @@ await construire("HNSW (m = 16, ef_construction = 64)", "CREATE INDEX banc_index
 await mesurer("hnsw.ef_search", [10, 20, 40, 100, 200]);
 
 // 5. IVFFlat : des groupes de vecteurs voisins. lists fixe le nombre de groupes, probes le nombre de groupes parcourus
+// (sans réglage, pgvector 1.0 en parcourt la racine carrée de lists, soit 10 ici ; le banc fixe chaque valeur essayée)
 await construire("IVFFlat (lists = 100)", "CREATE INDEX banc_index ON banc USING ivfflat (embedding vector_cosine_ops) WITH (lists = 100)");
 await mesurer("ivfflat.probes", [1, 5, 10, 20]);
 

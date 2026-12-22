@@ -1,6 +1,6 @@
-// Mettre des systèmes côte à côte (chapitre 11, leçon 4), une fois chacun jugé par npm run eval:agent:juger : questions
+// Mettre des systèmes côte à côte, une fois chacun jugé par npm run eval:agent:juger : questions
 // réussies, durée, tokens et coût, puis, question par question, ce que chacun gagne ou perd par rapport au premier
-// fichier, avec McNemar (chapitre 8). Les coûts viennent des tarifs datés de eval/tarifs.json
+// fichier, avec McNemar. Les coûts viennent des tarifs datés de eval/tarifs.json
 // Lancement : npm run eval:comparer -- eval/traces/maison.json eval/traces/langchain.json eval/traces/file-search.json
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
