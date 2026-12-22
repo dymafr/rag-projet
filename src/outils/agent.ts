@@ -57,7 +57,7 @@ const outils = [
   calculerIndemniteKm(),
   ouvrirTicket(pool),
 ];
-const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite (chapitre 9)
+const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite
 
 // La confirmation, dans le terminal : le salarié lit l'action et répond. Sans terminal (une commande lancée par un script),
 // personne ne peut répondre : l'action est refusée, sauf avec --oui

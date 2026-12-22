@@ -19,8 +19,7 @@ export const chercherDocuments = (chercher: Chercher) =>
       "balisés, à citer par leur source entre crochets. Pour comparer deux cas (deux sites, deux périodes), cherchez chacun " +
       "séparément ; si les passages ne répondent pas, cherchez une autre fois avec d'autres mots.",
     parametres: z.object({
-      // Une question entière plutôt que des mots-clés : le modèle d'embedding compare des phrases (essai du 13 octobre :
-      // « ancienneté télétravail Kalyo » manque l'article sur l'éligibilité, que la question entière trouve en premier)
+      // Une question entière plutôt que des mots-clés : le modèle d'embedding compare des phrases, pas des listes de mots
       requete: z
         .string()
         .trim()

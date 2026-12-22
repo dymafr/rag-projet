@@ -9,7 +9,7 @@ import type { AppelOutil, LlmAgent, Message } from "./llm-agent.ts";
 import type { Contexte, Outil, ResultatOutil } from "./outil.ts";
 
 // Un tour : un appel au LLM. Au-delà de TOURS_MAX, la boucle s'arrête : un agent qui tourne en rond coûte sans rien rendre.
-// Le dernier tour se fait sans outil (leçon 4) : le LLM doit répondre avec ce qu'il a déjà trouvé
+// Le dernier tour se fait sans outil : le LLM doit répondre avec ce qu'il a déjà trouvé
 export const TOURS_MAX = 5;
 // Les garde-fous de la leçon 5 : un budget de tokens pour toute la question (entrée et sortie, tous tours compris), et un
 // nombre d'appels par outil. Une question de Rhéa en demande 1 500 à 6 000 avec le modèle local
@@ -94,10 +94,10 @@ const ajouter = (total: Usage, usage: Usage) => {
   total.sortie += usage.sortie;
 };
 
-// historique : les échanges précédents de la conversation (chapitre 9, leçon 8). L'agent les lit tels quels : il n'a pas
+// historique : les échanges précédents de la conversation. L'agent les lit tels quels : il n'a pas
 // besoin d'une question condensée, il écrit lui-même ses requêtes
 export async function* agir(question: string, agent: Agent, contexte: Contexte, historique: Echange[] = []): AsyncGenerator<Etape> {
-  // Les échanges précédents, puis la date du jour (certaines règles changent) et la question, comme au chapitre 7
+  // Les échanges précédents, puis la date du jour (certaines règles changent) et la question, comme dans le pipeline figé
   const messages: Message[] = [
     ...historique.flatMap((e): Message[] => [
       { role: "utilisateur", texte: e.question },

@@ -22,7 +22,7 @@ export type Message =
   | { role: "outil"; id: string; nom: string; texte: string; passages?: Resultat[]; erreur: boolean };
 
 export type ReponseAgent = { texte: string; appels: AppelOutil[]; usage: Usage; brut: unknown[] };
-// sansOutil : le dernier tour (chapitre 10, leçon 4). Le LLM doit répondre avec ce qu'il a, sans demander d'appel
+// sansOutil : le dernier tour. Le LLM doit répondre avec ce qu'il a, sans demander d'appel
 export type OptionsAppel = { sansOutil?: boolean };
 export type LlmAgent = (systeme: string, messages: Message[], outils: Outil[], options?: OptionsAppel) => Promise<ReponseAgent>;
 
