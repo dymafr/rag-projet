@@ -1,4 +1,4 @@
-// Tests du bilan de l'agent jugé (chapitre 10) : une question réussie, la comparaison avec une autre évaluation, et le
+// Tests du bilan de l'agent jugé : une question réussie, la comparaison avec une autre évaluation, et le
 // critère de refus du juge, avec un faux LLM. Ni base, ni réseau. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
