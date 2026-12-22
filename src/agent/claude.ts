@@ -1,12 +1,14 @@
 // L'agent avec Claude (API Messages). Un outil se déclare avec input_schema ; une demande d'appel revient en bloc
 // tool_use, et son résultat repart en bloc tool_result, dans un message user, relié à la demande par tool_use_id.
-// Les passages d'une recherche partent en blocs search_result, comme au chapitre 7 : Claude les cite lui-même
+// Les passages d'une recherche partent en blocs search_result, comme dans le pipeline figé : Claude les cite lui-même
 import type Anthropic from "@anthropic-ai/sdk";
 import { blocDeRecherche, usageDe } from "../generation/claude.ts";
 import type { AppelOutil, LlmAgent, Message } from "./llm-agent.ts";
 import { schemaJson, type Outil } from "./outil.ts";
 
 const MAX_TOKENS = 4096; // voir generation/claude.ts
+// Un effort moyen, et non bas comme dans le pipeline figé : plus l'effort est bas, moins le modèle appelle ses outils
+const EFFORT = "medium";
 
 export const outilClaude = (outil: Outil): Anthropic.Tool => ({
   name: outil.nom,
@@ -69,6 +71,7 @@ export function agentClaude(client: Anthropic, modele: string): LlmAgent {
       max_tokens: MAX_TOKENS,
       system: systeme,
       messages: versClaude(messages),
+      output_config: { effort: EFFORT },
       tools: outils.map(outilClaude), // toujours déclarés, comme aux tours précédents : c'est tool_choice qui interdit l'appel
       ...(options.sansOutil && { tool_choice: { type: "none" as const } }),
     });

@@ -7,7 +7,6 @@ import type { LlmAgent, Message } from "./llm-agent.ts";
 import { schemaJson, type Outil } from "./outil.ts";
 
 type Element = OpenAI.Responses.ResponseInputItem;
-export type ReglagesAgent = Reglages & { include?: OpenAI.Responses.ResponseIncludable[] };
 
 const MAX_TOKENS = 4096; // voir generation/openai.ts : la réflexion d'un modèle qui raisonne compte dans cette limite
 
@@ -43,7 +42,7 @@ function lireArguments(texte: string): unknown {
   }
 }
 
-export function agentResponses(client: OpenAI, modele: string, reglages: ReglagesAgent = {}): LlmAgent {
+export function agentResponses(client: OpenAI, modele: string, reglages: Reglages = {}): LlmAgent {
   return async (systeme, messages, outils, options = {}) => {
     const reponse = await client.responses.create({
       model: modele,

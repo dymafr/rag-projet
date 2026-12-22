@@ -29,7 +29,7 @@ export type LlmAgent = (systeme: string, messages: Message[], outils: Outil[], o
 // Le fournisseur de .env. OpenAI et Ollama passent par l'API Responses ; avec OpenAI, la réflexion d'un modèle qui
 // raisonne revient chiffrée, pour qu'on puisse la renvoyer sans que la conversation soit gardée chez OpenAI (store: false)
 export function creerLlmAgent(modele = config.LLM_MODEL): LlmAgent {
-  if (config.LLM_PROVIDER === "openai") return agentResponses(new OpenAI(), modele, { include: ["reasoning.encrypted_content"] });
+  if (config.LLM_PROVIDER === "openai") return agentResponses(new OpenAI(), modele);
   if (config.LLM_PROVIDER === "ollama") {
     const llm = agentResponses(ollama, modele, LOCAL);
     return (systeme, messages, outils, options) => llm(systeme, messages, outils, options).catch(conseilSiErreurOllama);

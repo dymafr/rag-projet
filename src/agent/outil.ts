@@ -3,8 +3,8 @@
 import { z } from "zod";
 import type { Resultat } from "../recherche/vectorielle.ts";
 
-// Ce que l'application sait de la conversation, et que le LLM ne choisit jamais : la date du jour et, au chapitre 10,
-// leçon 3, le salarié connecté. Un argument que le LLM écrit peut venir d'une question piégée ; le contexte, non
+// Ce que l'application sait de la conversation, et que le LLM ne choisit jamais : la date du jour et, s'il y en a un,
+// le salarié connecté. Un argument que le LLM écrit peut venir d'une question piégée ; le contexte, non
 export type Contexte = { date: string; matricule?: string };
 
 // Ce que rend un outil : un texte pour le LLM et, pour une recherche, les passages trouvés (leurs sources pourront être

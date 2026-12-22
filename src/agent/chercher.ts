@@ -1,6 +1,6 @@
-// L'outil de recherche : la recherche de Rhéa (chapitres 6 à 9), que le LLM appelle quand il en a besoin, avec la
-// requête qu'il a choisie. Les passages sont balisés comme au chapitre 7, et se citent par leur source : l'agent peut
-// chercher plusieurs fois, des numéros se répéteraient d'une recherche à l'autre
+// L'outil de recherche : la recherche de Rhéa, que le LLM appelle quand il en a besoin, avec la requête qu'il a choisie.
+// Les passages sont balisés comme dans le pipeline figé, mais se citent par leur source : l'agent peut chercher
+// plusieurs fois, des numéros se répéteraient d'une recherche à l'autre
 import { z } from "zod";
 import { horsCorpus, meilleurScore, SEUIL } from "../generation/abstention.ts";
 import { baliser, BUDGET_PASSAGES, choisir, estimerTokens } from "../generation/prompt.ts";
@@ -30,13 +30,13 @@ export const chercherDocuments = (chercher: Chercher) =>
     }),
     async executer({ requete }, contexte) {
       const resultats = await chercher(requete, contexte.date);
-      // Le seuil d'abstention du chapitre 7 : loin de tout passage, mieux vaut le dire au LLM que lui donner du hors sujet
+      // Le seuil d'abstention : loin de tout passage, mieux vaut le dire au LLM que lui donner du hors sujet
       if (horsCorpus(resultats)) {
         const meilleur = meilleurScore(resultats).toFixed(3);
         const texte = `Aucun passage assez proche de « ${requete} » (meilleur score ${meilleur}, sous le seuil de ${SEUIL}). La documentation ne traite peut-être pas cette question : cherchez autrement, ou dites-le au salarié.`;
         return { texte, passages: [] };
       }
-      // Le budget du chapitre 7, à chaque recherche : les passages les plus proches, tant qu'ils tiennent
+      // Le budget du prompt, à chaque recherche : les passages les plus proches, tant qu'ils tiennent
       const { passages } = choisir(resultats, BUDGET_PASSAGES, estimerTokens);
       return { texte: passages.map((p) => baliser(p)).join("\n\n"), passages };
     },
