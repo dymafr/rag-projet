@@ -1,4 +1,4 @@
-// Tests de l'organigramme en graphe (chapitre 12, leçon 2) : les requêtes récursives et l'outil de Rhéa, sur une vraie
+// Tests de l'organigramme en graphe : les requêtes récursives et l'outil de Rhéa, sur une vraie
 // base PostgreSQL, PGlite, chargée avec les salariés fictifs de corpus/soldes/soldes.sql. Pas de Docker, pas de LLM.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -81,7 +81,7 @@ test("consulter_organigramme donne le manager du salarié connecté, ou la place
 });
 
 test("un champ facultatif omis par le LLM vaut null : l'appel sans argument vise le salarié connecté", async () => {
-  // Constaté avec le modèle local : il envoie {} au lieu de {"personne": null}
+  // Un modèle local peut envoyer {} au lieu de {"personne": null}
   const appel = { id: "a", nom: "consulter_organigramme", arguments: {} };
   const { resultat, erreur } = await executer(appel, [consulterOrganigramme(base)], { date: "2026-10-17", matricule: "K0042" });
   assert.equal(erreur, false);

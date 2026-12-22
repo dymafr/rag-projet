@@ -56,7 +56,7 @@ const outils = [
   ...recherches,
   consulterSolde(pool),
   consulterProfil(pool),
-  consulterOrganigramme(pool), // chapitre 12, leçon 2
+  consulterOrganigramme(pool),
   interrogerSoldes(pool, creerLlm()), // chapitre 12, leçon 3
   calculerIndemniteKm(),
   ouvrirTicket(pool),
@@ -89,9 +89,8 @@ const agent = {
   condenser: (question: string, historique: Echange[]) => condenser(question, historique, llmSimple),
   confirmer,
   journaliser: journalJsonl(),
-  // Chapitre 12, leçon 2 : avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne). Essai
-  // du 17 octobre : à « Qui est mon manager ? », le modèle local répondait sans appeler l'outil, faute de savoir qui
-  // est le salarié ; pour un collègue nommé, il l'appelait de lui-même
+  // Avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne) : à « Qui est mon manager ? »,
+  // le LLM ne sait pas qui est le salarié, et rien ne garantit qu'il demande la fiche. Pour un collègue nommé, il décide
   appelsDOffice: values.matricule ? [{ id: "organigramme-d-office", nom: "consulter_organigramme", arguments: { personne: null } }] : [],
 };
 

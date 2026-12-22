@@ -35,7 +35,7 @@ const agent: Agent = {
     chercherDocuments((requete, date) => trouverPassages(pool, requete, PASSAGES_DEMANDES, date)),
     consulterSolde(pool),
     consulterProfil(pool),
-    consulterOrganigramme(pool), // leçon 2
+    consulterOrganigramme(pool),
     interrogerSoldes(pool, creerLlm()), // leçon 3
     calculerIndemniteKm(),
     ouvrirTicket(pool),
@@ -52,7 +52,7 @@ try {
     const debut = performance.now();
     const outils: string[] = [];
     let reponse = "";
-    // Leçon 2 : avec un salarié connecté, sa fiche de l'organigramme d'office, comme dans npm run agent
+    // Avec un salarié connecté, sa fiche de l'organigramme d'office, comme dans npm run agent
     const office = q.matricule ? [{ id: "organigramme-d-office", nom: "consulter_organigramme", arguments: { personne: null } }] : [];
     for await (const etape of agir(q.question, { ...agent, appelsDOffice: office }, { date: values.date, matricule: q.matricule })) {
       if (etape.type === "appel") outils.push(etape.appel.nom);

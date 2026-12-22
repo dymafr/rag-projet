@@ -44,7 +44,7 @@ export type Agent = {
   // premier tour. secours : le LLM décide ; s'il répond sans appeler aucun outil, le code cherche et lui redemande.
   // Le code cherche la question, ou, pour une question de suite, la question autonome que rend condenser
   recherche?: Recherche;
-  // Chapitre 12 : des appels que le code fait lui-même avant le premier tour, comme la recherche d'office (par exemple
+  // Des appels que le code fait lui-même avant le premier tour, comme la recherche d'office (par exemple
   // la fiche du salarié connecté dans l'organigramme). Le LLM n'a plus à décider de les demander
   appelsDOffice?: AppelOutil[];
   condenser?: (question: string, historique: Echange[]) => Promise<string>;
@@ -64,7 +64,7 @@ export type Etape =
 
 type Execution = { resultat: ResultatOutil; erreur: boolean; statut: Statut; detail?: string };
 
-// Chapitre 12 : un modèle local omet souvent un champ facultatif (nullable) au lieu de l'envoyer à null, comme le
+// Un modèle local peut omettre un champ facultatif (nullable) au lieu de l'envoyer à null, comme le
 // demande le schéma. On complète ces champs à null avant la validation : l'appel garde le sens que le LLM lui donnait
 function completerNulls(parametres: z.ZodObject, args: unknown): unknown {
   if (typeof args !== "object" || args === null || Array.isArray(args)) return args;
