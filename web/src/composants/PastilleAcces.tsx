@@ -1,4 +1,4 @@
-// Le niveau d'accès d'un document ou d'un passage (chapitre 13) : tous, manager, rh
+// Le niveau d'accès d'un document ou d'un passage : tous, manager, rh
 import { Pastille, type Ton } from "./elements.tsx";
 
 const TONS: Record<string, Ton> = { tous: "neutre", manager: "info", rh: "alerte" };

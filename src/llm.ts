@@ -44,7 +44,7 @@ function appelAnthropic(modele: string, effort?: Effort): Llm {
     // Une réponse coupée par la limite, ou refusée, n'est pas une réponse : mieux vaut une erreur qu'un texte tronqué
     if (reponse.stop_reason === "max_tokens" || reponse.stop_reason === "refusal") throw new Error(`Réponse interrompue : ${reponse.stop_reason}`);
     const texte = reponse.content.flatMap((bloc) => (bloc.type === "text" ? [bloc.text] : [])).join("");
-    return { texte, usage: usageDe(reponse.usage) }; // les tokens écrits dans le cache comptés à part (chapitre 14)
+    return { texte, usage: usageDe(reponse.usage) }; // les tokens écrits dans le cache comptés à part
   };
 }
 
@@ -95,7 +95,7 @@ function appelOllama(modele: string): Llm {
 
 const APPELS = { anthropic: appelAnthropic, openai: appelOpenAI, ollama: appelOllama };
 
-// modele : celui de .env par défaut ; le juge d'évaluation peut en prendre un autre, et (chapitre 14) chez un autre
+// modele : celui de .env par défaut ; le juge d'évaluation peut en prendre un autre, et chez un autre
 // fournisseur. Chaque appel se note dans la trace de la question en cours, s'il y en a une (trace.ts), avec ses tokens
 export function creerLlm(modele = config.LLM_MODEL, fournisseur = config.LLM_PROVIDER, effort?: Effort): Llm {
   const appeler = APPELS[fournisseur](modele, effort);

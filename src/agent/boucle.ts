@@ -76,8 +76,8 @@ export type Agent = {
   appelsParOutil?: number;
   confirmer?: (appel: AppelOutil, resume: string) => Promise<boolean>;
   journaliser?: (entree: EntreeJournal) => Promise<void>;
-  modele?: Modele; // chapitre 14 : le fournisseur et le modèle du LLM, pour la trace de chaque tour
-  // Chapitre 14, leçon 4 : vérifier la réponse avant de la rendre (generation/verification.ts) ; absent : pas de vérification
+  modele?: Modele; // le fournisseur et le modèle du LLM, pour la trace de chaque tour
+  // Vérifier la réponse avant de la rendre (generation/verification.ts) ; absent : pas de vérification
   verifier?: (question: string, reponse: string, preuves: PassageCite[]) => Promise<Verification>;
 };
 
@@ -132,10 +132,10 @@ const ajouter = (total: Usage, usage: Usage) => {
   total.entree += usage.entree;
   total.enCache += usage.enCache;
   total.sortie += usage.sortie;
-  if (usage.ecritCache !== undefined) total.ecritCache = (total.ecritCache ?? 0) + usage.ecritCache; // chapitre 14
+  if (usage.ecritCache !== undefined) total.ecritCache = (total.ecritCache ?? 0) + usage.ecritCache;
 };
 
-// Chapitre 14 : un message de la conversation, tel que la trace le garde (le texte entier, les passages par leur source)
+// Un message de la conversation, tel que la trace le garde (le texte entier, les passages par leur source)
 const enTrace = (m: Message) =>
   m.role === "outil"
     ? { role: m.role, nom: m.nom, texte: m.texte, passages: (m.passages ?? []).map((p) => p.id), erreur: m.erreur }
@@ -169,7 +169,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
   const appelsParOutil = agent.appelsParOutil ?? APPELS_PAR_OUTIL;
   const appelsFaits = new Map<string, number>();
   let nonFiableLu = false; // un outil a-t-il rendu un texte écrit par un tiers ?
-  // Leçon 4 : de quoi vérifier la réponse. Les passages rendus par les outils, et le texte des outils qui n'en rendent pas
+  // De quoi vérifier la réponse. Les passages rendus par les outils, et le texte des outils qui n'en rendent pas
   // (un solde, une fiche, un calcul : le LLM peut s'en servir sans citer de passage)
   const passagesLus = new Map<string, string>();
   const autresResultats: PassageCite[] = [];
@@ -185,7 +185,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
     appelsFaits.set(appel.nom, n);
     const connu = agent.outils.find((o) => o.nom === appel.nom);
     const action = connu?.aConfirmer !== undefined;
-    // Chapitre 14 : l'appel devient une étape de la trace ; la recherche qu'il lance s'y range, comme ses enfants
+    // L'appel devient une étape de la trace ; la recherche qu'il lance s'y range, comme ses enfants
     const execution = await etape(
       "outil",
       `Outil ${appel.nom}`,
@@ -251,7 +251,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
     yield* traiter(appel, tour);
   }
 
-  // Chapitre 14 : la trace garde ce que le LLM reçoit avant toute question, ses consignes et la liste de ses outils
+  // La trace garde ce que le LLM reçoit avant toute question, ses consignes et la liste de ses outils
   noter("prompt-systeme", "Consignes et outils du LLM", {
     resume: `${pluriel(agent.systeme.length, "caractère")} de consignes, ${pluriel(agent.outils.length, "outil")}`,
     details: { systeme: agent.systeme, outils: agent.outils.map((o) => ({ nom: o.nom, description: o.description, action: o.aConfirmer !== undefined })) },
@@ -280,7 +280,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
       noter("limite", "Dernier tour, sans outil", { resume: raison === "tokens" ? `budget de ${tokensMax} tokens atteint` : `${toursMax} tours au plus`, details: { tour, raison } });
       yield { type: "limite", tour, raison };
     }
-    // 2. Le LLM lit toute la conversation : la question, ses demandes précédentes et leurs résultats. Chapitre 14 : le tour
+    // 2. Le LLM lit toute la conversation : la question, ses demandes précédentes et leurs résultats. Le tour
     // se note dans la trace, avec la conversation telle qu'elle est partie et ce que le LLM a rendu
     const reponse = await etape(
       "tour-llm",
@@ -304,10 +304,10 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
       yield* imposerRecherche(1, "recherche-de-secours");
       continue;
     }
-    // Leçon 4 : une source recopiée avec un numéro de plus redevient celle du passage lu (sources.ts)
+    // Une source recopiée avec un numéro de plus redevient celle du passage lu (sources.ts)
     if (reponse.appels.length === 0) reponse.texte = normaliserCitations(reponse.texte, passagesLus);
     messages.push({ role: "assistant", texte: reponse.texte, appels: reponse.appels, brut: reponse.brut });
-    // 4 bis. Leçon 4 : une réponse se vérifie avant d'être rendue, contre tout ce que les outils ont rendu (les passages lus,
+    // 4 bis. Une réponse se vérifie avant d'être rendue, contre tout ce que les outils ont rendu (les passages lus,
     // cités ou non, et les autres résultats) et contre le contexte de la question : sans la date du jour ni le salarié
     // connecté, « nous sommes le 20 octobre » ou « vous, comme manager » paraîtraient inventés. Une affirmation importante
     // non établie : une relance, avec les affirmations en cause, s'il reste un tour ; sinon, l'abstention

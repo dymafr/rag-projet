@@ -46,7 +46,7 @@ if (!question || !/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !Number.isInteger(t
 }
 
 const systeme = await lirePromptSysteme(surFichiers ? "prompts/rhea-fichiers.md" : PROMPT_AGENT);
-// Chapitre 14 : les outils de Rhéa, ceux du serveur et de l'évaluation. Chapitre 10, leçon 7 : sur fichiers, les trois
+// Les outils de Rhéa, ceux du serveur et de l'évaluation. Sur fichiers, les trois
 // outils d'un agent de code remplacent la recherche de Rhéa
 const outils = surFichiers
   ? [...outilsFichiers(DOSSIER_TEXTES), ...outilsDeRhea(pool).filter((o) => o.nom !== "chercher_documents")]
@@ -68,8 +68,8 @@ async function confirmer(_appel: AppelOutil, action: string): Promise<boolean> {
   terminal.close();
   return /^o(ui)?$/i.test(reponse.trim());
 }
-// Chapitre 12, leçon 2 : avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne). Essai
-// du 17 octobre : à « Qui est mon manager ? », le modèle local répondait sans appeler l'outil, faute de savoir qui est le
+// Avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne). Sans
+// elle, à « Qui est mon manager ? », le modèle local répondait sans appeler l'outil, faute de savoir qui est le
 // salarié ; pour un collègue nommé, il l'appelait de lui-même. assemblerRhea le fait dès qu'un matricule est donné
 const agent = assemblerRhea(outils, {
   systeme: systeme.texte,

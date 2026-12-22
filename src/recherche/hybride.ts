@@ -22,7 +22,7 @@ export async function chercherHybride(
   const vectoriels = await chercher(base, vecteur, candidats, filtres);
   const lexicaux = await chercherPleinTexte(base, motsCles, candidats, filtres);
   const ordre = fusionner([vectoriels.map((r) => r.id), lexicaux.map((r) => r.id)], poids).slice(0, k);
-  // Chapitre 14 : la trace montre, pour chaque passage gardé, son rang dans chaque recherche et sa part de score
+  // La trace montre, pour chaque passage gardé, son rang dans chaque recherche et sa part de score
   noterFusion(ordre, vectoriels, lexicaux, poids);
   // Un passage trouvé par le seul plein texte n'a pas encore de similarité cosinus : on la demande à la base
   const parId = new Map(vectoriels.map((r) => [r.id, r]));

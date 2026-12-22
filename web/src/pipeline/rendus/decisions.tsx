@@ -31,7 +31,7 @@ export function RenduDroits({ etape }: ProprietesRendu) {
       />
       <p className="note-rendu">
         <Icone nom="bouclier" taille={14} /> La trace dit ce que la recherche a le droit de lire, jamais ce que ce filtre écarte&nbsp;: le nombre de
-        passages écartés suffirait à révéler qu'un document réservé existe (chapitre 13).
+        passages écartés suffirait à révéler qu'un document réservé existe.
       </p>
     </>
   );
@@ -66,7 +66,7 @@ export function RenduFiltresEcartes() {
   );
 }
 
-// Le seuil d'abstention, devenu plancher de similarité (leçon 4) : la jauge suit le titre de l'étape (« Plancher de
+// Le seuil d'abstention, devenu plancher de similarité : la jauge suit le titre de l'étape (« Plancher de
 // similarité », « Seuil d'abstention ») ; details.seuil est le repère, quel que soit son nom
 export function RenduSeuil({ etape }: ProprietesRendu) {
   const meilleur = lireNombre(etape.details, "meilleur") ?? 0;
@@ -186,7 +186,7 @@ export function RenduCitations({ etape }: ProprietesRendu) {
       <Section titre="Sources citées" note="rendues par un outil pendant la conversation">
         <TableauPassages passages={citees} libelleScore="Cosinus" ton="decision" />
       </Section>
-      <Section titre="Sources inventées" note="citées, mais rendues par aucun outil (chapitre 10)">
+      <Section titre="Sources inventées" note="citées, mais rendues par aucun outil">
         {inventees.length === 0 ? (
           <p className="muet rendu-vide">Aucune&nbsp;: chaque source citée vient d'un passage lu.</p>
         ) : (

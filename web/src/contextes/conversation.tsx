@@ -38,7 +38,7 @@ export type Echange = {
   avis?: Avis;
 };
 
-// L'avis du salarié sur une réponse (chapitre 15, leçon 2) : pouce levé ou baissé, un commentaire facultatif
+// L'avis du salarié sur une réponse : pouce levé ou baissé, un commentaire facultatif
 export type Avis = { note: 1 | -1; commentaire: string; etat: "envoi" | "ok" | "erreur"; erreur?: string; absent?: boolean };
 
 type Etat = { echanges: Echange[]; selection: string | null; notice: string | null };
@@ -171,7 +171,7 @@ export function FournisseurConversation({ children }: { children: ReactNode }) {
           signal: controleur.signal,
         });
         if (!reponse.ok || !reponse.body) {
-          // 503 : trop de questions à la fois (chapitre 15, leçon 3) ; Retry-After dit dans combien de secondes réessayer
+          // 503 : trop de questions à la fois ; Retry-After dit dans combien de secondes réessayer
           const delai = reponse.status === 503 ? Number(reponse.headers.get("Retry-After")) : NaN;
           dispatch({ type: "clore", id, etat: "erreur", erreur: await messageDErreur(reponse), reessayerApres: Number.isFinite(delai) && delai > 0 ? Date.now() + delai * 1000 : undefined });
           return;
@@ -226,7 +226,7 @@ export function FournisseurConversation({ children }: { children: ReactNode }) {
     [matricule],
   );
 
-  // L'avis du salarié (chapitre 15, leçon 2) : POST /retours, avec son matricule ; noter une seconde fois remplace la note
+  // L'avis du salarié : POST /retours, avec son matricule ; noter une seconde fois remplace la note
   const donnerAvis = useCallback(
     async (id: string, note: 1 | -1, commentaire: string) => {
       const echange = echanges.current.find((e) => e.id === id);
@@ -239,7 +239,7 @@ export function FournisseurConversation({ children }: { children: ReactNode }) {
         dispatch({ type: "avis", id, avis: { note, commentaire: texte, etat: "ok" } });
       } catch (erreur) {
         const e = erreur instanceof ErreurApi ? erreur : null;
-        const message = e?.routeAbsente ? "Les avis arrivent à la leçon 2 du chapitre 15\u00a0: ce serveur ne les enregistre pas encore." : e?.statut === 404 ? "Réponse introuvable\u00a0: l'avis n'a pas été enregistré." : (e?.message ?? SERVEUR_INJOIGNABLE);
+        const message = e?.routeAbsente ? "Ce serveur n'enregistre pas encore les avis." : e?.statut === 404 ? "Réponse introuvable\u00a0: l'avis n'a pas été enregistré." : (e?.message ?? SERVEUR_INJOIGNABLE);
         dispatch({ type: "avis", id, avis: { note, commentaire: texte, etat: "erreur", erreur: message, absent: e?.routeAbsente } });
       }
     },

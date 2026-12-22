@@ -1,4 +1,4 @@
-// Les confirmations en attente (chapitre 14) : avant une action (ouvrir un ticket), l'agent attend l'accord du salarié.
+// Les confirmations en attente : avant une action (ouvrir un ticket), l'agent attend l'accord du salarié.
 // En ligne de commande, il le tape au clavier ; dans l'interface, le serveur envoie la demande, avec un identifiant, et
 // le navigateur répond par POST /ask/confirmation. Sans réponse à temps, ou si le salarié part, c'est un refus : une
 // action ne s'exécute jamais par défaut

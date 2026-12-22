@@ -1,5 +1,5 @@
 // Les appels au serveur de Rhéa. Le salarié connecté part dans l'en-tête X-Matricule (le serveur simule ainsi une
-// connexion, chapitre 13) ; une erreur garde son statut HTTP et le message du serveur, que l'interface affiche
+// connexion) ; une erreur garde son statut HTTP et le message du serveur, que l'interface affiche
 import { estObjet } from "../outils/lecture.ts";
 
 export class ErreurApi extends Error {
@@ -19,7 +19,7 @@ export class ErreurApi extends Error {
     return this.statut === 0 || this.statut === 502 || this.statut === 504;
   }
 
-  // La route n'existe pas encore : chaque route arrive avec sa leçon du chapitre 14 ou 15, et répond 404 avant (« route
+  // La route n'existe pas encore : ce serveur répond 404 (« route
   // inconnue » sous /api, « inconnu… » ailleurs ; ou la page de l'interface, que le serveur rend pour toute adresse)
   get routeAbsente() {
     return this.statut === 404 && (this.message === ROUTE_INCONNUE || this.message.startsWith("inconnu"));
@@ -28,13 +28,13 @@ export class ErreurApi extends Error {
 
 export const ROUTE_INCONNUE = "route inconnue";
 
-// La leçon, du chapitre 14 ou du chapitre 15, qui ajoute chaque route : avant elle, la vue le dit au lieu d'afficher une erreur
-export const LECONS = {
-  evaluations: { chapitre: 14, lecon: 2, sujet: "évaluations" },
-  desaccords: { chapitre: 14, lecon: 4, sujet: "désaccords entre juges" },
-  observabilite: { chapitre: 15, lecon: 2, sujet: "observabilité" },
-  retours: { chapitre: 15, lecon: 2, sujet: "avis des salariés" },
-  sante: { chapitre: 15, lecon: 3, sujet: "santé du service" },
+// Ce que montre chaque vue dont la route peut manquer au serveur : la vue le dit alors, au lieu d'afficher une erreur
+export const SUJETS = {
+  evaluations: "évaluations",
+  desaccords: "désaccords entre juges",
+  observabilite: "observabilité",
+  retours: "avis des salariés",
+  sante: "santé du service",
 } as const;
 
 export const SERVEUR_INJOIGNABLE = "Le serveur de Rhéa ne répond pas. Lancez-le avec npm run serveur, puis réessayez.";
@@ -77,7 +77,7 @@ export async function appeler<T>(chemin: string, options: OptionsAppel = {}): Pr
     throw new ErreurApi(0, SERVEUR_INJOIGNABLE);
   }
   if (!reponse.ok) throw new ErreurApi(reponse.status, await messageDErreur(reponse));
-  // Une page HTML au lieu de JSON : le serveur ne connaît pas cette adresse et rend l'interface (une route d'une leçon à venir)
+  // Une page HTML au lieu de JSON : le serveur ne connaît pas cette adresse et rend l'interface (une route qui n'existe pas encore)
   if (!reponse.headers.get("content-type")?.includes("json")) throw new ErreurApi(404, ROUTE_INCONNUE);
   try {
     return (await reponse.json()) as T;

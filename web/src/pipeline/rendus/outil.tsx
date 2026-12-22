@@ -43,7 +43,7 @@ export function RenduOutil({ etape }: ProprietesRendu) {
       )}
       {booleen(etape.details, "nonFiable") && (
         <p className="note-rendu alerte" role="note">
-          <Icone nom="alerte" taille={14} /> Texte écrit par un tiers (un ticket)&nbsp;: après lui, plus aucune action pour cette question (règle de deux, chapitre 13).
+          <Icone nom="alerte" taille={14} /> Texte écrit par un tiers (un ticket)&nbsp;: après lui, plus aucune action pour cette question (règle de deux).
         </p>
       )}
       {cause && (

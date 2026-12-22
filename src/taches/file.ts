@@ -1,4 +1,4 @@
-// La file d'attente des tâches lentes (chapitre 14, leçon 1) : réindexer le corpus, effacer un document. Le serveur ne les
+// La file d'attente des tâches lentes : réindexer le corpus, effacer un document. Le serveur ne les
 // fait pas lui-même : une réindexation prend des minutes et du processeur, pendant lesquels il doit continuer à répondre.
 // On les inscrit dans une table ; un autre processus, le travailleur (npm run travailleur), les prend une à une.
 // Une table PostgreSQL suffit à une file : la base est déjà là, sauvegardée, transactionnelle. Deux travailleurs ne

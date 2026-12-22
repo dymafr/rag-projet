@@ -1,5 +1,5 @@
-// Ce que fait Rhéa pour une question posée au serveur (chapitre 14) : l'agent complet, et non plus le pipeline du
-// chapitre 7. Les événements partent au fil de l'eau : chaque étape de la trace dès qu'elle commence et finit (en mode
+// Ce que fait Rhéa pour une question posée au serveur : l'agent complet, et non plus le pipeline
+// sans agent. Les événements partent au fil de l'eau : chaque étape de la trace dès qu'elle commence et finit (en mode
 // inspection), une demande de confirmation avant une action, puis la réponse, ses sources et ce qu'elle a coûté
 import { agir, type Agent } from "../agent/boucle.ts";
 import { sourcesCitees } from "../agent/sources.ts";
@@ -71,7 +71,7 @@ export async function* repondreEnAgent(
       if (signal?.aborted) return; // le salarié est parti : inutile d'aller plus loin
       if (e.type === "resultat") vus.push(...(e.resultat.passages ?? []));
       if (e.type !== "reponse") continue;
-      // Une source citée doit venir d'un passage qu'un outil a rendu : sinon, le LLM l'a inventée (chapitre 10)
+      // Une source citée doit venir d'un passage qu'un outil a rendu : sinon, le LLM l'a inventée
       const { citees, inventees } = sourcesCitees(e.texte, vus);
       noter("citations", "Sources citées", {
         resume: `${pluriel(citees.length, "source citée", "sources citées")}${inventees.length > 0 ? `, ${pluriel(inventees.length, "introuvable")}` : ""}`,

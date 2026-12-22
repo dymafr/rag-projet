@@ -1,4 +1,4 @@
-// Tests de la trace d'une question (chapitre 14), du canal qui l'envoie au serveur et des confirmations en attente.
+// Tests de la trace d'une question, du canal qui l'envoie au serveur et des confirmations en attente.
 // Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";

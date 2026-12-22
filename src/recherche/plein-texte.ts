@@ -53,7 +53,7 @@ export function requetePleinTexte(question: string, k: number, filtres: Filtres)
 // score : le score BM25, qui ne se compare pas à une similarité cosinus (il n'a pas de maximum)
 export async function chercherPleinTexte(base: Base, question: string, k: number, filtres: Filtres): Promise<Resultat[]> {
   const { sql, valeurs } = requetePleinTexte(question, k, filtres);
-  // Chapitre 14 : la recherche se note dans la trace de la question en cours, avec les mots cherchés et ses candidats
+  // La recherche se note dans la trace de la question en cours, avec les mots cherchés et ses candidats
   return etape("recherche-plein-texte", "Recherche plein texte", async () => (await base.query<Resultat>(sql, valeurs)).rows, (rows) => ({
     resume: rows.length ? `${pluriel(rows.length, "candidat")}, le premier à ${nombre(rows[0].score, 2)} (BM25)` : "aucun passage ne contient ces mots",
     details: { mots: question, k, filtres, candidats: rows.map(enBref) },

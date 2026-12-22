@@ -1,6 +1,6 @@
 // Ce que l'interface d'inspection lit en plus des réponses (chapitre 14) : les salariés de démonstration, la configuration,
 // l'index et une recherche seule, sans LLM qui rédige. Tout ce qui lit les documents de la base passe par basePour : la
-// sécurité par ligne du chapitre 13 s'applique à l'interface comme à la recherche. Leçon 2 : les évaluations, elles,
+// sécurité par ligne s'applique à l'interface comme à la recherche. Leçon 2 : les évaluations, elles,
 // montrent ce que leurs exécutions ont gardé, passages réservés compris. Ces routes n'existent qu'en mode inspection :
 // en production, elles en diraient trop (le prompt, les réglages, l'annuaire, les évaluations)
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -59,8 +59,8 @@ export type QuestionEnBref = {
 // "cache" : une exécution du jeu caché, dont on ne lit que les scores (leçon 5) ; null : inconnue
 export type DetailExecution = { resume: ResumeExecution; questions: QuestionEnBref[] };
 
-// Ce que rend GET /api/configuration. L'interface en recopie la forme (web/src/types.ts), chaque champ venu après la
-// leçon 1 en facultatif : elle marche ainsi à chaque étape du chapitre
+// Ce que rend GET /api/configuration. L'interface en recopie la forme (web/src/types.ts), chaque champ que le
+// serveur peut ne pas avoir encore en facultatif : elle marche ainsi à chaque étape du projet
 export type ConfigurationRhea = {
   generation: { fournisseur: string; modele: string };
   juge: { fournisseur: string; modele: string };

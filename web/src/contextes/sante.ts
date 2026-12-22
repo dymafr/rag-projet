@@ -1,4 +1,4 @@
-// La santé du service (chapitre 15, leçon 3) : GET /sante, relu toutes les 15 secondes tant que la page est visible. Avant la leçon 3 du chapitre 15,
+// La santé du service : GET /sante, relu toutes les 15 secondes tant que la page est visible. Sur un serveur sans cette route,
 // la route n'existe pas : l'indicateur se masque, sans erreur
 import { useCallback, useEffect, useState } from "react";
 import { estObjet } from "../outils/lecture.ts";

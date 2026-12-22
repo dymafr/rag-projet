@@ -11,7 +11,7 @@ import { definirOutil } from "./outil.ts";
 
 export type Chercher = (requete: string, date: string, profil: Profil) => Promise<Resultat[]>;
 
-// plancher (chapitre 14, leçon 4) : celui du modèle d'embedding configuré, que chaque appelant passe (plancherPour) ;
+// plancher : celui du modèle d'embedding configuré, que chaque appelant passe (plancherPour) ;
 // absent, celui du modèle local
 export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
   definirOutil({
@@ -34,7 +34,7 @@ export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
     async executer({ requete }, contexte) {
       // Le profil vient du contexte, jamais des arguments : le LLM choisit quoi chercher, pas où il a le droit de chercher
       const resultats = await chercher(requete, contexte.date, contexte.profil);
-      // Loin de tout passage, mieux vaut le dire au LLM que lui donner du hors sujet. Chapitre 14, leçon 4 : sous un plancher
+      // Loin de tout passage, mieux vaut le dire au LLM que lui donner du hors sujet. Sous un plancher
       // seulement (abstention.ts) ; au-dessus, le LLM lit les passages et dit s'ils ne répondent pas. La décision se note dans la trace
       const loin = horsCorpus(resultats, plancher);
       noter("seuil", "Plancher de similarité", {
