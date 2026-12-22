@@ -21,6 +21,7 @@ import { CITER } from "../generation/prompt.ts";
 import type { Usage } from "../llm.ts";
 import { trouverPassages } from "../recherche/passages.ts";
 import type { Resultat } from "../recherche/vectorielle.ts";
+import { libelleDuJour } from "../rh/calendrier.ts";
 
 // 1. Les embeddings de Rhéa, vus par LangChain : le même modèle et les mêmes réglages que ceux qui ont rempli la base.
 // Un autre modèle donnerait des vecteurs incomparables à ceux de la table chunks
@@ -148,7 +149,7 @@ export function creerChaine(chercher: (entree: Entree) => Promise<Document[]>, m
         systeme,
         consigne: CITER,
         passages: e.documents.map(baliserDocument).join("\n\n"),
-        date: e.date,
+        date: `${libelleDuJour(e.date)} (${e.date})`, // comme finDuMessage
         question: e.question,
       }),
       PROMPT,
