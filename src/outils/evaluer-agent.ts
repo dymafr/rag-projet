@@ -58,7 +58,7 @@ const outils = [
   consulterSolde(pool),
   consulterProfil(pool),
   consulterOrganigramme(pool),
-  interrogerSoldes(pool, creerLlm()), // chapitre 12, leçon 3
+  interrogerSoldes(pool, creerLlm()),
   calculerIndemniteKm(),
   ouvrirTicket(pool),
 ];

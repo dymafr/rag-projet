@@ -35,7 +35,7 @@ const noms = (liste: unknown) => (Array.isArray(liste) ? liste.map((n) => String
 
 // Les tables lues hors de la vue, en respectant la portée des sous-requêtes nommées : sans RECURSIVE, une sous-requête
 // ne voit que celles qui la précèdent, pas elle-même. Sinon, WITH salaries AS (SELECT * FROM salaries) lirait la vraie
-// table salaries sous un nom de sous-requête (sonde du 17 octobre)
+// table salaries sous un nom de sous-requête
 type Avec = { ctes?: { CommonTableExpr?: Noeud }[]; recursive?: boolean };
 function tablesLues(valeur: unknown, visibles: ReadonlySet<string>, tables: string[]): void {
   if (Array.isArray(valeur)) {

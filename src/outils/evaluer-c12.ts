@@ -36,7 +36,7 @@ const agent: Agent = {
     consulterSolde(pool),
     consulterProfil(pool),
     consulterOrganigramme(pool),
-    interrogerSoldes(pool, creerLlm()), // leçon 3
+    interrogerSoldes(pool, creerLlm()),
     calculerIndemniteKm(),
     ouvrirTicket(pool),
   ],

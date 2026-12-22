@@ -1,7 +1,7 @@
 // Traduire une question en SQL (text-to-SQL) : le LLM reçoit la description de la vue soldes_visibles (colonnes, sens,
 // unités), quelques exemples et la question ; il rend une requête. On la valide (valider.ts), puis on l'exécute avec les
 // droits du salarié (acces.ts). Si la validation ou la base la refuse, le LLM a une seconde chance avec la raison du
-// refus : la réparation, que pratiquent aussi les meilleurs systèmes des classements de text-to-SQL
+// refus : c'est la réparation, bornée à deux essais en tout
 import type { Llm, Usage } from "../llm.ts";
 import { executerEnLecture, VUE, type ResultatSql } from "./acces.ts";
 import { validerSql } from "./valider.ts";

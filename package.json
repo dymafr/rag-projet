@@ -81,7 +81,7 @@
     "@mastra/core": "1.91.0",
     "@modelcontextprotocol/server": "^2.6.0",
     "cheerio": "^1.2.0",
-    "libpg-query": "18.1.5",
+    "libpg-query": "18.3.0",
     "openai": "^7.80.0",
     "pg": "^8.23.1",
     "pgvector": "^0.3.1",
