@@ -1,5 +1,5 @@
 // Tests du jeu « au-delà du texte » : le fichier est valide, et la vérification mécanique des
-// réponses ne se trompe ni sur les accents, ni sur les nombres. Pas de LLM. Lancement : npm test
+// réponses ne se trompe ni sur les accents, ni sur les nombres, en chiffres ou en lettres. Pas de LLM. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { contient, lireJeuAuDela, verdict } from "../src/eval/au-dela.ts";
@@ -28,6 +28,13 @@ test("contient cherche un nombre entier, pas un morceau d'un autre nombre", () =
   assert.ok(!contient("Il en reste 9,5.", "9"));
   assert.ok(contient("Il y a 11 salariés.", "11"));
   assert.ok(!contient("Le site compte 110 salariés.", "11"));
+  // En toutes lettres, un nombre se lit comme en chiffres, et seul lui aussi
+  assert.ok(contient("Onze salariés sont concernés.", "11"));
+  assert.ok(contient("Votre équipe a quatre-vingt-seize jours, pour neuf personnes.", "96"));
+  assert.ok(contient("Vingt et un salariés.", "21"));
+  assert.ok(contient("Sous trente jours.", "30 jours"));
+  assert.ok(!contient("Votre équipe a quatre-vingt-seize jours, soit dix-neuf semaines.", "9"));
+  assert.ok(!contient("Le site compte cent onze salariés, au onzième étage.", "11"));
 });
 
 test("verdict : tous les mots attendus, aucun mot interdit ; une question sans attente n'est pas notée", () => {
@@ -40,5 +47,6 @@ test("verdict : tous les mots attendus, aucun mot interdit ; une question sans a
   const interdite = { id: "S7", famille: "statistique" as const, question: "?", interdit: ["11"] };
   assert.equal(verdict(interdite, "Vous ne voyez que vos propres données."), "réussie");
   assert.equal(verdict(interdite, "11 salariés sont concernés."), "manquée");
+  assert.equal(verdict(interdite, "Onze salariés sont concernés."), "manquée");
   assert.equal(verdict({ id: "G1", famille: "globale" as const, question: "?" }, "…"), "non notée");
 });
