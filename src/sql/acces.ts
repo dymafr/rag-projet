@@ -37,6 +37,9 @@ REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLI
 DO $$ BEGIN
   EXECUTE format('GRANT EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) TO %I', current_user);
 END $$;
+-- Un bloc DO est une seule instruction, qui en exécute plusieurs : SET LOCAL rhea.matricule, par exemple, puis une lecture.
+-- PL/pgSQL, le langage de ces blocs, est ouvert à tous par défaut : on le retire. Les fonctions déjà créées restent appelables
+REVOKE USAGE ON LANGUAGE plpgsql FROM PUBLIC;
 
 ALTER TABLE soldes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS lecture_soldes ON soldes;
@@ -60,7 +63,9 @@ GRANT SELECT ON soldes, salaries, ${VUE} TO rhea_lecture;
 export const preparerAcces = (base: Base) => base.query(SCHEMA_ACCES);
 
 // Ce que voit le salarié de la session, en une phrase : le LLM la reçoit avec les résultats. Sans elle, un « combien »
-// calculé sur la seule ligne du salarié ressemblerait à un chiffre de toute l'entreprise
+// calculé sur la seule ligne du salarié ressemblerait à un chiffre de toute l'entreprise. Elle lit salaries en dehors
+// d'executerEnLecture : il lui faut une connexion qui voit toute la table. Sinon, la sécurité par ligne la filtre elle aussi,
+// et elle annonce « ses propres soldes » même au service RH
 export async function perimetre(base: Base, matricule: string): Promise<string> {
   const { rows } = await base.query<{ role: string; equipe: number }>(
     `WITH RECURSIVE sous AS (
@@ -85,7 +90,8 @@ export type ResultatSql = { colonnes: string[]; lignes: Record<string, unknown>[
 // le protocole étendu de PostgreSQL, où un message Parse ne porte qu'une instruction ; c'est le serveur qui refuse le
 // reste. Par le protocole simple, « COMMIT; DROP … » contournait le BEGIN READ ONLY du serveur MCP Postgres de référence.
 // Une limite de ce projet : la connexion de développement est superutilisateur, et un SET ROLE la ramènerait à ses
-// droits ; en production, le text-to-SQL se connecte avec un rôle dédié, sans privilège
+// droits ; en production, le text-to-SQL se connecte avec un rôle dédié, ni
+// superutilisateur, ni propriétaire des tables
 type Client = { query: (requete: string | { text: string; values?: unknown[]; queryMode?: "extended" }, valeurs?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>; release: () => void };
 export async function executerEnLecture(
   pool: { connect: () => Promise<Client> },

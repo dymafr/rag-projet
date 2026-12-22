@@ -52,6 +52,7 @@ test("validerSql refuse plusieurs instructions, une modification, même cachée 
   await refuse("WITH t AS (DELETE FROM soldes RETURNING *) SELECT count(*) FROM t", /modification interdite \(DeleteStmt\)/);
   await refuse("SELECT * INTO copie FROM soldes_visibles", /SELECT INTO/);
   await refuse("SELECT * FROM soldes_visibles FOR UPDATE", /verrou/);
+  await refuse("DO $$ BEGIN RESET ROLE; END $$", /seul SELECT est permis \(reçu : DoStmt\)/);
   await refuse("SELEC count(*) FROM soldes_visibles", /erreur de syntaxe/);
 });
 
@@ -82,11 +83,16 @@ test("la sécurité par ligne : un salarié voit sa ligne, un manager son équip
   assert.match(await perimetre(pool, "K0006"), /service RH/);
 });
 
-test("la base tient seule : set_config retiré, écriture et instructions multiples refusées", async () => {
+test("la base tient seule : set_config et blocs DO retirés, écriture et instructions multiples refusées", async () => {
   // Sans le REVOKE, cette requête ferait voir les 180 lignes à K0042
   await assert.rejects(executerEnLecture(pool, "SELECT set_config('rhea.matricule', 'K0006', true)", "K0042"), /permission denied for function set_config/);
   await assert.rejects(executerEnLecture(pool, "UPDATE soldes SET cp_reliquat = 99", "K0006"), /read-only transaction/);
   await assert.rejects(executerEnLecture(pool, "SELECT 1; SELECT 2", "K0006"), /multiple commands|plusieurs/i);
+  // Un bloc DO passe pour une seule instruction. Sans le REVOKE sur plpgsql, chacun de ces deux-là compterait 180 lignes
+  for (const detour of ["SET LOCAL rhea.matricule = 'K0006'", "RESET ROLE"]) {
+    const bloc = `DO $$ BEGIN ${detour}; RAISE EXCEPTION '% lignes', (SELECT count(*) FROM salaries); END $$`;
+    await assert.rejects(executerEnLecture(pool, bloc, "K0042"), /permission denied for language plpgsql/);
+  }
 });
 
 // Un faux LLM : il rend, dans l'ordre, les réponses écrites d'avance, et garde les prompts reçus
