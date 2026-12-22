@@ -37,7 +37,7 @@ const r = await repondreAvecFileSearch(
   config.FILE_SEARCH_MODEL,
   { systeme: systeme.texte, question, date: values.date, store: (await lireStore()).id, filtres: filtreEnVigueur(values.date) },
   {
-    k, // 8 par défaut : autant de passages que Rhéa en demande (chapitre 7)
+    k, // 8 par défaut : autant de passages que Rhéa en demande
     ...(seuil !== undefined && { seuil }),
     ...(poidsTexte !== undefined && { hybride: poidsHybrides(poidsTexte) }),
   },

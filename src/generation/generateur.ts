@@ -14,7 +14,7 @@ export type Citation = { numero: number; texteCite: string }; // le numéro du p
 export type Generation = { texte: string; usage: Usage; citations?: Citation[] }; // citations : avec Claude
 export type Generateur = (prompt: PromptAugmente, json?: DemandeJson) => Promise<Generation>;
 
-// En flux (leçon 8) : la réponse arrive en morceaux, puis une fin avec les tokens consommés
+// En flux : la réponse arrive en morceaux, puis une fin avec les tokens consommés
 export type Morceau = { type: "texte"; texte: string } | { type: "citation"; citation: Citation } | { type: "fin"; usage: Usage };
 export type GenerateurEnFlux = (prompt: PromptAugmente, signal?: AbortSignal) => AsyncGenerator<Morceau>;
 

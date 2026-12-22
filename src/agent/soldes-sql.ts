@@ -1,4 +1,4 @@
-// L'outil statistique de Rhéa (chapitre 12, leçon 3) : les questions chiffrées sur les soldes (combien, quelle moyenne,
+// L'outil statistique de Rhéa : les questions chiffrées sur les soldes (combien, quelle moyenne,
 // qui a le plus) passent par une requête SQL, écrite par un LLM et exécutée avec les droits du salarié connecté. Le
 // LLM de l'agent ne voit ni la base ni le SQL des autres : il reçoit le périmètre, la requête et son résultat
 import { z } from "zod";

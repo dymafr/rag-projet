@@ -29,7 +29,7 @@ export function valider(brutes: unknown, source: string): Metadonnees {
   return resultat.data;
 }
 
-// PDF, et image scannée (chapitre 12) : un fichier YAML voisin, du même nom
+// PDF, et image scannée : un fichier YAML voisin, du même nom
 export async function lireYamlVoisin(cheminPdf: string): Promise<unknown> {
   const cheminYaml = cheminPdf.replace(/\.(pdf|jpe?g|png)$/i, ".yaml");
   const yaml = await readFile(cheminYaml, "utf8").catch((erreur) => {
@@ -68,8 +68,7 @@ export function detecterLangue(texte: string): "fr" | "en" {
   return compter(COURANTS.en) > compter(COURANTS.fr) ? "en" : "fr";
 }
 
-// Tickets : les champs du ticket. Même minimisés (chapitre 13), ils restent des données personnelles : seul le service RH
-// y a accès
+// Tickets : les champs du ticket. Même minimisés, ils restent des données personnelles : seul le service RH y a accès
 export function metadonneesDuTicket(ticket: Ticket, texte: string): unknown {
   return {
     id: ticket.id,

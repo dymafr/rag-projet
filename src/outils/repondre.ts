@@ -1,6 +1,6 @@
 // Poser une question à Rhéa : la recherche, le prompt augmenté, puis la réponse du LLM choisi dans .env
 // Lancement : npm run repondre -- "votre question" [--k 8] [--budget 1500] [--date 2026-01-15]
-//             [--json] (une réponse structurée, validée par zod) [--seuil 0.49] (le seuil d'abstention)
+//             [--json] (une réponse structurée, validée par zod) [--seuil 0.48] (le seuil d'abstention)
 //             [--matricule K0035] (le salarié connecté : la recherche ne lit que ce que son profil peut lire ; sans
 //             matricule, les documents ouverts à tous)
 import { parseArgs } from "node:util";
@@ -48,7 +48,7 @@ await pool.end();
 const prompt = assembler(question, resultats, { systeme: systeme.texte, budget, mesure: estimerTokens, date: values.date });
 
 // Avant le LLM qui rédige : une question trop loin de tous les passages, ou sans aucun passage gardé, n'obtient pas
-// de réponse (la recherche a pu appeler le LLM pour extraire les filtres de la question : chapitre 9)
+// de réponse (la recherche a pu appeler le LLM pour extraire les filtres de la question)
 if (horsCorpus(resultats, seuil) || prompt.passages.length === 0) {
   const raison = horsCorpus(resultats, seuil)
     ? `le meilleur passage n'a qu'un score de ${meilleurScore(resultats).toFixed(3)}, sous le seuil de ${seuil}`

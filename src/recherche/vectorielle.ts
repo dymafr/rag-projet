@@ -15,7 +15,7 @@ export type Filtres = {
 export type Resultat = { id: string; document: string; titres: string[]; texte: string; score: number };
 
 // Les conditions SQL des filtres, à mettre dans le WHERE. Chaque valeur s'ajoute à valeurs et prend le numéro de
-// paramètre suivant : la recherche plein texte (chapitre 9) partage ces filtres avec la recherche vectorielle
+// paramètre suivant : la recherche plein texte partage ces filtres avec la recherche vectorielle
 export function conditions(filtres: Filtres, valeurs: unknown[]): string[] {
   // Le type l'exige déjà ; ce test couvre ce que le compilateur ne voit pas (une liste vide, un objet venu d'un JSON, où
   // une chaîne prendrait la place de la liste). Sans niveau d'accès, on refuse de chercher, plutôt que de chercher partout
@@ -53,7 +53,7 @@ export async function chercher(base: Base, vecteur: number[], k: number, filtres
   return rows;
 }
 
-// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés (chapitre 9)
+// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés
 export async function similarites(base: Base, vecteur: number[], ids: string[]): Promise<Resultat[]> {
   if (ids.length === 0) return [];
   const { rows } = await base.query<Resultat>(
@@ -63,7 +63,7 @@ export async function similarites(base: Base, vecteur: number[], ids: string[]):
   return rows;
 }
 
-// Les vecteurs de passages donnés par leur identifiant : pour comparer les passages entre eux (chapitre 9). Le client pg
+// Les vecteurs de passages donnés par leur identifiant : pour comparer les passages entre eux. Le client pg
 // les rend en tableaux (pgvector.registerTypes) ; PGlite, en texte « [0.01,-0.02,…] », qui se lit comme du JSON
 export async function vecteurs(base: Base, ids: string[]): Promise<Map<string, number[]>> {
   const { rows } = await base.query<{ id: string; embedding: number[] | string }>("SELECT id, embedding FROM chunks WHERE id = ANY($1)", [ids]);

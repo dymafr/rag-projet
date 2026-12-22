@@ -1,4 +1,4 @@
-// Le text-to-SQL de Rhéa (chapitre 12, leçon 3) : le LLM écrit une requête, PostgreSQL la limite. Trois barrières qui
+// Le text-to-SQL de Rhéa : le LLM écrit une requête, PostgreSQL la limite. Trois barrières qui
 // ne dépendent pas du LLM : un rôle qui ne peut que lire (rhea_lecture), une seule vue autorisée (soldes_visibles), et la
 // sécurité par ligne (row-level security) : un salarié ne voit que sa ligne, un manager celles de son équipe, le
 // service RH toutes. La requête la plus habile ne lit rien de plus que ce que la base laisse voir
@@ -8,7 +8,7 @@ export const VUE = "soldes_visibles";
 
 // Idempotent : se relance sans erreur. peut_voir dit si le salarié de la session (rhea.matricule, posé par notre code,
 // jamais par le LLM) peut voir la ligne d'un autre : la sienne, celles de toute son équipe (directe ou non : la requête
-// récursive de la leçon 2), ou toutes s'il est au service RH. SECURITY DEFINER : elle lit salaries avec les droits de
+// récursive de l'organigramme), ou toutes s'il est au service RH. SECURITY DEFINER : elle lit salaries avec les droits de
 // son propriétaire, quel que soit l'appelant
 export const SCHEMA_ACCES = `
 DO $$ BEGIN
@@ -30,8 +30,8 @@ $$;
 REVOKE ALL ON FUNCTION peut_voir(text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION peut_voir(text) TO rhea_lecture;
 
--- Sonde du 17 octobre : SELECT set_config('rhea.matricule', 'K0006', true) dans la requête du LLM changeait de salarié,
--- et la sécurité par ligne suivait. set_config est exécutable par tous (PUBLIC) : on le retire, et on le rend au seul
+-- Sans ces deux instructions, SELECT set_config('rhea.matricule', 'K0006', true) dans la requête du LLM changerait de
+-- salarié, et la sécurité par ligne suivrait. set_config est exécutable par tous (PUBLIC) : on le retire, et on le rend au seul
 -- rôle de connexion, qui pose le salarié avant de passer en rhea_lecture
 REVOKE EXECUTE ON FUNCTION pg_catalog.set_config(text, text, boolean) FROM PUBLIC;
 DO $$ BEGIN
@@ -42,8 +42,8 @@ ALTER TABLE soldes ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS lecture_soldes ON soldes;
 CREATE POLICY lecture_soldes ON soldes FOR SELECT TO rhea_lecture USING (peut_voir(matricule));
 -- salaries aussi : la vue la lit avec les droits de rhea_lecture, qui doit donc pouvoir la lire, mais seulement les
--- lignes qu'il a le droit de voir. Sans cette politique, une requête qui atteindrait la table (sonde du 17 octobre :
--- une sous-requête WITH nommée salaries) verrait les 180 salariés
+-- lignes qu'il a le droit de voir. Sans sécurité par ligne sur salaries, une requête qui l'atteindrait (par
+-- exemple par une sous-requête WITH nommée salaries) verrait les 180 salariés
 ALTER TABLE salaries ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS lecture_salaries ON salaries;
 CREATE POLICY lecture_salaries ON salaries FOR SELECT TO rhea_lecture USING (peut_voir(matricule));
@@ -81,11 +81,11 @@ export type ResultatSql = { colonnes: string[]; lignes: Record<string, unknown>[
 
 // Exécuter une requête déjà validée (src/sql/valider.ts), dans une transaction en lecture seule, sous le rôle
 // rhea_lecture, avec le salarié de la session et un délai maximal. ROLLBACK à la fin : rien ne reste, même un réglage.
-// pool.connect : toutes ces instructions doivent passer par la même connexion. queryMode extended : pg envoie la requête
-// en une instruction préparée, que PostgreSQL refuse si elle en contient plusieurs (« COMMIT; DROP … » a contourné
-// ainsi le BEGIN READ ONLY du serveur MCP Postgres de référence). Une limite de ce projet : la connexion de
-// développement est superutilisateur, et un SET ROLE la ramènerait à ses droits ; en production, le text-to-SQL se
-// connecte avec un rôle dédié, sans privilège
+// pool.connect : toutes ces instructions doivent passer par la même connexion. queryMode extended : pg passe par
+// le protocole étendu de PostgreSQL, où un message Parse ne porte qu'une instruction ; c'est le serveur qui refuse le
+// reste. Par le protocole simple, « COMMIT; DROP … » contournait le BEGIN READ ONLY du serveur MCP Postgres de référence.
+// Une limite de ce projet : la connexion de développement est superutilisateur, et un SET ROLE la ramènerait à ses
+// droits ; en production, le text-to-SQL se connecte avec un rôle dédié, sans privilège
 type Client = { query: (requete: string | { text: string; values?: unknown[]; queryMode?: "extended" }, valeurs?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>; release: () => void };
 export async function executerEnLecture(
   pool: { connect: () => Promise<Client> },

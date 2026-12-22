@@ -16,11 +16,12 @@ import { aujourdhui, trouverPassages } from "../recherche/passages.ts";
 console.log = console.error;
 
 // Les outils de lecture qui ne dépendent d'aucun salarié : la recherche, le calcul d'indemnité. Le solde et le profil
-// demanderaient de savoir qui est au bout ; le ticket, son accord (leçon 5)
+// demanderaient de savoir qui est au bout ; le ticket, son accord
 const outils = [chercherDocuments((requete, date, profil) => trouverPassages(pool, requete, PASSAGES_DEMANDES, profil, date)), calculerIndemniteKm()];
 
-// serveStdio sert les deux générations du protocole : celle de 2025 (une poignée de main initialize) et celle de 2026.
-// Le client ne dit pas qui l'utilise : le profil le plus restreint, les documents ouverts à tous (chapitre 13)
+// serveStdio sert les deux générations du protocole : la révision 2026-07-28, où chaque requête porte sa version, et
+// les précédentes, jusqu'à 2025-11-25, où le client commence par une poignée de main (initialize).
+// Le client ne dit pas qui l'utilise : le profil le plus restreint, les documents ouverts à tous
 serveStdio(() => creerServeurMcp(outils, () => ({ date: aujourdhui(), profil: "salarie" })), {
   onerror: (erreur) => console.error("Serveur MCP :", pourLeTerminal(erreur)),
 });

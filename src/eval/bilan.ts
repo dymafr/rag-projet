@@ -1,4 +1,4 @@
-// Le bilan d'une évaluation : toutes les mesures des leçons précédentes, calculées à partir des fichiers d'une
+// Le bilan d'une évaluation : toutes les mesures, de la recherche à l'abstention, calculées à partir des fichiers d'une
 // exécution (réponses, verdicts du juge, citations), sans rappeler ni la base ni le LLM. Gardé en JSON, il sert
 // de ligne de base : la référence à laquelle on compare chaque changement de Rhéa
 import { z } from "zod";

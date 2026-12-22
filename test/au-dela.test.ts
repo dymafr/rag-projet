@@ -1,4 +1,4 @@
-// Tests du jeu « au-delà du texte » (chapitre 12, leçon 1) : le fichier est valide, et la vérification mécanique des
+// Tests du jeu « au-delà du texte » : le fichier est valide, et la vérification mécanique des
 // réponses ne se trompe ni sur les accents, ni sur les nombres. Pas de LLM. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";

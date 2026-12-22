@@ -6,12 +6,12 @@ import OpenAI from "openai";
 import { config } from "./config.ts";
 import { conseilOllama, ollama } from "./ollama.ts";
 
-// enCache : tokens d'entrée relus dans le cache ; ecritCache (chapitre 11) : tokens d'entrée écrits dans le cache, facturés
+// enCache : tokens d'entrée relus dans le cache ; ecritCache : tokens d'entrée écrits dans le cache, facturés
 // plus cher que les autres par certains fournisseurs, absent quand le fournisseur ne le dit pas
 export type Usage = { entree: number; enCache: number; sortie: number; ecritCache?: number };
 export type Llm = (debut: string, fin: string) => Promise<{ texte: string; usage: Usage }>;
 
-const MAX_TOKENS = 1024; // de quoi répondre, même si le modèle réfléchit avant
+const MAX_TOKENS = 1024; // plafond de la sortie (réflexion comprise chez Claude), large pour une ou deux phrases
 
 // Claude : le bloc marqué cache_control est gardé quelques minutes ; relu par l'appel suivant, il coûte bien moins cher
 function appelAnthropic(modele: string): Llm {
@@ -20,6 +20,7 @@ function appelAnthropic(modele: string): Llm {
     const reponse = await client.messages.create({
       model: modele,
       max_tokens: MAX_TOKENS,
+      output_config: { effort: "low" }, // la réflexion des derniers modèles compte dans max_tokens : peu d'effort pour une phrase
       messages: [
         {
           role: "user",
@@ -46,7 +47,7 @@ function appelOpenAI(modele: string): Llm {
     const input = [{ role: "user" as const, content: [document] }, { role: "user" as const, content: fin }];
     const reponse = await client.responses.create({ model: modele, input, max_output_tokens: MAX_TOKENS, store: false }); // sinon OpenAI garde la réponse ; Rhéa n'en a pas besoin
     const usage = reponse.usage;
-    const ecrits = usage?.input_tokens_details?.cache_write_tokens; // chapitre 11 : tokens écrits dans le cache, facturés à part
+    const ecrits = usage?.input_tokens_details?.cache_write_tokens; // tokens écrits dans le cache, facturés à part
     return {
       texte: reponse.output_text,
       usage: {
@@ -60,15 +61,15 @@ function appelOpenAI(modele: string): Llm {
 }
 
 // Ollama : le modèle tourne en local, sans coût par token. Comme pour les réponses de Rhéa (generateur.ts), température 0
-// et pas de réflexion préalable : c'est plus rapide, et la même question reçoit presque toujours la même réponse, ce
-// qu'on attend d'un juge (« presque » : le chapitre 8 mesure ces écarts)
+// et pas de réflexion préalable (reasoning_effort "none" : gemma4:e4b réfléchit sinon avant de répondre) : c'est plus
+// rapide, et la même question reçoit presque toujours la même réponse, ce qu'on attend d'un juge
 function appelOllama(modele: string): Llm {
   return async (debut, fin) => {
     const reponse = await ollama.chat.completions
       .create({
         model: modele,
         messages: [{ role: "user", content: `${debut}\n\n${fin}` }],
-        max_tokens: MAX_TOKENS,
+        max_completion_tokens: MAX_TOKENS,
         temperature: 0,
         reasoning_effort: "none",
       })

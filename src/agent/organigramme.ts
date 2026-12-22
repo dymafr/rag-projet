@@ -3,9 +3,8 @@
 // documents ne sait pas traiter : la réponse n'est écrite dans aucun passage, elle se lit en suivant des liens.
 // La règle (qui valide, sous quel délai) reste dans les documents : le LLM combine les deux outils. La fiche rendue
 // est un passage comme les autres, avec sa source au format des autres (ORGANIGRAMME-K0042#1) : le LLM la cite entre
-// crochets, et l'on vérifie qu'il cite une fiche réellement lue. Essai du 17 octobre : sans source à citer,
-// le modèle local écrivait [consulter_organigramme], le nom de l'outil, malgré la consigne contraire
-// du prompt : d'où cette fiche citable
+// crochets, et l'on vérifie qu'il cite une fiche réellement lue. Sans source à citer, un modèle peut
+// écrire [consulter_organigramme], le nom de l'outil, malgré la consigne contraire du prompt : d'où cette fiche citable
 import { z } from "zod";
 import { baliser } from "../generation/prompt.ts";
 import { chaine, equipe, nomComplet, trouver, type Personne } from "../graphe/organigramme.ts";

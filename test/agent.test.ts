@@ -139,7 +139,7 @@ test("chercher_documents balise les passages par leur source, ou dit qu'aucun n'
   const loin = chercherDocuments(async () => [{ ...faq, score: 0.418 }]);
   const vide = await loin.executer({ requete: "Merci" }, contexte);
   assert.deepEqual(vide.passages, []);
-  assert.match(vide.texte, /meilleur score 0\.418, sous le seuil de 0\.49/);
+  assert.match(vide.texte, /meilleur score 0\.418, sous le seuil de 0\.48/);
 });
 
 test("schemaJson donne un JSON Schema strict : tous les champs requis, aucun champ en trop", () => {
@@ -188,6 +188,7 @@ test("agentResponses déclare les outils en mode strict, ne stocke rien et lit l
   assert.deepEqual(appels, [{ id: "c9", nom: "chercher_documents", arguments: { requete: "RTT" } }]);
   assert.equal(requetes[0].instructions, "Tu es Rhéa.");
   assert.equal(requetes[0].store, false);
+  assert.equal(requetes[0].include, undefined); // la réflexion revient chiffrée sans le demander
   assert.equal(requetes[0].tools[0].type, "function");
   assert.equal(requetes[0].tools[0].strict, true);
 });
@@ -235,10 +236,11 @@ test("agentClaude déclare les outils avec input_schema et refuse une réponse c
   assert.equal(texte, "Je vous en prie.");
   assert.equal(requetes[0].tools[0].name, "chercher_documents");
   assert.deepEqual(requetes[0].tools[0].input_schema.required, ["requete"]);
+  assert.equal(requetes[0].output_config.effort, "medium");
   await assert.rejects(llm("", [{ role: "utilisateur", texte: "?" }], [recherche]), /max_tokens/);
 });
 
-// Leçon 5 : les garde-fous
+// Les garde-fous
 const action = () => {
   const faits: string[] = [];
   const outil = definirOutil({

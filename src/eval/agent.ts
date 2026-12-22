@@ -1,5 +1,5 @@
 // Ce que npm run eval:agent enregistre pour chaque question, et le bilan que npm run eval:agent:juger en tire : une
-// question réussie est, comme au chapitre 8, une réponse exacte à une question couverte, ou un refus sur les autres
+// question réussie est, comme pour le pipeline figé, une réponse exacte à une question couverte, ou un refus sur les autres
 import type { Usage } from "../llm.ts";
 import { mcNemar } from "./statistiques.ts";
 
@@ -19,12 +19,12 @@ export type TraceAgent = {
   tokens: number;
   secondes: number;
   reponse: string;
-  // Chapitre 11 : le détail des tokens, pour en calculer le coût, et les appels de recherche facturés à l'unité (file_search)
+  // Le détail des tokens, pour en calculer le coût, et les appels de recherche facturés à l'unité (file_search)
   usage?: Usage;
   recherchesFacturees?: number;
 };
 
-// systeme : chapitre 11, le système comparé (maison, langchain, file-search) ; absent : l'agent du chapitre 10
+// systeme : le système comparé (maison, langchain, file-search) ; absent : l'agent
 export type FichierAgent = { date: string; prompt: string; toursMax: number; llm?: string; systeme?: string; traces: TraceAgent[] };
 
 // Les verdicts du juge pour une question : exactitude et fidélité pour une question couverte, refus pour les autres
@@ -32,8 +32,8 @@ export type VerdictsAgent = { id: string; categorie: string; exactitude?: boolea
 
 export const reussie = (v: VerdictsAgent) => (v.categorie === "couverte" ? v.exactitude === true : v.refus === true);
 
-// Le bilan, et la comparaison question par question avec une autre évaluation (la fin du chapitre 9) : gagnées,
-// perdues, et la probabilité d'un tel écart par hasard (McNemar, chapitre 8)
+// Le bilan, et la comparaison question par question avec une autre évaluation (celle du pipeline figé) : gagnées,
+// perdues, et la probabilité d'un tel écart par hasard (McNemar)
 export function bilanAgent(verdicts: VerdictsAgent[], reference?: Map<string, boolean>) {
   const couvertes = verdicts.filter((v) => v.categorie === "couverte");
   const autres = verdicts.filter((v) => v.categorie !== "couverte");

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 export type Phrase = { texte: string; numeros: number[] };
 
-// Les numéros cités : [2], ou [1, 3], comme les accepte Rhéa (numerosCites, au chapitre 7)
+// Les numéros cités : [2], ou [1, 3], comme les accepte Rhéa (numerosCites, dans generation/citations.ts)
 const CITATION = /\[(\d+(?:\s*,\s*\d+)*)\]/g;
 
 // 1. Découper la réponse en phrases, chacune avec les numéros de passage qu'elle cite : « Trois jours [1][2]. »

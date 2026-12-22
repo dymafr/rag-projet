@@ -10,10 +10,10 @@ import type { AppelOutil, LlmAgent, Message } from "./llm-agent.ts";
 import type { Contexte, Outil, ResultatOutil } from "./outil.ts";
 
 // Un tour : un appel au LLM. Au-delà de TOURS_MAX, la boucle s'arrête : un agent qui tourne en rond coûte sans rien rendre.
-// Le dernier tour se fait sans outil (leçon 4) : le LLM doit répondre avec ce qu'il a déjà trouvé
+// Le dernier tour se fait sans outil : le LLM doit répondre avec ce qu'il a déjà trouvé
 export const TOURS_MAX = 5;
-// Les garde-fous de la leçon 5 : un budget de tokens pour toute la question (entrée et sortie, tous tours compris), et un
-// nombre d'appels par outil. Une question de Rhéa en demande 1 500 à 6 000 avec le modèle local
+// Les garde-fous : un budget de tokens pour toute la question (entrée et sortie, tous tours compris), et un nombre
+// d'appels par outil. Une question de Rhéa demande quelques milliers de tokens avec le modèle local
 export const TOKENS_MAX = 20_000;
 export const APPELS_PAR_OUTIL = 3;
 export const DERNIER_TOUR =
@@ -21,8 +21,8 @@ export const DERNIER_TOUR =
 // Si le LLM demande encore un appel au dernier tour (Ollama ignore tool_choice), la boucle répond à sa place
 export const RECHERCHE_INACHEVEE = "Je n'ai pas pu terminer ma recherche. Reformulez votre question, ou ouvrez un ticket dans l'espace RH.";
 
-// Ce que la boucle écrit dans le journal pour chaque appel d'outil (leçon 5). Chapitre 13, leçon 4 : des références,
-// jamais les données. Le journal (journal.ts) remplace le matricule par un pseudonyme avant d'écrire
+// Ce que la boucle écrit dans le journal pour chaque appel d'outil : des références, jamais les données. Le journal
+// (journal.ts) remplace le matricule par un pseudonyme avant d'écrire
 export type Statut = "ok" | "erreur" | "refusé" | "limite";
 export type EntreeJournal = {
   horodatage: string;
@@ -60,15 +60,15 @@ export type Agent = {
   outils: Outil[];
   systeme: string;
   toursMax?: number;
-  // recherche (leçon 4) : qui décide de la première recherche. libre : le LLM seul. office : le code cherche avant le
+  // recherche : qui décide de la première recherche. libre : le LLM seul. office : le code cherche avant le
   // premier tour. secours : le LLM décide ; s'il répond sans appeler aucun outil, le code cherche et lui redemande.
-  // Le code cherche la question, ou, pour une question de suite, la question autonome que rend condenser (chapitre 9)
+  // Le code cherche la question, ou, pour une question de suite, la question autonome que rend condenser
   recherche?: Recherche;
-  // Chapitre 12 : des appels que le code fait lui-même avant le premier tour, comme la recherche d'office (par exemple
+  // Des appels que le code fait lui-même avant le premier tour, comme la recherche d'office (par exemple
   // la fiche du salarié connecté dans l'organigramme). Le LLM n'a plus à décider de les demander
   appelsDOffice?: AppelOutil[];
   condenser?: (question: string, historique: Echange[]) => Promise<string>;
-  // Leçon 5. confirmer : demande au salarié son accord avant une action ; absent, aucune action ne s'exécute
+  // confirmer : demande au salarié son accord avant une action ; absent, aucune action ne s'exécute
   tokensMax?: number;
   appelsParOutil?: number;
   confirmer?: (appel: AppelOutil, resume: string) => Promise<boolean>;
@@ -84,7 +84,7 @@ export type Etape =
 
 type Execution = { resultat: ResultatOutil; erreur: boolean; statut: Statut; detail?: string };
 
-// Chapitre 12 : un modèle local omet souvent un champ facultatif (nullable) au lieu de l'envoyer à null, comme le
+// Un modèle local peut omettre un champ facultatif (nullable) au lieu de l'envoyer à null, comme le
 // demande le schéma. On complète ces champs à null avant la validation : l'appel garde le sens que le LLM lui donnait
 function completerNulls(parametres: z.ZodObject, args: unknown): unknown {
   if (typeof args !== "object" || args === null || Array.isArray(args)) return args;
@@ -128,10 +128,10 @@ const ajouter = (total: Usage, usage: Usage) => {
   total.sortie += usage.sortie;
 };
 
-// historique : les échanges précédents de la conversation (chapitre 9, leçon 8). L'agent les lit tels quels : il n'a pas
+// historique : les échanges précédents de la conversation. L'agent les lit tels quels : il n'a pas
 // besoin d'une question condensée, il écrit lui-même ses requêtes
 export async function* agir(question: string, agent: Agent, contexte: Contexte, historique: Echange[] = []): AsyncGenerator<Etape> {
-  // Les échanges précédents, puis la date du jour (certaines règles changent) et la question, comme au chapitre 7
+  // Les échanges précédents, puis la date du jour (certaines règles changent) et la question, comme dans le pipeline figé
   const messages: Message[] = [
     ...historique.flatMap((e): Message[] => [
       { role: "utilisateur", texte: e.question },
@@ -192,7 +192,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
     yield* traiter(appel, tour);
   }
 
-  // 0. Une recherche d'office, comme dans le pipeline du chapitre 9 : le LLM ne peut plus décider de ne pas chercher (tour 0)
+  // 0. Une recherche d'office, comme dans le pipeline figé : le LLM ne peut plus décider de ne pas chercher (tour 0)
   const recherche = agent.recherche ?? "libre";
   if (recherche === "office") yield* imposerRecherche(0, "recherche-d-office");
   for (const appel of agent.appelsDOffice ?? []) {

@@ -1,4 +1,4 @@
-// Poser une question à l'agent Rhéa construit avec Mastra : l'outil chercher_documents du chapitre 10, le prompt de
+// Poser une question à l'agent Rhéa construit avec Mastra : l'outil chercher_documents de Rhéa, le prompt de
 // l'agent, et la boucle de Mastra. On affiche les appels d'outils, la réponse, les tokens et la durée
 // Lancement : npm run mastra -- "Combien de jours de télétravail par semaine ?" [--date 2026-01-15]
 import { parseArgs } from "node:util";

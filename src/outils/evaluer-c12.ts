@@ -1,4 +1,4 @@
-// Mesurer l'agent sur les questions « au-delà du texte » du chapitre 12 (eval/jeu-c12.json) : pour chaque question, les
+// Mesurer l'agent sur les questions « au-delà du texte » (eval/jeu-c12.json) : pour chaque question, les
 // outils appelés, la réponse et son verdict (réussie si elle contient chaque mot attendu, et aucun mot interdit). Le
 // bilan se lit par famille : les questions locales sont des témoins, les relationnelles, statistiques et globales sont
 // celles que le texte seul ne sait pas traiter.
@@ -36,8 +36,8 @@ const agent: Agent = {
     chercherDocuments((requete, date, profil) => trouverPassages(pool, requete, PASSAGES_DEMANDES, profil, date)),
     consulterSolde(pool),
     consulterProfil(pool),
-    consulterOrganigramme(pool), // leçon 2
-    interrogerSoldes(pool, creerLlm()), // leçon 3
+    consulterOrganigramme(pool),
+    interrogerSoldes(pool, creerLlm()),
     calculerIndemniteKm(),
     ouvrirTicket(pool),
   ],
@@ -53,7 +53,7 @@ try {
     const debut = performance.now();
     const outils: string[] = [];
     let reponse = "";
-    // Leçon 2 : avec un salarié connecté, sa fiche de l'organigramme d'office, comme dans npm run agent
+    // Avec un salarié connecté, sa fiche de l'organigramme d'office, comme dans npm run agent
     const office = q.matricule ? [{ id: "organigramme-d-office", nom: "consulter_organigramme", arguments: { personne: null } }] : [];
     // Chapitre 13 : le profil du salarié de la question, lu dans l'annuaire ; sans salarié, les documents ouverts à tous
     const contexte = { date: values.date, matricule: q.matricule, profil: await profilDeSession(pool, q.matricule) };

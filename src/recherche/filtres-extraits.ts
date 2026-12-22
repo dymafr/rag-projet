@@ -1,13 +1,13 @@
 // Les filtres que la question précise elle-même (auto-requête, ou self-query) : une période (« en janvier 2026 »,
 // « l'an dernier ») ou un type de document (« dans la FAQ », « selon l'accord »). Le LLM les extrait dans un objet JSON
-// validé par zod ; la recherche les applique ensuite comme les filtres du chapitre 6
+// validé par zod ; la recherche les applique ensuite comme les autres filtres (vectorielle.ts)
 import { z } from "zod";
 import type { Llm } from "../llm.ts";
 import { demanderJson } from "./llm-json.ts";
 import type { Filtres } from "./vectorielle.ts";
 
 // Les types qu'une question peut demander. Pas les tickets : seul le profil rh les lit, et c'est le filtre d'accès qui en
-// décide (chapitre 13, droits.ts), jamais la question
+// décide (droits.ts), jamais la question
 const TYPES = ["politique", "accord", "faq", "intranet"] as const;
 
 // strictObject : une clé inattendue (un site, un auteur…) rend la réponse invalide plutôt que d'être ignorée en silence.
