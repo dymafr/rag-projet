@@ -1,7 +1,8 @@
 // Le registre des effacements : les documents effacés à la demande d'une personne (le droit à
 // l'effacement, article 17 du RGPD) ou parce que leur durée de conservation est passée. Il est versionné avec le code et
-// ne contient que des identifiants : la preuve qu'on a effacé, sans garder ce qu'on a effacé. L'ingestion l'applique :
-// un document encore présent à la source (le temps que l'outil d'origine l'efface aussi) ne revient pas dans l'index
+// ne garde que l'identifiant, la date et le motif : la trace d'une décision, pas le contenu effacé, ni la preuve que
+// l'effacement est allé au bout. L'ingestion l'applique : un document encore présent à la source (le temps que l'outil
+// d'origine l'efface aussi) ne revient pas dans l'index
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import type { Base } from "../stockage/base.ts";

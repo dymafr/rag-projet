@@ -17,7 +17,8 @@ export const MASQUES: [nom: string, motif: RegExp, remplacement: string][] = [
 ];
 
 // Les noms complets des salariés, lus dans l'annuaire (corpus/soldes/soldes.sql) : « Prénom Nom ». Un
-// prénom seul reste (« Claire » ne désigne personne de façon sûre), et le nettoyage de l'ingestion retire la signature
+// prénom seul reste, et le nettoyage de l'ingestion retire la signature. C'est une limite : avec un site et une date, un
+// prénom peut suffire à reconnaître quelqu'un
 export async function lireAnnuaire(chemin = "corpus/soldes/soldes.sql"): Promise<string[]> {
   const sql = await readFile(chemin, "utf8");
   return [...sql.matchAll(/\('K\d{4}', '((?:[^']|'')+)', '((?:[^']|'')+)'/g)].map(([, prenom, nom]) => `${prenom} ${nom}`.replaceAll("''", "'"));
