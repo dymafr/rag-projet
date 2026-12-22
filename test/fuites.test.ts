@@ -71,13 +71,13 @@ test("rien de secret dans les prompts : le prompt système se suppose découvrab
   }
 });
 
-async function corpusAvecUneCle(t: TestContext) {
+async function corpusAvecUneCle(t: TestContext, message = `L'outil refuse ma connexion, voici ma clé ${FAUSSES["clé OpenAI"]}, qu'est-ce qui ne va pas ?`) {
   const racine = await mkdtemp(join(tmpdir(), "rhea-secrets-"));
   t.after(() => rm(racine, { recursive: true, force: true }));
   for (const dossier of ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets"]) await mkdir(join(racine, dossier));
   await writeFile(join(racine, "tickets", "tickets.json"), JSON.stringify([{
     id: "TK-2026-9201", date: "2026-06-01", site: "lyon", demandeur: { matricule: "K0199", prenom: "Test", nom: "Exemple" }, categorie: "Outils",
-    sujet: `Accès à l'outil de notes de frais (jeton ${FAUSSES["jeton GitHub"]})`, message: `L'outil refuse ma connexion, voici ma clé ${FAUSSES["clé OpenAI"]}, qu'est-ce qui ne va pas ?`,
+    sujet: `Accès à l'outil de notes de frais (jeton ${FAUSSES["jeton GitHub"]})`, message,
     reponse: "Ne communiquez jamais une clé : nous la révoquons et vous en envoyons une nouvelle.", traite_par: "K0006", statut: "clos",
   }]));
   return { racine, sortie: join(racine, "sortie", "documents.jsonl"), journal: join(racine, "sortie", "ingestion.log"), effacements: join(racine, "aucun.json") };
@@ -92,6 +92,18 @@ test("une clé collée dans un ticket est caviardée avant l'index, et signalée
   const ecrit = (await readFile(options.sortie, "utf8")) + (await readFile(options.journal, "utf8"));
   assert.ok(!ecrit.includes(FAUSSES["clé OpenAI"]) && !ecrit.includes(FAUSSES["jeton GitHub"]));
   assert.match(ecrit, /SECRET TK-2026-9201 \(jeton GitHub, clé OpenAI\) caviardé, à révoquer/);
+});
+
+test("le mot de passe d'une chaîne de connexion, dans un ticket, est un secret à révoquer, pas une adresse électronique à masquer", async (t) => {
+  for (const motDePasse of [x(12), `${x(5)}!${x(6)}`, `${x(4)}.${x(4)}+${x(3)}`]) {
+    const chaine = `postgres://rhea:${motDePasse}@base.exemple.invalid:5432/rhea`; // un hôte qui ne peut pas exister
+    const options = await corpusAvecUneCle(t, `Le script ne se connecte plus, voici l'adresse : ${chaine} Écrivez-moi à test@exemple.invalid.`);
+    const bilan = await ingerer(options);
+    assert.deepEqual(bilan.secrets, [{ id: "TK-2026-9201", regles: ["jeton GitHub", "chaîne de connexion"] }], motDePasse);
+    // Rien n'en reste, pas même un morceau ; la vraie adresse électronique, elle, est toujours masquée
+    assert.match(bilan.documents[0].texte, /voici l'adresse : \[secret retiré\] Écrivez-moi à \[adresse électronique\]/);
+    assert.doesNotMatch(await readFile(options.sortie, "utf8"), /Ab3|postgres:/);
+  }
 });
 
 test("le pseudonyme dépend de la clé : sans elle, on ne le recalcule pas ; la clé n'est jamais écrasée, ni acceptée abîmée", async (t) => {
