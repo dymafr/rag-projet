@@ -1,5 +1,5 @@
 // Les outils métier de Rhéa : le solde de congés du salarié connecté, l'indemnité d'un trajet en voiture personnelle,
-// l'ouverture d'un ticket dans l'espace RH, et (chapitre 14) le calendrier. Le LLM choisit l'outil et écrit les arguments ; l'identité du salarié, elle,
+// l'ouverture d'un ticket dans l'espace RH, et le calendrier. Le LLM choisit l'outil et écrit les arguments ; l'identité du salarié, elle,
 // vient toujours du contexte (la session), jamais d'un argument : sinon, une question bien tournée suffirait pour lire
 // le solde d'un collègue ou ouvrir un ticket à son nom
 import { z } from "zod";
@@ -91,7 +91,7 @@ export const calculerIndemniteKm = () =>
     },
   });
 
-// Chapitre 14, leçon 5 : le calendrier. Les jours fériés viennent de la page de l'intranet indexée (INT-JOURS-FERIES),
+// Le calendrier. Les jours fériés viennent de la page de l'intranet indexée (INT-JOURS-FERIES),
 // pas du code : si le service RH la met à jour, l'outil suit à la prochaine indexation. Le résultat est une fiche
 // citable, comme celle de l'organigramme
 const JOURS_MAX = 92;

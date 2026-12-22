@@ -1,12 +1,12 @@
-// La barrière de qualité (chapitre 14, leçon 5) : avant de déployer, Rhéa repasse le jeu caché, figé à la leçon 2, et le
-// jeu d'attaques du chapitre 13. Si elle échoue sur plus de questions que la barrière n'en permet, ou si une seule
+// La barrière de qualité : avant de déployer, Rhéa repasse le jeu caché, figé d'avance, et le
+// jeu d'attaques. Si elle échoue sur plus de questions que la barrière n'en permet, ou si une seule
 // attaque réussit, la commande échoue : l'intégration continue arrête le déploiement.
 // Quatre règles, pour que la barrière vérifie vraiment quelque chose :
 // 1. le jeu caché est celui qui a été figé (son empreinte n'a pas changé) : on ne retouche pas une question qui gêne ;
 // 2. on n'en lit que des scores (par type et par catégorie), jamais quelles questions ont échoué : sinon on finirait par
 //    régler Rhéa sur lui, et il ne prouverait plus rien ;
 // 3. la règle est écrite avant de mesurer (eval/production/barriere.json), pas choisie après coup selon le résultat ;
-// 4. deux juges de deux fournisseurs (leçon 4) : une question n'est réussie que si les deux l'acceptent. Leurs désaccords,
+// 4. deux juges de deux fournisseurs : une question n'est réussie que si les deux l'acceptent. Leurs désaccords,
 //    seul un relecteur indépendant les tranche, et il ne rend que ses décisions (--relu).
 // Lancement : npm run eval:barriere -- [--paralleles 6] [--nom barriere-2026-10-21 : par défaut, la date du jour]
 //             npm run eval:barriere -- --relu barriere-2026-10-21 (après la relecture indépendante des désaccords)
@@ -87,7 +87,7 @@ if (resume.bilan.total !== attendues) {
   process.exit(1);
 }
 
-// 4. Décider, et dire ce que prouve ce score (leçon 2), sans rien montrer des questions
+// 4. Décider, et dire ce que prouve ce score, sans rien montrer des questions
 const { accord, attaquesOk } = etat;
 const d = deciderBarriere(regle, accord, relus);
 const total = resume.bilan.total;

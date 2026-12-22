@@ -64,8 +64,8 @@ export function choisir(resultats: Resultat[], budget: number, mesure: Mesure) {
   return { passages, ecartes, total };
 }
 
-// 3. La fin du message : la date du jour (certaines règles changent), puis la question, en dernier. Chapitre 14, leçon 5 :
-// avec le jour de la semaine (« lundi 9 novembre 2026 ») ; sans lui, le LLM calculait lui-même quel jour serait
+// 3. La fin du message : la date du jour (certaines règles changent), puis la question, en dernier. La date
+// s'écrit avec le jour de la semaine (« lundi 9 novembre 2026 ») ; sans lui, le LLM calculait lui-même quel jour serait
 // « mercredi », et se trompait
 export const finDuMessage = (question: string, date: string) => `Date du jour : ${libelleDuJour(date)} (${date})\n\nQuestion : ${question}`;
 

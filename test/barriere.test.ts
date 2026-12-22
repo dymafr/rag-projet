@@ -1,4 +1,4 @@
-// Tests de la barrière de qualité à deux juges (chapitre 14, leçon 5) : la règle, l'accord des juges et la décision, avant
+// Tests de la barrière de qualité à deux juges : la règle, l'accord des juges et la décision, avant
 // et après la relecture indépendante des désaccords. Sans LLM ni base. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
