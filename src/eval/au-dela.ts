@@ -1,7 +1,7 @@
-// Le jeu du chapitre 12 : des questions « au-delà du texte ». Une question relationnelle se répond en suivant des liens
+// Le jeu des questions « au-delà du texte ». Une question relationnelle se répond en suivant des liens
 // entre personnes (qui est le manager de qui) ; une question statistique, en calculant sur un tableau (combien, quelle
 // moyenne) ; une question globale porte sur tout le corpus (quels textes ont été remplacés). Les questions locales,
-// celles que le RAG des chapitres précédents traite déjà, servent de témoins : elles ne doivent pas régresser. Une
+// celles que la recherche de Rhéa traite déjà, servent de témoins : elles ne doivent pas régresser. Une
 // question visuelle (leçon 4) se répond par un document qui n'existe qu'en image, un scan.
 // La vérification est mécanique, sans juge : la réponse doit contenir chaque mot attendu (un nom, un nombre) et aucun
 // mot interdit. Un mot attendu peut avoir des variantes, séparées par | : « trois|3 ». Une question globale n'a pas de

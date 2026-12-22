@@ -1,4 +1,4 @@
-// Mesurer l'agent sur les questions « au-delà du texte » du chapitre 12 (eval/jeu-c12.json) : pour chaque question, les
+// Mesurer l'agent sur les questions « au-delà du texte » (eval/jeu-c12.json) : pour chaque question, les
 // outils appelés, la réponse et son verdict (réussie si elle contient chaque mot attendu, et aucun mot interdit). Le
 // bilan se lit par famille : les questions locales sont des témoins, les relationnelles, statistiques et globales sont
 // celles que le texte seul ne sait pas traiter.
