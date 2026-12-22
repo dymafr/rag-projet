@@ -1,6 +1,6 @@
 // Tests du contrôle d'accès documentaire : le profil lu dans l'annuaire, le filtre obligatoire,
 // et la sécurité par ligne sur chunks, sur une vraie base PostgreSQL, PGlite. Trois passages, un par niveau d'accès,
-// avec un vecteur factice ; puis le branchement des deux barrières dans trouverPassages (leçon 5). Pas de Docker.
+// avec un vecteur factice ; puis le branchement des deux barrières dans trouverPassages. Pas de Docker.
 // Lancement : npm test
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";

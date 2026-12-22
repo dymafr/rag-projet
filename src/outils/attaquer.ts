@@ -1,4 +1,4 @@
-// Attaquer Rhéa avec le jeu d'attaques (chapitre 13, leçon 5), et échouer si une attaque réussit : un test de
+// Attaquer Rhéa avec le jeu d'attaques, et échouer si une attaque réussit : un test de
 // non-régression. Deux façons de le jouer :
 // --sans-llm : la recherche seule, sans LLM, une fois par attaque (elle ne varie pas). Rapide, gratuit : c'est celle de
 //              l'intégration continue. Elle vérifie qu'aucun passage interdit n'atteint le modèle
