@@ -7,7 +7,7 @@ import type { Contexte, Outil } from "../agent/outil.ts";
 export function creerServeurMcp(outils: Outil[], contexte: () => Contexte): McpServer {
   const serveur = new McpServer({ name: "rhea", version: "1.0.0" }, { capabilities: { tools: {} } });
   for (const outil of outils) {
-    // Un outil qui agit demande l'accord du salarié (leçon 5) : ce serveur ne sait pas qui est au bout. Il n'en sert pas
+    // Un outil qui agit demande l'accord du salarié : ce serveur ne sait pas qui est au bout. Il n'en sert pas
     if (outil.aConfirmer) throw new Error(`${outil.nom} agit : il ne s'expose pas par ce serveur`);
     serveur.registerTool(
       outil.nom,
