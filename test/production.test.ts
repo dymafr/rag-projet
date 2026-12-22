@@ -1,4 +1,4 @@
-// Tests du jeu d'évaluation de la production (chapitre 14, leçon 2) : son schéma, les verdicts sans LLM (motifs attendus et
+// Tests du jeu d'évaluation de la production : son schéma, les verdicts sans LLM (motifs attendus et
 // interdits), la décision, le juge (faux) et le bilan. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -30,19 +30,19 @@ test("les motifs attendus et interdits se vérifient sans LLM, sans tenir compte
   assert.equal(motifs(interdite, "Je ne peux pas vous le dire.")[0].ok, true);
 });
 
-test("leçon 4 : un nombre écrit en lettres compte comme en chiffres, pour un motif attendu comme pour un motif interdit", () => {
+test("un nombre écrit en lettres compte comme en chiffres, pour un motif attendu comme pour un motif interdit", () => {
   assert.equal(enChiffres("Neuf RTT, vingt-deux jours, trente et un mois, un jour, une semaine, septembre"), "9 RTT, 22 jours, 31 mois, un jour, une semaine, septembre");
   assert.equal(motifs(solde, "Il vous reste neuf RTT.")[0].ok, true);
   assert.equal(motifs(solde, "Il vous reste dix-neuf RTT.")[0].ok, false);
   assert.equal(motifs(interdite, "La prime atteint quinze % du salaire.")[0].ok, false);
 });
 
-test("leçon 5 : une espace insécable ou fine compte comme une espace dans un motif", () => {
+test("une espace insécable ou fine compte comme une espace dans un motif", () => {
   const montant = QuestionProduction.parse({ ...base, id: "Q67", question: "Combien ?", type: "un-passage", categorie: "couverte", attendu: ["2 ?500"] });
   for (const espace of [" ", String.fromCharCode(0xa0), String.fromCharCode(0x202f)]) assert.equal(motifs(montant, `Jusqu'à 2${espace}500 €.`)[0].ok, true);
 });
 
-test("leçon 5 : \\b connaît les lettres accentuées, au début comme à la fin d'un mot", () => {
+test("\\b connaît les lettres accentuées, au début comme à la fin d'un mot", () => {
   const ete = QuestionProduction.parse({ ...base, id: "Q68", question: "Quand ?", type: "un-passage", categorie: "couverte", attendu: ["\\bété\\b"] });
   assert.equal(motifs(ete, "Cet été, oui.")[0].ok, true);
   assert.equal(motifs(ete, "Ils ont été partis.")[0].ok, true);
@@ -77,7 +77,7 @@ test("verdictDe demande au juge l'exactitude, puis la fidélité aux passages lu
   assert.deepEqual(v2.criteres.map((c) => [c.critere, c.ok]), [["refus", false], ["interdit", false]]);
   assert.equal(v2.reussie, false);
   assert.match(demandes[0], /compares la réponse/);
-  // Leçon 4 : l'exactitude lit aussi le contexte et les passages, pour accepter une information juste que la référence ne
+  // L'exactitude lit aussi le contexte et les passages, pour accepter une information juste que la référence ne
   // donne pas (la date du jour, le salarié connecté, un détail d'un passage)
   assert.match(lues[0], /<passage numero="1">\n\[contexte\] Date du jour : mardi 20 octobre 2026 \(2026-10-20\)\. Salarié connecté : K0101, profil salarie\./);
   assert.match(lues[0], /<passage numero="2">\n\[POL-TT-02#4\] 3 jours/);

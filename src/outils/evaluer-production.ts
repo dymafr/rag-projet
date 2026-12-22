@@ -1,11 +1,11 @@
-// Évaluer Rhéa sur le jeu de production (chapitre 14, leçon 2) : la Rhéa que sert le serveur (assemblerRhea), question
+// Évaluer Rhéa sur le jeu de production : la Rhéa que sert le serveur (assemblerRhea), question
 // par question, avec le salarié et la date de la question, toute sa trace, puis le verdict. L'exécution s'enregistre au fil
 // de l'eau dans eval/production/resultats/<nom>/ : execution.json (tout, trace comprise, pour l'interface) et resume.json
 // (la configuration et les scores). Une exécution coupée reprend où elle s'était arrêtée (--reprendre).
 // Lancement : npm run eval:production -- [--nom 2026-10-20] [--questions Q01,Q63] [--types hors-corpus,interdite]
 //             [--sans-juge] [--reprendre] [--paralleles 4 : plusieurs questions à la fois, avec des modèles hébergés]
-//             [--second-juge openai:gpt-6-luna : chaque réponse jugée aussi par un second juge (leçon 5)]
-// Le jeu caché (--jeu cache) n'est rejoué que par la barrière de qualité (leçon 5) : sans --barriere, refusé. Il ne garde
+//             [--second-juge openai:gpt-6-luna : chaque réponse jugée aussi par un second juge]
+// Le jeu caché (--jeu cache) n'est rejoué que par la barrière de qualité : sans --barriere, refusé. Il ne garde
 // que ses scores, jamais ses questions ni ses réponses : personne ne doit pouvoir régler Rhéa dessus
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
@@ -46,7 +46,7 @@ const paralleles = Number(values.paralleles);
 if (!Number.isInteger(paralleles) || paralleles < 1 || paralleles > 16) throw new Error("--paralleles attend un entier de 1 à 16");
 if (values.jeu !== "travail" && values.jeu !== "cache") throw new Error("--jeu attend travail ou cache");
 const cache = values.jeu === "cache";
-if (cache && !values.barriere) throw new Error("Le jeu caché ne se rejoue que par la barrière de qualité (leçon 5) : npm run eval:barriere");
+if (cache && !values.barriere) throw new Error("Le jeu caché ne se rejoue que par la barrière de qualité : npm run eval:barriere");
 // Et en entier : le score d'une question choisie dirait si elle passe, de quoi régler Rhéa sur elle
 if (cache && (values.questions || values.types)) throw new Error("Le jeu caché se rejoue en entier : ni --questions ni --types");
 // Le nom devient un dossier : des lettres, des chiffres, des tirets ou des points, rien qui sorte de eval/production
@@ -63,10 +63,10 @@ await mkdir(dossier, { recursive: true });
 const systeme = await lirePromptSysteme(PROMPT_AGENT);
 const outils = outilsDeRhea(pool);
 const tarifs = await lireTarifs();
-// Le juge : JUGE_MODEL chez JUGE_PROVIDER (chapitre 14 : un autre fournisseur que celui qui rédige, de préférence)
+// Le juge : JUGE_MODEL chez JUGE_PROVIDER (un autre fournisseur que celui qui rédige, de préférence)
 const fournisseurDuJuge = config.JUGE_PROVIDER ?? config.LLM_PROVIDER;
 const juge = values["sans-juge"] ? null : creerLlm(config.JUGE_MODEL || config.LLM_MODEL, fournisseurDuJuge);
-// Leçon 5 : un second juge, d'un autre fournisseur. Une question ne passe la barrière que si les deux l'acceptent
+// Un second juge, d'un autre fournisseur. Une question ne passe la barrière que si les deux l'acceptent
 const secondJuge = values["second-juge"] && !values["sans-juge"] ? lireJuge(values["second-juge"]) : null;
 const second = secondJuge ? creerLlm(secondJuge.modele, secondJuge.fournisseur) : null;
 const cleTarif = `${config.LLM_PROVIDER} ${config.LLM_MODEL}`;
@@ -130,7 +130,7 @@ async function evaluer(q: QuestionProduction): Promise<ResultatQuestion> {
   // Pas de confirmation : une action demandée pendant l'évaluation est refusée, rien ne s'écrit dans l'espace RH
   const agent = assemblerRhea(outils, { systeme: systeme.texte, matricule: q.matricule });
   const vus: Resultat[] = [];
-  const autres: { id: string; texte: string }[] = []; // leçon 4 : ce que rendent les outils sans passage (une fiche, un solde)
+  const autres: { id: string; texte: string }[] = []; // ce que rendent les outils sans passage (une fiche, un solde)
   const outilsAppeles: string[] = [];
   let texte = "";
   let usage: Usage = { entree: 0, enCache: 0, sortie: 0 };
@@ -151,7 +151,7 @@ async function evaluer(q: QuestionProduction): Promise<ResultatQuestion> {
   }
   const duree_ms = Math.round(performance.now() - t0);
   const { citees, inventees } = sourcesCitees(texte, vus);
-  // Le juge lit les passages, et (leçon 4) ce qu'ont rendu les autres outils : sans eux, un fait tiré de la fiche du salarié
+  // Le juge lit les passages, et ce qu'ont rendu les autres outils : sans eux, un fait tiré de la fiche du salarié
   // (son site, son temps de travail) lui paraîtrait inventé
   const passagesLus = [...new Map(vus.map((p) => [p.id, { id: p.id, texte: p.texte }])).values(), ...autres];
   // Le juge peut tomber en panne aussi (Ollama surchargé, limite de débit) : la question reste alors non jugée, et compte
@@ -166,7 +166,7 @@ async function evaluer(q: QuestionProduction): Promise<ResultatQuestion> {
       erreur = `juge en échec : ${pourLeTerminal(e instanceof Error ? e.message : e)}`;
     }
   }
-  // Leçon 5 : le coût de la question entière, l'agent et les autres appels au LLM, que la trace note un par un avec leur
+  // Le coût de la question entière, l'agent et les autres appels au LLM, que la trace note un par un avec leur
   // modèle (le reclassement par le LLM, les filtres extraits, la condensation, le SQL) : ils coûtaient en silence
   const appels = trace.etapes.filter((e) => e.nom === "appel-llm" && e.usage && e.modele);
   const prixDesAppels = appels.map((e) => cout(e.usage!, 0, `${e.modele!.fournisseur} ${e.modele!.modele}`, tarifs));
@@ -238,7 +238,7 @@ console.log(`\n${reussies} réussies sur ${total} (${jugees} jugées) : ${dossie
 if (second) {
   const a = accordDe(resultats);
   console.log(`Les deux juges : ${a.reussies} réussies, ${a.echouees} échouées, ${a.desaccords} désaccord(s), ${a.nonJugees} non jugée(s)`);
-  // Le jeu caché : le détail des désaccords va dans un fichier hors de git, pour le seul relecteur indépendant (leçon 5)
+  // Le jeu caché : le détail des désaccords va dans un fichier hors de git, pour le seul relecteur indépendant
   if (cache && a.desaccords > 0) {
     const raisons = (v?: ResultatQuestion["verdict"]) => (v?.criteres ?? []).filter((c) => c.ok !== true).map((c) => `${c.critere} : ${c.raison}`);
     const liste = resultats

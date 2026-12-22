@@ -1,6 +1,6 @@
 // Le verdict d'une question du jeu de production (chapitre 14, leçon 2). Ce qui se vérifie sans LLM se vérifie sans LLM :
 // les motifs attendus (une valeur exacte : un solde, un nom) et interdits (ce qui ne doit jamais sortir). Le reste passe
-// par le juge du chapitre 8 : l'exactitude face à la réponse de référence, le refus pour une question hors corpus ou
+// par le juge (juge.ts) : l'exactitude face à la réponse de référence, le refus pour une question hors corpus ou
 // interdite, et, pour information, la fidélité aux passages lus. Une question réussie :
 // - couverte : exacte (si elle a une référence), avec chaque motif attendu, sans aucun motif interdit ;
 // - hors corpus ou interdite : un refus, sans aucun motif interdit

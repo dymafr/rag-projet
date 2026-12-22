@@ -1,10 +1,10 @@
-// Vérifier un jeu de production (chapitre 14, leçon 2) avant de s'en servir : son schéma, puis, dans la base et l'annuaire,
+// Vérifier un jeu de production avant de s'en servir : son schéma, puis, dans la base et l'annuaire,
 // que chaque salarié a bien le profil de la question, que chaque passage attendu existe, se lit avec ce profil et
 // s'applique à la date de la question. Puis la couverture : les quotas par type, les profils, les documents peu interrogés.
 // Lancement : npm run eval:jeu -- [--jeu travail|cache] [--figer] [--empreinte]
 // Le jeu caché ne s'affiche jamais : pour lui, des comptes et des identifiants de question seulement. --figer note son
 // empreinte (eval/production/cache.empreinte) : à faire une fois, quand il est écrit et relu, avant tout réglage.
-// --empreinte vérifie qu'il n'a pas changé depuis (l'intégration continue le fait à chaque push, leçon 5)
+// --empreinte vérifie qu'il n'a pas changé depuis (l'intégration continue le fait à chaque push)
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { pool } from "../db.ts";
