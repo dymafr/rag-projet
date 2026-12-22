@@ -42,7 +42,7 @@ try {
     for (const [i, p] of [...liste].reverse().entries()) console.log(`${"  ".repeat(i + 1)}${decrire(p)}`);
     const { directs, total } = await equipe(pool, matricule);
     if (directs.length > 0) {
-      console.log(`\nÉquipe directe : ${directs.length} personnes (en tout, ${total} dépendent de ${nomComplet(liste[0])})`);
+      console.log(`\nÉquipe directe : ${directs.length} personnes (en tout, ${total} sous sa responsabilité)`);
       for (const p of directs) console.log(`  - ${decrire(p)}`);
     }
   }
