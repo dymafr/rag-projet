@@ -17,7 +17,7 @@ const MAX_TOKENS = 4096;
 // Un modèle OpenAI qui raisonne refuserait la température : ces réglages ne partent qu'à Ollama
 export type Reglages = { temperature?: number; reasoning?: { effort: "none" }; max_output_tokens?: number };
 
-// En JSON (leçon 5) : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
+// En JSON : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
 export const FORMAT_JSON = zodTextFormat(ReponseRhea, "reponse_rhea");
 
 // Chapitre 11 : les tokens écrits dans le cache, quand l'API les donne (OpenAI les facture plus cher que l'entrée ; Ollama
@@ -63,7 +63,7 @@ export async function repondreAvecResponses(
   };
 }
 
-// En flux (leçon 8) : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
+// En flux : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
 // des morceaux de texte, puis la réponse complète avec ses tokens. signal : l'appel s'arrête si le client part
 export async function* streamerAvecResponses(
   client: OpenAI,

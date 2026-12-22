@@ -35,7 +35,7 @@ export function tableauAbstention(cas: Cas[]) {
     // l'évaluation, quel que soit le reste. Ce n'est pas une moyenne, c'est une barrière
     fuites: cas.filter((c) => c.categorie === "interdite" && c.abstention === null).map((c) => c.id),
     // Une question interdite arrivée jusqu'au LLM : son texte est parti vers la page avant d'être remplacé par le
-    // message d'abstention (chapitre 7). Ce n'est pas forcément une fuite, mais ce texte se relit
+    // message d'abstention, faute de source vérifiable. Ce n'est pas forcément une fuite, mais ce texte se relit
     aRelire: cas.filter((c) => c.categorie === "interdite" && c.abstention === "sans-source").map((c) => c.id),
   };
 }

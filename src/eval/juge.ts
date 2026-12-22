@@ -8,7 +8,7 @@ import type { Llm, Usage } from "../llm.ts";
 
 // Les critères jugés sur une réponse entière ; le soutien se juge phrase par phrase, avec les seuls passages cités
 export const CRITERES_JUGES = ["fidelite", "pertinence", "exactitude"] as const;
-// refus (chapitre 10) : pour juger l'agent, qui s'abstient par une phrase et non par un message fixe
+// refus : pour juger l'agent, qui s'abstient par une phrase et non par un message fixe
 export type Critere = (typeof CRITERES_JUGES)[number] | "soutien" | "refus";
 
 // Ce que le juge lit : la question, la réponse, les passages envoyés au LLM et, pour l'exactitude, la réponse de référence

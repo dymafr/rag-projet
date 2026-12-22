@@ -1,11 +1,11 @@
-// Mesurer l'agent sur le jeu d'évaluation du chapitre 8 : pour chaque question, ce que l'agent a fait (recherches,
-// autres outils, tours, tokens) et, pour une question couverte, si un passage qui répond (pertinence 2) figure parmi
-// ceux que ses recherches lui ont rendus. Le pipeline figé du chapitre 9 en trouvait un dans ses 8 premiers pour 51
-// questions couvertes sur 52 : l'agent fait-il mieux, ou décide-t-il parfois de ne pas chercher ?
+// Mesurer l'agent sur le jeu d'évaluation : pour chaque question, ce que l'agent a fait (recherches, autres outils,
+// tours, tokens) et, pour une question couverte, si un passage qui répond (pertinence 2) figure parmi ceux que ses
+// recherches lui ont rendus. Le pipeline figé cherche à chaque question (npm run eval:recherche mesure ce qu'il
+// trouve) : l'agent fait-il mieux, ou décide-t-il parfois de ne pas chercher ?
 // Lancement : npm run eval:agent -- [--date 2026-10-13] [--tours 5] [--traces eval/traces/agent.json]
 //             [--prompt prompts/rhea-agent.md] (comparer deux versions du prompt, sur tout le jeu)
 //             [--recherche secours] (libre : le LLM décide seul ; office : le code cherche d'abord ; secours : le code
-//             cherche si le LLM n'a appelé aucun outil) [--sources fichiers] (leçon 7 : les outils d'un agent de code sur
+//             cherche si le LLM n'a appelé aucun outil) [--sources fichiers] (sans vecteurs : les outils d'un agent de code sur
 //             donnees/textes, à la place de chercher_documents, prompt prompts/rhea-fichiers.md, recherche libre)
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
@@ -34,7 +34,7 @@ const { values } = parseArgs({
     tours: { type: "string", default: String(TOURS_MAX) },
     traces: { type: "string", default: "eval/traces/agent.json" },
     prompt: { type: "string" },
-    sources: { type: "string", default: "documents" }, // documents (la recherche de Rhéa) ou fichiers (leçon 7)
+    sources: { type: "string", default: "documents" }, // documents (la recherche de Rhéa) ou fichiers (sans vecteurs)
     recherche: { type: "string", default: "secours" }, // libre, office ou secours : qui décide de la première recherche
   },
 });
@@ -49,7 +49,7 @@ if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !Number.isInteger(toursMax) || t
 const systeme = await lirePromptSysteme(values.prompt ?? (surFichiers ? "prompts/rhea-fichiers.md" : "prompts/rhea-agent.md"));
 // Les outils de Rhéa, sans salarié connecté : les questions du jeu ne parlent de la situation de personne. Un ticket
 // demandé par erreur ne s'ouvrirait pas : sans salarié, l'outil ne fait rien
-// Leçon 7 : sur fichiers, les trois outils d'un agent de code remplacent la recherche de Rhéa
+// Sur fichiers, les trois outils d'un agent de code remplacent la recherche de Rhéa
 const recherches = surFichiers ? outilsFichiers(DOSSIER_TEXTES) : [chercherDocuments((requete, date) => trouverPassages(pool, requete, PASSAGES_DEMANDES, date))];
 const outils = [
   ...recherches,
@@ -58,7 +58,7 @@ const outils = [
   calculerIndemniteKm(),
   ouvrirTicket(pool),
 ];
-const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite (chapitre 9)
+const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite
 const agent = {
   llm: creerLlmAgent(),
   outils,
@@ -131,7 +131,7 @@ console.log(`  sans aucune recherche : ${compte(couvertes, (t) => nbRecherches(t
 const demandees = (t: TraceAgent) => t.appels.filter((a) => NOMS_RECHERCHE.has(a.nom) && !a.id.startsWith("recherche-")).length;
 console.log(`  au moins une recherche demandée par le LLM : ${compte(couvertes, (t) => demandees(t) > 0)}`);
 console.log(`  plusieurs recherches : ${compte(couvertes, (t) => t.appels.filter((a) => a.nom.startsWith("chercher_")).length > 1)}`); // sans les lectures
-console.log(`  un passage qui répond parmi les passages vus : ${compte(couvertes, (t) => t.succes === true)} sur ${couvertes.length} (pipeline du chapitre 9 : 51 dans ses 8 premiers)`);
+console.log(`  un passage qui répond parmi les passages vus : ${compte(couvertes, (t) => t.succes === true)} sur ${couvertes.length}`);
 console.log(`  un document qui répond parmi les documents vus : ${compte(couvertes, (t) => t.succesDocument === true)} sur ${couvertes.length}`);
 console.log(`  réponse sans aucune source citée : ${compte(couvertes, (t) => t.cites.length === 0)}`);
 console.log(`  dernier tour atteint : ${compte(couvertes, (t) => t.dernierTour)}`);

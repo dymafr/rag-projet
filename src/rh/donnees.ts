@@ -69,7 +69,7 @@ export type Profil = {
   forfait_jours: boolean;
 };
 
-// La situation d'un salarié (leçon 4) : son poste, son manager (une jointure de la table sur elle-même), son entrée
+// La situation d'un salarié : son poste, son manager (une jointure de la table sur elle-même), son entrée
 export async function lireProfil(base: Base, matricule: string): Promise<Profil | null> {
   const { rows } = await base.query<Profil>(
     `SELECT a.matricule, a.site, a.service, a.poste, m.prenom || ' ' || m.nom AS manager,

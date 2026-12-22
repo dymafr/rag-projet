@@ -1,4 +1,4 @@
-// Demander au LLM un objet JSON validé par un schéma zod, comme le juge du chapitre 8 : un essai, puis un second qui
+// Demander au LLM un objet JSON validé par un schéma zod, comme le juge de l'évaluation : un essai, puis un second qui
 // rappelle le format. null après deux réponses illisibles : l'appelant continue alors sans l'aide du LLM. Une erreur du
 // LLM lui-même (Ollama arrêté, clé refusée) n'est pas rattrapée : elle arrête la recherche, comme elle arrêterait la réponse
 import type { z } from "zod";

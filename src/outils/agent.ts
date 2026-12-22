@@ -2,9 +2,9 @@
 // d'outil demandés, leurs résultats, puis la réponse et ses sources
 // Lancement : npm run agent -- "votre question" [--matricule K0101] [--date 2026-10-13] [--tours 5] [--recherche secours]
 //             [--oui] (accepter d'office les actions, pour une démo enregistrée)
-//             [--sources fichiers] (leçon 7 : chercher sans vecteurs, dans donnees/textes, avec les outils d'un agent de code)
+//             [--sources fichiers] (chercher sans vecteurs, dans donnees/textes, avec les outils d'un agent de code)
 // --matricule : le salarié connecté. Il n'y a pas de vraie connexion dans ce projet : l'option la simule.
-// Chaque appel d'outil s'ajoute au journal du jour, dans journal/ (leçon 5)
+// Chaque appel d'outil s'ajoute au journal du jour, dans journal/
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { agir, TOURS_MAX, type Recherche } from "../agent/boucle.ts";
@@ -33,7 +33,7 @@ const { values, positionals } = parseArgs({
     recherche: { type: "string", default: "secours" }, // libre, office ou secours : qui décide de la première recherche
     tours: { type: "string", default: String(TOURS_MAX) },
     oui: { type: "boolean", default: false },
-    sources: { type: "string", default: "documents" }, // documents (la recherche de Rhéa) ou fichiers (leçon 7)
+    sources: { type: "string", default: "documents" }, // documents (la recherche de Rhéa) ou fichiers (sans vecteurs)
   },
 });
 const question = (positionals[0] ?? "Combien de jours de télétravail ai-je par semaine ?").trim();
@@ -48,7 +48,7 @@ if (!question || !/^\d{4}-\d{2}-\d{2}$/.test(values.date) || !Number.isInteger(t
 }
 
 const systeme = await lirePromptSysteme(surFichiers ? "prompts/rhea-fichiers.md" : "prompts/rhea-agent.md");
-// Leçon 7 : sur fichiers, les trois outils d'un agent de code remplacent la recherche de Rhéa
+// Sur fichiers, les trois outils d'un agent de code remplacent la recherche de Rhéa
 const recherches = surFichiers ? outilsFichiers(DOSSIER_TEXTES) : [chercherDocuments((requete, date) => trouverPassages(pool, requete, PASSAGES_DEMANDES, date))];
 const outils = [
   ...recherches,
@@ -57,7 +57,7 @@ const outils = [
   calculerIndemniteKm(),
   ouvrirTicket(pool),
 ];
-const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite (chapitre 9)
+const llmSimple = creerLlm(); // le LLM sans outils, pour condenser une question de suite
 
 // La confirmation, dans le terminal : le salarié lit l'action et répond. Sans terminal (une commande lancée par un script),
 // personne ne peut répondre : l'action est refusée, sauf avec --oui
