@@ -1,5 +1,5 @@
-// Tests de la lecture des documents scannés (chapitre 12, leçon 4) : les contrôles d'une note de frais lue par le modèle
-// de vision, sur trois lectures réelles du 17 octobre (scan net, flou, très flou), et le circuit des transcriptions
+// Tests de la lecture des documents scannés : les contrôles d'une note de frais lue par le modèle
+// de vision, sur trois de ses lectures, gardées ici (scan net, flou, très flou), et le circuit des transcriptions
 // (fichier Markdown, empreinte, chargement). Le modèle de vision n'est pas appelé. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";

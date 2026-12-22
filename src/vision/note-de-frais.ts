@@ -1,8 +1,8 @@
 // Lire une note de frais scannée (le formulaire NDF-03) et la contrôler. Le modèle de vision rend des champs selon un
 // schéma JSON ; il peut lire de travers un chiffre manuscrit, et rien ne le signale. Le code vérifie donc ce qui se
 // vérifie : la somme des lignes contre le total écrit, la vraisemblance (matricule, dates, identité), les champs
-// illisibles et les plafonds de la politique notes de frais. Essai du 17 octobre sur un scan très flou : le modèle a
-// inventé une note entière, avec un total cohérent ; seules les dates et l'identité trahissaient l'invention. Le
+// illisibles et les plafonds de la politique notes de frais. Sur un scan trop flou, un modèle peut inventer une
+// note entière, avec un total cohérent ; seules les dates et l'identité trahissent alors l'invention. Le
 // résultat est une aide à la relecture : la note reste validée par le manager, puis contrôlée par le service finance
 // et paie (POL-NF-01, article 4)
 import { z } from "zod";
@@ -24,8 +24,8 @@ export const NoteDeFrais = z.object({
 });
 export type NoteDeFrais = z.infer<typeof NoteDeFrais>;
 
-// Les exemples de la consigne et du schéma ne viennent jamais d'un document à lire : avec « 112,00 € », le montant de la
-// première ligne de la note de Kalyo, le modèle commençait par 112 € chaque note qu'il inventait (essais du 17 octobre)
+// Les exemples de la consigne et du schéma ne viennent jamais d'un document à lire : le modèle pourrait les recopier
+// dans une note qu'il invente, et l'invention ressemblerait à une lecture
 export const CONSIGNE_NOTE = `Lis cette note de frais scannée (formulaire NDF-03) et rends ses champs.
 Recopie les textes tels qu'ils sont écrits. Les montants en nombres : « 57,30 € » donne 57.3.
 Une ligne du tableau des dépenses par ligne remplie. Un champ illisible ou vide : null. Ne devine jamais une valeur.`;

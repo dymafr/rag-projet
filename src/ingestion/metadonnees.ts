@@ -29,7 +29,7 @@ export function valider(brutes: unknown, source: string): Metadonnees {
   return resultat.data;
 }
 
-// PDF, et image scannée (chapitre 12) : un fichier YAML voisin, du même nom
+// PDF, et image scannée : un fichier YAML voisin, du même nom
 export async function lireYamlVoisin(cheminPdf: string): Promise<unknown> {
   const cheminYaml = cheminPdf.replace(/\.(pdf|jpe?g|png)$/i, ".yaml");
   const yaml = await readFile(cheminYaml, "utf8").catch((erreur) => {

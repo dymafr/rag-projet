@@ -1,4 +1,4 @@
-// Transcrire un document scanné pour l'indexer (chapitre 12, leçon 4). Deux façons de chercher dans des images : en
+// Transcrire un document scanné pour l'indexer. Deux façons de chercher dans des images : en
 // extraire le texte, puis l'indexer comme le reste ; ou indexer l'image elle-même avec des embeddings visuels. Rhéa
 // prend la première : ses passages, sa recherche hybride et ses citations restent les mêmes. Le modèle de vision recopie
 // le texte en Markdown ; la transcription s'écrit à côté de l'image, avec les métadonnées du document, l'empreinte de

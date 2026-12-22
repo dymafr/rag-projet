@@ -43,7 +43,7 @@ export async function charger(chemin: string): Promise<Document[]> {
     case ".md": {
       const { entete, texte } = separerEntete(await readFile(chemin, "utf8"));
       const brutes = lireEnteteYaml(entete);
-      // Chapitre 12 : une transcription faite par un modèle de vision se relit avant d'être crue
+      // Une transcription faite par un modèle de vision se relit avant d'être crue
       if ((brutes as { relue?: boolean } | null)?.relue === false) console.warn(`${chemin} : transcription pas encore relue (relue: false)`);
       return [document(chemin, texte, brutes)];
     }
