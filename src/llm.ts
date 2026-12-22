@@ -61,7 +61,7 @@ function appelOpenAI(modele: string): Llm {
 }
 
 // Ollama : le modèle tourne en local, sans coût par token. Comme pour les réponses de Rhéa (generateur.ts), température 0
-// et pas de réflexion préalable (reasoning_effort "none" : gemma4:e4b réfléchit sinon avant de répondre) : c'est plus
+// et pas de réflexion préalable (reasoning_effort "none" : sans lui, gemma4:e4b peut réfléchir d'abord) : c'est plus
 // rapide, et la même question reçoit presque toujours la même réponse, ce qu'on attend d'un juge
 function appelOllama(modele: string): Llm {
   return async (debut, fin) => {

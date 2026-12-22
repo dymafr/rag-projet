@@ -52,9 +52,9 @@ test("chaque critère montre au juge ce dont il a besoin, et pas plus", () => {
 });
 
 test("comparer : accord, matrice de confusion et kappa de Cohen calculé à la main", () => {
-  const humain = [true, true, true, true, true, true, false, false, false, false];
+  const reference = [true, true, true, true, true, true, false, false, false, false];
   const juge = [true, true, true, true, true, false, true, false, false, false];
-  const c = comparer(humain.map((h, i) => ({ humain: h, juge: juge[i] })));
+  const c = comparer(reference.map((r, i) => ({ reference: r, juge: juge[i] })));
   assert.deepEqual([c.vraiOui, c.fauxNon, c.fauxOui, c.vraiNon], [5, 1, 1, 3]);
   assert.equal(c.accord, 0.8);
   // hasard = 0,6 × 0,6 + 0,4 × 0,4 = 0,52 ; kappa = (0,8 − 0,52) / (1 − 0,52) = 0,583
@@ -62,11 +62,11 @@ test("comparer : accord, matrice de confusion et kappa de Cohen calculé à la m
 });
 
 test("un juge qui dit toujours oui peut avoir 90 % d'accord et un kappa nul", () => {
-  const paires = Array.from({ length: 10 }, (_, i) => ({ humain: i < 9, juge: true }));
+  const paires = Array.from({ length: 10 }, (_, i) => ({ reference: i < 9, juge: true }));
   const c = comparer(paires);
   assert.equal(c.accord, 0.9);
   assert.equal(c.kappa, 0);
-  assert.equal(comparer([{ humain: true, juge: true }]).kappa, null); // toujours le même verdict : incalculable
+  assert.equal(comparer([{ reference: true, juge: true }]).kappa, null); // toujours le même verdict : incalculable
 });
 
 test("l'empreinte d'une réponse change dès qu'un caractère change", () => {
