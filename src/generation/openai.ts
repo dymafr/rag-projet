@@ -20,7 +20,7 @@ export type Reglages = { temperature?: number; reasoning?: { effort: "none" }; m
 // En JSON : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
 export const FORMAT_JSON = zodTextFormat(ReponseRhea, "reponse_rhea");
 
-// Chapitre 11 : les tokens écrits dans le cache, quand l'API les donne (OpenAI les facture plus cher que l'entrée ; Ollama
+// Les tokens écrits dans le cache, quand l'API les donne (OpenAI les facture plus cher que l'entrée ; Ollama
 // ne les donne pas)
 export function usageDe(usage?: OpenAI.Responses.ResponseUsage): Usage {
   const ecrits = usage?.input_tokens_details?.cache_write_tokens;

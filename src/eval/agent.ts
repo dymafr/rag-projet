@@ -19,12 +19,12 @@ export type TraceAgent = {
   tokens: number;
   secondes: number;
   reponse: string;
-  // Chapitre 11 : le détail des tokens, pour en calculer le coût, et les appels de recherche facturés à l'unité (file_search)
+  // Le détail des tokens, pour en calculer le coût, et les appels de recherche facturés à l'unité (file_search)
   usage?: Usage;
   recherchesFacturees?: number;
 };
 
-// systeme : chapitre 11, le système comparé (maison, langchain, file-search) ; absent : l'agent du chapitre 10
+// systeme : le système comparé (maison, langchain, file-search) ; absent : l'agent
 export type FichierAgent = { date: string; prompt: string; toursMax: number; llm?: string; systeme?: string; traces: TraceAgent[] };
 
 // Les verdicts du juge pour une question : exactitude et fidélité pour une question couverte, refus pour les autres
