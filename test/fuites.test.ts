@@ -1,4 +1,4 @@
-// Tests des fuites par le contexte et par le journal (chapitre 13, leçon 4) : les secrets caviardés à l'ingestion, rien
+// Tests des fuites par le contexte et par le journal : les secrets caviardés à l'ingestion, rien
 // de secret dans les prompts (le « contexte caché »), et un journal qui ne garde que des références, sous pseudonyme,
 // six mois. Les fausses clés sont assemblées à l'exécution : écrites en entier dans un fichier, elles feraient réagir
 // les scanners de secrets (ceux de GitHub, par exemple). Lancement : npm test
@@ -129,7 +129,7 @@ test("une question qui nomme un collègue ne laisse dans le journal ni son nom, 
   const dossier = await mkdtemp(join(tmpdir(), "rhea-journal-"));
   t.after(() => rm(dossier, { recursive: true, force: true }));
   const ticket: Resultat = { id: "TK-2026-0066#1", document: "TK-2026-0066", titres: ["Salaire"], texte: "Question : le salaire de [nom] ?", score: 0.7 };
-  // La fiche de l'organigramme porte un matricule dans son identifiant (chapitre 12)
+  // La fiche de l'organigramme porte un matricule dans son identifiant
   const fiche: Resultat = { id: "ORGANIGRAMME-K0042#1", document: "ORGANIGRAMME-K0042", titres: ["Organigramme"], texte: "…", score: 1 };
   let tours = 0;
   const llm: LlmAgent = async () =>

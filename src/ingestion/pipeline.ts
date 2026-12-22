@@ -14,7 +14,7 @@ export type Bilan = {
   doublons: string[];
   quarantaine: { id: string; regles: string[] }[]; // les tickets écartés, à relire
   effaces: string[]; // les documents inscrits au registre des effacements, encore présents à la source
-  secrets: { id: string; regles: string[] }[]; // chapitre 13 : les documents où un secret a été caviardé, à révoquer
+  secrets: { id: string; regles: string[] }[]; // les documents où un secret a été caviardé, à révoquer
   nouveaux: string[];
   modifies: string[];
   supprimes: string[];
@@ -35,7 +35,7 @@ export async function ingerer({ racine = "corpus", sortie = "donnees/documents.j
     }
   }
 
-  // 1 bis. Chapitre 13. Les secrets d'abord, dans tous les documents : caviardés, et signalés pour être révoqués
+  // 1 bis. Les secrets d'abord, dans tous les documents : caviardés, et signalés pour être révoqués
   const secrets: Bilan["secrets"] = [];
   for (const document of charges) {
     const titre = caviarder(document.titre); // le sujet d'un ticket, devenu son titre, s'écrit comme le message
@@ -47,7 +47,7 @@ export async function ingerer({ racine = "corpus", sortie = "donnees/documents.j
     secrets.push({ id: document.id, regles: toutes });
   }
 
-  // Puis la quarantaine (chapitre 13) : un ticket dont une phrase s'adresse à l'assistant n'entre pas dans l'index.
+  // Puis la quarantaine : un ticket dont une phrase s'adresse à l'assistant n'entre pas dans l'index.
   // Il reste dans le corpus, et le journal le signale pour qu'un humain le relise ; son texte n'est jamais recopié.
   // Les autres documents sont écrits par le service RH : on leur fait confiance
   const quarantaine: Bilan["quarantaine"] = [];

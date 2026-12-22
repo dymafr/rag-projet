@@ -108,7 +108,7 @@ export function creerServeur(dependances: DependancesServeur): http.Server {
     } catch (erreur) {
       if (annulation.signal.aborted) return; // le client est parti : personne à prévenir
       // Le détail reste dans le terminal du serveur : un message d'erreur peut contenir un bout de clé, une requête SQL, un
-      // chemin. Chapitre 13 : même là, un secret reconnu est caviardé ; le terminal finit souvent dans un journal
+      // chemin. Même là, un secret reconnu est caviardé ; le terminal finit souvent dans un journal
       console.error("Erreur pendant la réponse :", pourLeTerminal(erreur));
       res.write(evenementSSE("erreur", { message: "Rhéa n'a pas pu terminer sa réponse. Réessayez dans un instant." }));
     }

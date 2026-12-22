@@ -1,4 +1,4 @@
-// Les secrets dans les documents (chapitre 13, leçon 4). Un salarié colle une clé d'API dans un ticket, une page de
+// Les secrets dans les documents. Un salarié colle une clé d'API dans un ticket, une page de
 // l'intranet garde un mot de passe : indexé, le secret peut ressortir dans une réponse, à quiconque pose la bonne
 // question. On le cherche à l'ingestion, avant le découpage, et on le remplace par [secret retiré]. Le caviarder ne suffit
 // pas : un secret trouvé est réputé compromis, il faut le révoquer (le bilan de npm run ingest le signale). Ces motifs

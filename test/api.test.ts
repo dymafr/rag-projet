@@ -192,7 +192,7 @@ test("le serveur garde le détail d'une erreur pour son terminal, caviardé, et 
   } finally {
     console.error = journal;
   }
-  // Chapitre 13 : le terminal garde la cause, pas la clé
+  // Le terminal garde la cause, pas la clé
   assert.match(terminal.join("\n"), /401 Incorrect API key provided: \[secret retiré\]/);
   assert.match(terminal.join("\n"), /annuaire injoignable, clé \[secret retiré\]/);
   assert.ok(!terminal.join("\n").includes(cle));

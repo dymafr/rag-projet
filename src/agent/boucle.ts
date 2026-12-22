@@ -171,7 +171,7 @@ export async function* agir(question: string, agent: Agent, contexte: Contexte, 
       matricule: contexte.matricule ?? null,
       profil: contexte.profil,
       tour,
-      // Le nom de l'outil et ceux des arguments viennent du LLM : on ne garde que ce que l'outil déclare (chapitre 13)
+      // Le nom de l'outil et ceux des arguments viennent du LLM : on ne garde que ce que l'outil déclare
       outil: connu ? appel.nom : "inconnu",
       champs: connu && typeof args === "object" && args !== null ? Object.keys(args).filter((c) => c in connu.parametres.shape) : [],
       statut,
