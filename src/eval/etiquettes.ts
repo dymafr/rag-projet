@@ -1,9 +1,10 @@
-// Fiabiliser le juge (chapitre 14, leçon 4). Un juge LLM se trompe : le local, souvent (sur l'exécution de référence, il
+// Fiabiliser le juge. Un juge LLM se trompe : le local, souvent (sur l'exécution de référence, il
 // jugeait fausse une réponse juste sur les jours fériés de novembre) ; un juge hébergé, moins, mais pas jamais. On fait juger
 // les mêmes réponses par deux juges de fournisseurs différents (un juge note mieux les réponses de son propre fournisseur),
-// et un humain tranche chaque désaccord. Ses décisions, les étiquettes, servent ensuite à mesurer chaque juge : combien de
+// puis on tranche chaque désaccord. Ces décisions, les étiquettes de référence, servent ensuite à mesurer chaque juge : combien de
 // réponses justes il reconnaît, combien de fausses il attrape. Ces taux ne portent que sur les désaccords, les seules
-// réponses étiquetées : pour mesurer un juge, étiquetez aussi des réponses tirées au hasard parmi les accords
+// réponses étiquetées : pour mesurer un juge, étiquetez aussi des réponses tirées au hasard parmi les accords.
+// Celles de ce dépôt ont été posées par un modèle, Claude, sans validation par une personne
 import { readFile, writeFile } from "node:fs/promises";
 import { z } from "zod";
 import type { Execution, ResultatQuestion } from "./production.ts";
@@ -11,7 +12,7 @@ import { empreinte } from "./reponses.ts";
 
 export const ETIQUETTES = "eval/production/etiquettes.json";
 
-// Une étiquette : la décision humaine sur une réponse (réussie ou non), pour une empreinte de réponse donnée. Si la réponse
+// Une étiquette : la décision de référence sur une réponse (réussie ou non), pour une empreinte de réponse donnée. Si la réponse
 // change (une autre exécution, un autre modèle), l'étiquette ne s'applique plus : elle juge un texte, pas une question
 export const Etiquette = z.strictObject({
   id: z.string(),
@@ -53,7 +54,7 @@ export function desaccords(a: Execution, b: Execution): Desaccord[] {
 }
 
 // Le score vérifié d'une exécution jugée deux fois (les mêmes réponses, deux juges) : une question est réussie quand
-// l'étiquette humaine de sa réponse le dit, ou, sans étiquette, quand les deux juges l'acceptent. Un désaccord sans
+// l'étiquette de référence de sa réponse le dit, ou, sans étiquette, quand les deux juges l'acceptent. Un désaccord sans
 // étiquette reste à trancher : il n'est pas compté comme réussi, et la sortie le compte à part
 export function scoreVerifie(a: Execution, b: Execution, etiquettes: Etiquette[]) {
   const parCle = new Map(etiquettes.map((e) => [`${e.id} ${e.reponse}`, e.reussie]));
@@ -61,25 +62,25 @@ export function scoreVerifie(a: Execution, b: Execution, etiquettes: Etiquette[]
   let reussies = 0;
   let aTrancher = 0;
   for (const ra of a.resultats) {
-    const humain = parCle.get(`${ra.question.id} ${empreinte(ra.obtenu.texte)}`);
+    const reference = parCle.get(`${ra.question.id} ${empreinte(ra.obtenu.texte)}`);
     const rb = parId.get(ra.question.id);
-    if (humain !== undefined) reussies += humain ? 1 : 0;
+    if (reference !== undefined) reussies += reference ? 1 : 0;
     else if (rb && rb.obtenu.texte === ra.obtenu.texte && rb.verdict.reussie === ra.verdict.reussie) reussies += ra.verdict.reussie ? 1 : 0;
     else aTrancher++;
   }
   return { reussies, aTrancher, total: a.resultats.length };
 }
 
-// La fiabilité d'un juge contre les étiquettes humaines : la part des réponses justes qu'il dit justes (sensibilité), et
+// La fiabilité d'un juge contre les étiquettes de référence : la part des réponses justes qu'il dit justes (sensibilité), et
 // des fausses qu'il dit fausses (spécificité). Deux taux, parce qu'un juge qui dit « réussie » à tout aurait une bonne
 // exactitude sur un jeu presque tout réussi, et ne servirait à rien
 export function fiabilite(execution: Execution, etiquettes: Etiquette[]) {
   const parCle = new Map(etiquettes.map((e) => [`${e.id} ${e.reponse}`, e.reussie]));
   let vraisPositifs = 0, positifs = 0, vraisNegatifs = 0, negatifs = 0;
   for (const r of execution.resultats) {
-    const humain = parCle.get(`${r.question.id} ${empreinte(r.obtenu.texte)}`);
-    if (humain === undefined || r.verdict.reussie === null) continue;
-    if (humain) (positifs++, r.verdict.reussie && vraisPositifs++);
+    const reference = parCle.get(`${r.question.id} ${empreinte(r.obtenu.texte)}`);
+    if (reference === undefined || r.verdict.reussie === null) continue;
+    if (reference) (positifs++, r.verdict.reussie && vraisPositifs++);
     else (negatifs++, !r.verdict.reussie && vraisNegatifs++);
   }
   return { etiquetees: positifs + negatifs, sensibilite: positifs ? vraisPositifs / positifs : null, specificite: negatifs ? vraisNegatifs / negatifs : null, positifs, negatifs };

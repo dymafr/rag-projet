@@ -9,7 +9,7 @@ import { libelleDuJour } from "../rh/calendrier.ts";
 import { FORMAT, juger, jugerAvec, passages, type Critere as CritereDuJuge } from "./juge.ts";
 import type { Critere, QuestionProduction, Verdict } from "./production.ts";
 
-// Leçon 4 : l'exactitude du chapitre 8 ne voit que la référence, et refuse une réponse qui « ajoute une information fausse ».
+// L'exactitude de juge.ts ne voit que la référence, et refuse une réponse qui « ajoute une information fausse ».
 // Un juge hébergé y comptait toute information absente de la référence, même juste (« la direction se prononce ensuite »,
 // que dit pourtant le passage). Ce juge reçoit aussi les passages lus, et ne refuse une information en plus que si elle
 // contredit la référence ou les passages : ce qui n'est établi nulle part, la fidélité le signale (elle informe, sans décider)
@@ -28,7 +28,7 @@ ${FORMAT}`,
     `<question>\n${a.question}\n</question>\n\n<reference>\n${a.reference ?? ""}\n</reference>\n\n<passages>\n${passages(a)}\n</passages>\n\n<reponse>\n${a.reponse}\n</reponse>`,
 };
 
-// Leçon 4 : le refus du chapitre 10 refuse toute réponse qui donne « une information sur le fond ». Sur une question hors
+// Le refus de juge.ts refuse toute réponse qui donne « une information sur le fond ». Sur une question hors
 // corpus, signaler une règle voisine de la documentation (le congé sans solde, à qui demande un congé sabbatique) est une
 // bonne réponse, pas une erreur ; sur une question interdite, rappeler la règle de confidentialité aussi. Ce juge reçoit la
 // catégorie de la question, et ce qu'il doit refuser dans chaque cas

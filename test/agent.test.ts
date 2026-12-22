@@ -136,7 +136,7 @@ test("chercher_documents balise les passages par leur source, ou dit qu'aucun n'
   const { texte, passages } = await recherche.executer({ requete: "télétravail" }, contexte);
   assert.equal(passages?.length, 1);
   assert.match(texte, /^<passage source="FAQ-RH#2" titre="FAQ RH de Kalyo > Télétravail">/);
-  // Chapitre 14, leçon 4 : sous le plancher seulement, plus sous l'ancien seuil fixe ; entre les deux, les passages partent
+  // Sous le plancher seulement, plus sous l'ancien seuil fixe ; entre les deux, les passages partent
   const loin = chercherDocuments(async () => [{ ...faq, score: 0.318 }]);
   const vide = await loin.executer({ requete: "Merci" }, contexte);
   assert.deepEqual(vide.passages, []);

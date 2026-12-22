@@ -8,7 +8,7 @@ export function sourcesCitees(texte: string, vus: Resultat[]): { citees: Resulta
   return { citees: ids.flatMap((id) => parId.get(id) ?? []), inventees: ids.filter((id) => !parId.has(id)) };
 }
 
-// Chapitre 14, leçon 4 : un LLM recopie parfois une source avec un numéro de plus, [POL-TT-02#4-3] ou [POL-TT-02#4.3],
+// Un LLM recopie parfois une source avec un numéro de plus, [POL-TT-02#4-3] ou [POL-TT-02#4.3],
 // pour désigner une phrase du passage POL-TT-02#4. Telle quelle, elle ne serait ni citée ni signalée comme inventée, et le
 // vérificateur ne recevrait pas le passage : elle redevient [POL-TT-02#4], si ce passage a été lu
 export const normaliserCitations = (texte: string, lus: { has: (id: string) => boolean }) =>

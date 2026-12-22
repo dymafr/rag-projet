@@ -1,4 +1,4 @@
-// Vérifier la réponse avant de la rendre (chapitre 14, leçon 4). Le juge du chapitre 8 vérifie après coup, sur le jeu
+// Vérifier la réponse avant de la rendre. Le juge vérifie après coup, sur le jeu
 // d'évaluation ; ici, c'est Rhéa elle-même, pour chaque réponse, avant que le salarié la lise. Un LLM vérificateur reçoit
 // la réponse et tout ce que les outils ont rendu (les passages lus, cités ou non, un solde, une fiche), et dit, affirmation
 // par affirmation, si c'est établi, et si l'affirmation est importante : un droit, un montant, un délai, une condition, une

@@ -31,8 +31,8 @@ const Demande = z.strictObject(
   "attendu : un objet JSON avec la clé question, et l'historique s'il y en a un",
 );
 const Accord = z.strictObject({ id: z.uuid("identifiant de confirmation invalide"), accord: z.boolean("accord : true ou false") });
-// Leçon 4 : la décision humaine sur un désaccord entre deux juges
-const DecisionHumaine = z.strictObject({
+// Trancher un désaccord entre deux juges : l'étiquette de référence de cette réponse
+const Decision = z.strictObject({
   execution: z.string().regex(/^[\w-][\w.-]*$/, "exécution : un nom simple"),
   id: z.string().regex(/^[A-Z]\d{1,4}$/, "identifiant de question invalide"),
   reussie: z.boolean("reussie : true ou false"),
@@ -40,7 +40,7 @@ const DecisionHumaine = z.strictObject({
 });
 const RechercheSeule = z.strictObject({ question: Question, date: z.iso.date("date au format AAAA-MM-JJ").optional() });
 
-// Le serveur a besoin, en plus de l'agent, du profil d'un salarié (chapitre 13), lu dans l'annuaire (null : matricule
+// Le serveur a besoin, en plus de l'agent, du profil d'un salarié, lu dans l'annuaire (null : matricule
 // inconnu), et, en mode inspection, des lectures de l'interface. web : le dossier de l'interface construite
 export type DependancesServeur = DependancesAgent & {
   profil: (matricule: string) => Promise<Profil | null>;
@@ -96,7 +96,7 @@ export const evenementSSE = (nom: string, donnees: unknown) => `event: ${nom}\nd
 const repondreJson = (res: http.ServerResponse, statut: number, corps: unknown) =>
   void res.writeHead(statut, { ...EN_TETES, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }).end(JSON.stringify(corps));
 
-// 3. Qui pose la question (chapitre 13). Ce projet n'a pas de vraie connexion : l'en-tête X-Matricule la simule. En
+// 3. Qui pose la question. Ce projet n'a pas de vraie connexion : l'en-tête X-Matricule la simule. En
 // production, l'identité viendrait d'une session ou d'un jeton vérifiés, jamais d'une valeur que le client choisit.
 // Le profil, lui, se lit dans l'annuaire. Sans en-tête valide, ou pour un matricule inconnu : refus, avant toute lecture
 async function lireSession(req: http.IncomingMessage, res: http.ServerResponse, dependances: DependancesServeur): Promise<Session | null> {
@@ -142,7 +142,7 @@ async function repondreEnFluxSSE(req: http.IncomingMessage, res: http.ServerResp
   // (X-Accel-Buffering ne sert que derrière nginx, qui sinon retiendrait le flux)
   res.writeHead(200, { ...EN_TETES, "Content-Type": "text/event-stream", "Cache-Control": "no-cache", "X-Accel-Buffering": "no" });
   res.flushHeaders(); // les en-têtes partent tout de suite, sans attendre la recherche
-  // Un proxy (nginx, chapitre 15, leçon 5) coupe une connexion muette, au bout de 60 s par défaut, et un tour du LLM local peut durer
+  // Un proxy (nginx) coupe une connexion muette, au bout de 60 s par défaut, et un tour du LLM local peut durer
   // une minute. Une ligne de commentaire toutes les 15 s, que le navigateur ignore (« : », spécification des SSE), la garde
   const battement = setInterval(() => res.write(": \n\n"), 15_000);
   try {
@@ -153,7 +153,7 @@ async function repondreEnFluxSSE(req: http.IncomingMessage, res: http.ServerResp
   } catch (erreur) {
     if (annulation.signal.aborted) return; // le client est parti : personne à prévenir
     // Le détail reste dans le terminal du serveur : un message d'erreur peut contenir un bout de clé, une requête SQL, un
-    // chemin. Chapitre 13 : même là, un secret reconnu est caviardé ; le terminal finit souvent dans un journal
+    // chemin. Même là, un secret reconnu est caviardé ; le terminal finit souvent dans un journal
     console.error("Erreur pendant la réponse :", pourLeTerminal(erreur));
     res.write(evenementSSE("erreur", { message: "Rhéa n'a pas pu terminer sa réponse. Réessayez dans un instant." }));
   } finally {
@@ -175,13 +175,13 @@ async function confirmer(req: http.IncomingMessage, res: http.ServerResponse, de
 }
 
 // 6. Les routes de l'inspection. Celles qui lisent des documents dans la base passent par le profil du salarié connecté.
-// Leçon 2 : les évaluations montrent ce que leurs exécutions ont gardé, passages réservés compris (du développement)
+// Les évaluations montrent ce que leurs exécutions ont gardé, passages réservés compris (du développement)
 async function api(req: http.IncomingMessage, res: http.ServerResponse, chemin: string, dependances: DependancesServeur, inspecter: Inspection) {
   if (req.method === "GET" && chemin === "/api/salaries") return repondreJson(res, 200, await inspecter.salaries());
   if (req.method === "GET" && chemin === "/api/configuration") return repondreJson(res, 200, await inspecter.configuration());
-  // Les évaluations (leçon 2). Celles du jeu caché ne se lisent que par leurs scores, dans la liste (leçon 5)
+  // Les évaluations. Celles du jeu caché ne se lisent que par leurs scores, dans la liste
   if (req.method === "GET" && chemin === "/api/evaluations") return repondreJson(res, 200, await inspecter.evaluations());
-  // Les désaccords entre deux juges, et la décision humaine (leçon 4)
+  // Les désaccords entre deux juges, et leurs étiquettes de référence
   if (req.method === "GET" && chemin === "/api/desaccords") {
     const parametres = new URL(req.url ?? "/", "http://localhost").searchParams;
     const [a, b] = [parametres.get("a") ?? "", parametres.get("b") ?? ""];
@@ -191,7 +191,7 @@ async function api(req: http.IncomingMessage, res: http.ServerResponse, chemin: 
   }
   if (req.method === "POST" && chemin === "/api/etiquettes") {
     if (!enJson(req)) return repondreJson(res, 415, { erreur: "Content-Type: application/json attendu" });
-    const d = await lireCorps(req, res, DecisionHumaine);
+    const d = await lireCorps(req, res, Decision);
     if (!d) return;
     const ok = await inspecter.etiqueter(d.execution, d.id, d.reussie, d.raison);
     return repondreJson(res, ok ? 200 : 404, ok ? { ok: true } : { erreur: "question introuvable dans cette exécution" });
@@ -262,7 +262,7 @@ async function servirInterface(res: http.ServerResponse, chemin: string, web: st
 
 // En développement (mode inspection), joint sur cette machine, le serveur n'accepte que les noms de cette machine : une
 // page piégée qui fait pointer son propre nom de domaine vers 127.0.0.1 (DNS rebinding) deviendrait sinon de même origine
-// que Rhéa, et CORS ne l'arrêterait plus. En production, c'est le proxy, devant Rhéa, qui n'accepte que son nom (chapitre 15, leçon 5)
+// que Rhéa, et CORS ne l'arrêterait plus. En production, c'est le proxy, devant Rhéa, qui n'accepte que son nom
 const NOMS_LOCAUX = new Set(["localhost", "127.0.0.1", "[::1]"]);
 function hoteRefuse(req: http.IncomingMessage, inspection: boolean) {
   if (!inspection || !/^(127\.|::1$|::ffff:127\.)/.test(req.socket.localAddress ?? "")) return false;

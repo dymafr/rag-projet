@@ -8,7 +8,7 @@ import type { CitationVerifiee } from "./citations.ts";
 // questions et avec ce modèle-là. À mesurer de nouveau si l'un ou l'autre change
 export const SEUIL = 0.48;
 export const MODELE_DU_SEUIL = "transformers Xenova/bge-m3";
-// Chapitre 14, leçon 4 : un seuil fixe ne sépare pas les questions couvertes des questions hors corpus. Sur le jeu de
+// Un seuil fixe ne sépare pas les questions couvertes des questions hors corpus. Sur le jeu de
 // travail (exécution de référence du 20 octobre 2026), « Ai-je droit à un congé sabbatique ? », hors corpus, obtient 0,628,
 // et « le pont de l'Ascension est offert ? », couverte, 0,421 : aucun seuil ne garde l'une sans écarter l'autre. L'agent
 // ne s'en sert donc plus pour décider. Il garde un plancher, très bas, sous lequel rien ne vaut la peine d'être lu (la météo,
@@ -24,7 +24,7 @@ export const PLANCHERS: Record<string, number> = {
 export const PLANCHER = PLANCHERS[MODELE_DU_SEUIL];
 // Un modèle dont le plancher n'a pas été mesuré : aucun plancher, l'agent reçoit les passages de toute question
 export const plancherPour = (modele: string) => PLANCHERS[modele] ?? 0;
-// Le plancher de ce modèle a-t-il été mesuré ? C'est lui que l'agent applique ; le seuil du chapitre 7 ne sert plus
+// Le plancher de ce modèle a-t-il été mesuré ? C'est lui que l'agent applique ; le seuil ne sert plus
 // qu'au pipeline sans agent (npm run repondre)
 export const plancherMesure = (modele: string) => modele in PLANCHERS;
 

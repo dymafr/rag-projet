@@ -24,7 +24,7 @@ test("requete numérote chaque filtre après le vecteur de la question", () => {
 
 test("requete garde la version en vigueur à la date demandée, avec une seule valeur pour les deux comparaisons", () => {
   const { sql, valeurs } = requete([0.6, 0.8], 5, { enVigueurLe: "2026-01-15", acces: ["tous"] });
-  // Chapitre 14 : un ticket n'est pas une version en vigueur, c'est une trace ; la date de vigueur ne l'écarte pas
+  // Un ticket n'est pas une version en vigueur, c'est une trace ; la date de vigueur ne l'écarte pas
   assert.match(sql, /WHERE \(type = 'ticket' OR \(date_effet <= \$2 AND \(date_fin IS NULL OR date_fin > \$2\)\)\)/);
   assert.deepEqual(valeurs, ["[0.6,0.8]", "2026-01-15", ["tous"]]);
 });

@@ -98,7 +98,7 @@ export function coupe(prompt: string, tokensComptes: number): boolean {
 // est comptée comme non jugée, plutôt que d'arrêter toute l'évaluation
 export const juger = (llm: Llm, critere: Critere, aJuger: AJuger) => jugerAvec(llm, CRITERES[critere], aJuger);
 
-// Chapitre 14 : la même chose avec une autre consigne (le juge du jeu de production a la sienne pour l'exactitude)
+// La même chose avec une autre consigne (le juge du jeu de production a la sienne pour l'exactitude)
 export async function jugerAvec(llm: Llm, { consigne, donnees }: (typeof CRITERES)[Critere], aJuger: AJuger): Promise<Jugement> {
   const usage: Usage = { entree: 0, enCache: 0, sortie: 0 };
   let rappel = "";

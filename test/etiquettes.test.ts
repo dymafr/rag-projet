@@ -1,4 +1,4 @@
-// Tests des étiquettes humaines (chapitre 14, leçon 4) : les désaccords entre deux juges sur les mêmes réponses, les
+// Tests des étiquettes de référence : les désaccords entre deux juges sur les mêmes réponses, les
 // décisions gardées dans un fichier, et la fiabilité d'un juge mesurée contre elles. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
