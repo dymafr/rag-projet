@@ -11,8 +11,8 @@ export const MASQUES: [nom: string, motif: RegExp, remplacement: string][] = [
   ["IBAN", /\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,3})?\b/g, "[IBAN]"], // FR76 3000 6000 0112…, DE89 3704… ; en majuscules (« vol AF12 vers Lyon » n'en est pas un)
   ["sécurité sociale", /\b[12] ?\d{2} ?(?:0[1-9]|1[0-2]) ?(?:\d{2}|2[AB]) ?\d{3} ?\d{3}(?: ?\d{2})?\b/g, "[n° de sécurité sociale]"],
   // Pas le mot de passe d'une chaîne de connexion (postgres://utilisateur:mot-de-passe@hôte) : masqué ici, il ne serait plus
-  // reconnu comme un secret, donc jamais révoqué (src/ingestion/secrets.ts)
-  ["adresse électronique", /(?<!:\/\/[^\s:/@]+:[^\s:/@]*)[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[adresse électronique]"],
+  // reconnu comme un secret, donc jamais révoqué. Le début est celui du motif de src/ingestion/secrets.ts
+  ["adresse électronique", /(?<!:\/\/[^\s:/@[]*:(?!\d+[/?#])[^\s@]*)[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, "[adresse électronique]"],
   ["téléphone", /(?:\+33 ?|\b0)\d(?:[ .]?\d{2}){4}\b/g, "[téléphone]"],
 ];
 
