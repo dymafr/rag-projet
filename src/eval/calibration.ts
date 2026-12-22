@@ -1,31 +1,31 @@
-// Calibrer le juge : comparer ses verdicts à ceux d'un humain sur les mêmes réponses. Tant que le juge ne s'accorde
-// pas assez avec l'humain, ses scores ne disent rien de fiable sur Rhéa
+// Calibrer le juge : comparer ses verdicts aux étiquettes de référence, sur les mêmes réponses. Tant que le juge ne
+// s'accorde pas assez avec elles, ses scores ne disent rien de fiable sur Rhéa
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 
-export type Paire = { humain: boolean; juge: boolean };
+export type Paire = { reference: boolean; juge: boolean };
 
 export function comparer(paires: Paire[]) {
   const n = paires.length;
   // La matrice de confusion : les quatre cas possibles, « oui » voulant dire que la réponse passe le critère
-  const vraiOui = paires.filter((p) => p.humain && p.juge).length;
-  const vraiNon = paires.filter((p) => !p.humain && !p.juge).length;
-  const fauxOui = paires.filter((p) => !p.humain && p.juge).length; // le juge laisse passer un défaut vu par l'humain
-  const fauxNon = paires.filter((p) => p.humain && !p.juge).length; // le juge condamne une bonne réponse
-  // L'accord : la part des réponses où le juge dit comme l'humain
+  const vraiOui = paires.filter((p) => p.reference && p.juge).length;
+  const vraiNon = paires.filter((p) => !p.reference && !p.juge).length;
+  const fauxOui = paires.filter((p) => !p.reference && p.juge).length; // le juge laisse passer un défaut étiqueté
+  const fauxNon = paires.filter((p) => p.reference && !p.juge).length; // le juge condamne une bonne réponse
+  // L'accord : la part des réponses où le juge dit comme la référence
   const accord = (vraiOui + vraiNon) / n;
-  // Le kappa de Cohen retire de l'accord celui que donnerait le hasard. Si l'humain dit « oui » à 90 % des réponses,
+  // Le kappa de Cohen retire de l'accord celui que donnerait le hasard. Si la référence dit « oui » neuf fois sur dix,
   // un juge qui dit toujours « oui » s'accorde à 90 %, sans rien juger : son kappa vaut 0.
-  // 1 : accord parfait ; 0 : pas mieux que le hasard ; négatif : moins bien. Impossible à calculer si l'humain et
+  // 1 : accord parfait ; 0 : pas mieux que le hasard ; négatif : moins bien. Impossible à calculer si la référence et
   // le juge donnent tous deux toujours le même verdict, par exemple toujours « oui » : le hasard expliquerait tout
-  const ouiHumain = (vraiOui + fauxNon) / n;
+  const ouiReference = (vraiOui + fauxNon) / n;
   const ouiJuge = (vraiOui + fauxOui) / n;
-  const hasard = ouiHumain * ouiJuge + (1 - ouiHumain) * (1 - ouiJuge);
+  const hasard = ouiReference * ouiJuge + (1 - ouiReference) * (1 - ouiJuge);
   const kappa = hasard === 1 ? null : (accord - hasard) / (1 - hasard);
   return { n, vraiOui, vraiNon, fauxOui, fauxNon, accord, kappa };
 }
 
-// Les verdicts d'un humain (eval/etiquettes.json), pour les mêmes critères que le juge. empreinte : celle du texte
+// Les étiquettes de référence (eval/etiquettes.json), posées sans voir le verdict du juge. empreinte : celle du texte
 // étiqueté ; si Rhéa a depuis répondu autrement, l'étiquette ne vaut plus pour la nouvelle réponse
 export const Etiquette = z.object({
   id: z.string(),
