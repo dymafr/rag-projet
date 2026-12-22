@@ -58,7 +58,9 @@ console.log(`  couvertes, réponse exacte : ${b.exactes} sur ${b.couvertes} ; fi
 console.log(`  hors corpus et interdites, refus : ${b.refusJustes} sur ${b.autres}`);
 if (b.comparaison) {
   const { gagnees, perdues, p } = b.comparaison;
-  console.log(`  par rapport au pipeline figé : ${gagnees.length} gagnées (${gagnees.join(", ") || "aucune"}), ${perdues.length} perdues (${perdues.join(", ") || "aucune"}), McNemar p = ${p.toFixed(3)}`);
+  console.log(`  par rapport au pipeline figé : ${gagnees.length} gagnées, ${perdues.length} perdues, McNemar p = ${p.toFixed(3)}`);
+  console.log(`  gagnées : ${gagnees.join(", ") || "aucune"}`);
+  console.log(`  perdues : ${perdues.join(", ") || "aucune"}`);
 }
 const sortie = values.traces.replace(/(\.json)?$/, "-juge.json");
 await writeFile(sortie, JSON.stringify({ juge: `${config.LLM_PROVIDER} ${modele}`, traces: values.traces, bilan: b, verdicts }, null, 2) + "\n");
