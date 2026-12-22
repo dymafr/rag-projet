@@ -51,7 +51,7 @@ export async function charger(chemin: string): Promise<Document[]> {
     case ".pdf":
       return [document(chemin, await pdfVersMarkdown(chemin), await lireYamlVoisin(chemin))];
     case ".json": {
-      // Un fichier de tickets : un document par ticket clos qui a une réponse. Chapitre 13 : les coordonnées et les noms
+      // Un fichier de tickets : un document par ticket clos qui a une réponse. Les coordonnées et les noms
       // des collègues sont masqués, sujet compris (la minimisation), d'après l'annuaire voisin, corpus/soldes/soldes.sql ; sans annuaire
       // (un petit corpus de test), seuls les motifs s'appliquent. Les données personnelles qui restent sont signalées
       const tickets = (await chargerTickets(chemin)).filter((t) => t.statut === "clos" && t.reponse);

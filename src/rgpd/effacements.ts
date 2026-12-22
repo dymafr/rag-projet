@@ -1,4 +1,4 @@
-// Le registre des effacements (chapitre 13, leçon 3) : les documents effacés à la demande d'une personne (le droit à
+// Le registre des effacements : les documents effacés à la demande d'une personne (le droit à
 // l'effacement, article 17 du RGPD) ou parce que leur durée de conservation est passée. Il est versionné avec le code et
 // ne contient que des identifiants : la preuve qu'on a effacé, sans garder ce qu'on a effacé. L'ingestion l'applique :
 // un document encore présent à la source (le temps que l'outil d'origine l'efface aussi) ne revient pas dans l'index

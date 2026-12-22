@@ -49,7 +49,7 @@ console.log(
   `Clés       : Anthropic ${presence(config.ANTHROPIC_API_KEY)}, ` +
     `OpenAI ${presence(config.OPENAI_API_KEY)}, Voyage ${presence(config.VOYAGE_API_KEY)}\n`,
 );
-// Chapitre 13 : où partent les questions et les passages, brique par brique. Il suffit d'une seule pour qu'ils sortent
+// Où partent les questions et les passages, brique par brique. Il suffit d'une seule pour qu'ils sortent
 console.log("Où partent les données :");
 for (const d of destinations(config)) console.log(`  ${d.locale ? "ici   " : "DEHORS"} ${d.brique} : ${d.ou}`);
 console.log("");

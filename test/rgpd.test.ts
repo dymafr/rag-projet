@@ -1,4 +1,4 @@
-// Tests des données personnelles (chapitre 13, leçon 3) : la minimisation des tickets, le registre des effacements
+// Tests des données personnelles : la minimisation des tickets, le registre des effacements
 // appliqué par l'ingestion, l'effacement des chunks dans une vraie base (PGlite), et la liste des endroits où partent les
 // données. Les tickets du corpus ne sont jamais affichés : seuls des comptes. Lancement : npm test
 import { test, type TestContext } from "node:test";
@@ -21,7 +21,7 @@ import { creerTable } from "../src/stockage/schema.ts";
 
 test("masquer retire coordonnées, IBAN, numéro de sécurité sociale et noms complets, et compte ce qu'il a masqué", () => {
   const { texte, masques } = masquer(
-    "Rappelez-moi au 06 12 34 56 78 ou au +33 6 98 76 54 32, ou par claire.martin@exemple.fr. RIB : FR76 3000 6000 0112 3456 7890 189 ou DE89 3704 0044 0532 0130 00. " +
+    "Rappelez-moi au 06 39 98 21 47 ou au +33 6 39 98 60 35, ou par claire.martin@exemple.fr. RIB : FR76 3000 6000 0112 3456 7890 189 ou DE89 3704 0044 0532 0130 00. " +
       "N° de sécurité sociale 2 85 07 69 123 456 78. Mon collègue Victor Laine est d'accord ; Victor aussi.",
     ["Victor Laine", "Claire Martin"],
   );
@@ -59,7 +59,7 @@ async function corpus(t: TestContext) {
     sujet, message, reponse: "La réponse du service RH.", traite_par: "K0006", statut: "clos",
   });
   await writeFile(join(racine, "tickets", "tickets.json"), JSON.stringify([
-    ticket("TK-2026-9101", "Combien de jours de télétravail ? Rappelez-moi au 06 12 34 56 78.", "Rappel au 06 98 76 54 32"),
+    ticket("TK-2026-9101", "Combien de jours de télétravail ? Rappelez-moi au 06 39 98 21 47.", "Rappel au 06 39 98 60 35"),
     ticket("TK-2026-9102", "Ma demande, dont j'ai demandé l'effacement."),
   ]));
   const effacements = join(racine, "effacements.json");

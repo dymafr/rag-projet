@@ -1,8 +1,8 @@
-// La minimisation (chapitre 13, leçon 3) : n'indexer que ce qui sert à répondre. Un numéro de téléphone, une adresse
+// La minimisation : n'indexer que ce qui sert à répondre. Un numéro de téléphone, une adresse
 // électronique, un IBAN, un numéro de sécurité sociale ou le nom d'un collègue n'aident pas Rhéa à expliquer une règle ;
 // indexés, ils pourraient ressortir dans une réponse, et il faudrait les effacer partout. On les masque dans le texte des
 // tickets, avant le découpage. Ce qui reste (une maladie, une situation familiale) fait souvent le sens de la question :
-// on le garde, et seul le service RH lit les tickets (leçon 1). Un ticket masqué reste une donnée personnelle : c'est
+// on le garde, et seul le service RH lit les tickets (droits.ts). Un ticket masqué reste une donnée personnelle : c'est
 // une pseudonymisation, pas une anonymisation (le contexte, les dates, le poste suffisent souvent à retrouver la personne)
 import { readFile } from "node:fs/promises";
 
@@ -14,8 +14,8 @@ export const MASQUES: [nom: string, motif: RegExp, remplacement: string][] = [
   ["téléphone", /(?:\+33 ?|\b0)\d(?:[ .]?\d{2}){4}\b/g, "[téléphone]"],
 ];
 
-// Les noms complets des salariés, lus dans l'annuaire (corpus/soldes/soldes.sql, chapitre 10) : « Prénom Nom ». Un
-// prénom seul reste (« Claire » ne désigne personne de façon sûre), et le nettoyage du chapitre 4 retire la signature
+// Les noms complets des salariés, lus dans l'annuaire (corpus/soldes/soldes.sql) : « Prénom Nom ». Un
+// prénom seul reste (« Claire » ne désigne personne de façon sûre), et le nettoyage de l'ingestion retire la signature
 export async function lireAnnuaire(chemin = "corpus/soldes/soldes.sql"): Promise<string[]> {
   const sql = await readFile(chemin, "utf8");
   return [...sql.matchAll(/\('K\d{4}', '((?:[^']|'')+)', '((?:[^']|'')+)'/g)].map(([, prenom, nom]) => `${prenom} ${nom}`.replaceAll("''", "'"));
