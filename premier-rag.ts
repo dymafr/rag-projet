@@ -1,8 +1,7 @@
 // Un premier RAG : Rhéa répond à une question à partir de la FAQ RH de Kalyo.
-// Lancement : node --env-file=.env premier-rag.ts "Votre question"
+// Lancement : npm run rag -- "Votre question"
 import { readFile } from "node:fs/promises";
 import { pipeline } from "@huggingface/transformers";
-import Anthropic from "@anthropic-ai/sdk";
 
 const question = process.argv[2] ?? "Combien de jours de télétravail ai-je par semaine ?";
 
@@ -33,18 +32,26 @@ meilleurs.forEach((m, i) => console.log(`[${i + 1}] ${m.score.toFixed(3)}  ${m.t
 const extraits = meilleurs.map((m, i) => `[${i + 1}] ${m.texte}`).join("\n\n");
 const prompt = `Extraits de la FAQ RH :\n\n${extraits}\n\nQuestion : ${question}`;
 
-// 5. Générer la réponse avec Claude
-const client = new Anthropic(); // lit ANTHROPIC_API_KEY dans l'environnement
-const reponse = await client.messages.create({
-  model: process.env.LLM_MODEL!,
-  max_tokens: 4096,
-  system:
-    "Tu es Rhéa, l'assistant RH de Kalyo. Réponds uniquement à partir des extraits fournis. " +
-    "Cite les extraits utilisés avec leur numéro, par exemple [1]. " +
-    "Si les extraits ne permettent pas de répondre, dis-le. " +
-    "Réponds en quelques phrases, en texte brut, sans Markdown.",
-  messages: [{ role: "user", content: prompt }],
+// 5. Générer la réponse avec un modèle local, servi par Ollama
+const reponse = await fetch(`${process.env.OLLAMA_BASE_URL}/api/chat`, {
+  method: "POST",
+  body: JSON.stringify({
+    model: process.env.LLM_MODEL,
+    stream: false,
+    think: false,
+    messages: [
+      {
+        role: "system",
+        content:
+          "Tu es Rhéa, l'assistant RH de Kalyo. Réponds uniquement à partir des extraits fournis. " +
+          "Cite les extraits utilisés avec leur numéro, par exemple [1]. " +
+          "Si les extraits ne permettent pas de répondre, dis-le. " +
+          "Réponds en quelques phrases, en texte brut, sans Markdown.",
+      },
+      { role: "user", content: prompt },
+    ],
+  }),
 });
-for (const bloc of reponse.content) {
-  if (bloc.type === "text") console.log("\n" + bloc.text);
-}
+if (!reponse.ok) throw new Error(`Ollama a répondu ${reponse.status} : ${await reponse.text()}`);
+const { message } = (await reponse.json()) as { message: { content: string } };
+console.log("\n" + message.content);

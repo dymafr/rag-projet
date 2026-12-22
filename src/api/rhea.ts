@@ -16,7 +16,7 @@ export type Dependances = {
   systeme: PromptSysteme;
   budget: number; // tokens réservés aux passages
   date: () => string; // la date du jour, AAAA-MM-JJ
-  // Une question de suite et son historique deviennent une question autonome (chapitre 9) ; absent : pas de condensation
+  // Une question de suite et son historique deviennent une question autonome ; absent : pas de condensation
   condenser?: (question: string, historique: Echange[]) => Promise<string>;
 };
 
@@ -42,7 +42,7 @@ export async function* repondreEnFlux(
   const question = historique.length > 0 && dependances.condenser ? await dependances.condenser(posee, historique) : posee;
   if (question !== posee) yield { nom: "question", donnees: { question } };
   // 1. Avant le LLM qui rédige : une question trop loin de tous les passages, ou sans aucun passage gardé, n'obtient pas
-  // de réponse rédigée (elle a pu passer par le LLM plus tôt, pour être condensée ou pour ses filtres : chapitre 9)
+  // de réponse rédigée (elle a pu passer par le LLM plus tôt, pour être condensée ou pour ses filtres)
   const resultats = await dependances.chercher(question, date);
   const prompt = assembler(question, resultats, { systeme: systeme.texte, budget, mesure: estimerTokens, date });
   if (horsCorpus(resultats) || prompt.passages.length === 0) {

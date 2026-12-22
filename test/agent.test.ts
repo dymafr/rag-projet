@@ -132,7 +132,7 @@ test("chercher_documents balise les passages par leur source, ou dit qu'aucun n'
   const loin = chercherDocuments(async () => [{ ...faq, score: 0.418 }]);
   const vide = await loin.executer({ requete: "Merci" }, contexte);
   assert.deepEqual(vide.passages, []);
-  assert.match(vide.texte, /meilleur score 0\.418, sous le seuil de 0\.49/);
+  assert.match(vide.texte, /meilleur score 0\.418, sous le seuil de 0\.48/);
 });
 
 test("schemaJson donne un JSON Schema strict : tous les champs requis, aucun champ en trop", () => {

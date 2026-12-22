@@ -1,5 +1,5 @@
-// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là et ouverts à tous les salariés. Au
-// chapitre 6, la recherche vectorielle seule ; le chapitre 9 ajoute d'autres étapes, chacune mesurée sur le jeu
+// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là et ouverts à tous les salariés. La
+// recherche vectorielle d'abord ; d'autres étapes s'y ajoutent, chacune mesurée sur le jeu
 // d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
 import { config } from "../config.ts";
 import { nomDuModele, vectoriser } from "../embeddings/fournisseurs.ts";
@@ -27,7 +27,7 @@ let outilsDeEnv: Required<Outils> | undefined;
 export const outilsParDefaut = (): Required<Outils> => (outilsDeEnv ??= { llm: creerLlm(), crossEncoder: crossEncoder(config.RERANK_MODEL) });
 
 // Une recherche, pour une requête : celle du mode choisi. Le plein texte cherche des mots-clés : la requête, enrichie du
-// vocabulaire de Kalyo si le réglage vocabulaire est actif (leçon 4)
+// vocabulaire de Kalyo si le réglage vocabulaire est actif
 async function chercherUneFois(base: Base, requete: string, k: number, filtres: Filtres, reglages: Reglages): Promise<Resultat[]> {
   const motsCles = reglages.vocabulaire ? enrichir(requete) : requete;
   if (reglages.mode === "plein-texte") return chercherPleinTexte(base, motsCles, k, filtres);
@@ -56,8 +56,8 @@ export async function trouverPassages(
     if (!outils.llm) throw new Error("Ces réglages demandent un LLM : passez-le dans les outils");
     return outils.llm;
   };
-  // 1. Les filtres : acces, en attendant le chapitre 13, qui filtrera selon le rôle de chaque salarié (Rhéa ne lit ni les
-  // documents réservés aux managers ni les tickets) ; la date du jour, sauf si la question en précise une autre. Le LLM
+  // 1. Les filtres : acces (Rhéa ne sait pas qui pose la question : elle ne lit ni les documents réservés aux managers ni
+  // les tickets) ; la date du jour, sauf si la question en précise une autre. Le LLM
   // n'est appelé que si la question contient un indice (une année, un mois, un type de document…)
   const filtres: Filtres = { enVigueurLe: date, acces: ["tous"] };
   const extraits = reglages.filtresExtraits && aDesIndices(question) ? await extraireFiltres(question, date, llm()) : {};
@@ -84,7 +84,7 @@ export async function trouverPassages(
     resultats = fusionner(listes.map((l) => l.map((r) => r.id))).slice(0, n).map((id) => parId.get(id)!);
   }
   // 4. Le score de chaque passage doit être sa similarité cosinus avec la question : c'est elle que compare le seuil
-  // d'abstention du chapitre 7. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
+  // d'abstention. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
   // viennent des requêtes du LLM : on les recalcule avec la question
   if (reglages.mode === "plein-texte" || reglages.transformation) resultats = await avecSimilarites(base, question, resultats);
   // 5. Le choix des k passages parmi les candidats : le reclasseur lit la question et chaque candidat ; ou MMR, qui écarte

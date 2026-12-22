@@ -8,7 +8,7 @@ import { lireBalisesMeta, lireEnteteYaml, lireYamlVoisin, metadonneesDuTicket, v
 import { pdfVersMarkdown } from "./pdf.ts";
 import { chargerTickets, texteDuTicket } from "./tickets.ts";
 
-// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, serviront au chapitre 10
+// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, ne sont pas du texte à indexer
 const DOSSIERS = ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets"];
 const FORMATS = [".pdf", ".html", ".md", ".json"];
 

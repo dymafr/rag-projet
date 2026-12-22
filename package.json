@@ -13,6 +13,8 @@
     "essai:ollama": "node --env-file=.env src/outils/essai-ollama.ts",
     "corpus": "node src/outils/inventaire-corpus.ts",
     "carte": "node --env-file=.env src/outils/carte-des-sens.ts",
+    "tokens": "node --env-file=.env src/outils/tokens.ts",
+    "paires": "node --env-file=.env src/outils/paires.ts",
     "similarite": "node --env-file=.env src/outils/essai-similarite.ts",
     "test": "node --test",
     "essai:embeddings": "node --env-file=.env src/outils/essai-embeddings.ts",
@@ -56,25 +58,25 @@
     "textes": "node src/outils/exporter-textes.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.128.0",
-    "@huggingface/transformers": "^4.3.0",
-    "@joplin/turndown-plugin-gfm": "^1.0.68",
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@joplin/turndown-plugin-gfm": "^1.0.71",
     "@modelcontextprotocol/server": "^2.3.1",
     "cheerio": "^1.2.0",
-    "openai": "^7.23.0",
-    "pg": "^8.23.0",
-    "pgvector": "^0.3.0",
-    "turndown": "^7.2.4",
-    "unpdf": "^1.8.1",
+    "openai": "^7.80.0",
+    "pg": "^8.23.1",
+    "pgvector": "^0.3.1",
+    "turndown": "^7.2.5",
+    "unpdf": "^3.1.0",
     "yaml": "^2.9.1",
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.5.8",
-    "@electric-sql/pglite-pgvector": "^0.0.9",
-    "@types/node": "^26.6.3",
+    "@electric-sql/pglite": "^0.6.3",
+    "@electric-sql/pglite-pgvector": "^0.1.3",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "@types/turndown": "^5.0.6",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }

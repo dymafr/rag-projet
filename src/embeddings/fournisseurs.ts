@@ -41,7 +41,7 @@ function appelOpenAI(r: Reglages): Embedder {
 // Voyage : input_type indique au modèle s'il encode une requête ou un document
 function appelVoyage(r: Reglages): Embedder {
   return async (textes, usage) => {
-    const reponse = await fetch("https://api.voyageai.com/v1/embeddings", {
+    const reponse = await fetch("https://ai.mongodb.com/v1/embeddings", {
       method: "POST",
       headers: { Authorization: `Bearer ${r.VOYAGE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({

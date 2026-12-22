@@ -12,7 +12,7 @@ export type PromptAugmente = {
   utilisateur: string; // le message : les passages, la date du jour, puis la question
   passages: Resultat[]; // les passages gardés : le passage [n] est passages[n - 1]
   ecartes: Resultat[]; // ceux qui ne tenaient plus dans le budget
-  question: string; // la question et la date, gardées à part : la leçon 4 construit le message autrement
+  question: string; // la question et la date, gardées à part : un autre générateur peut construire le message autrement
   date: string;
 };
 
