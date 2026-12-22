@@ -46,7 +46,7 @@ export function lireReponse(blocs: Anthropic.ContentBlock[]) {
   return { texte, citations };
 }
 
-// entree : toute l'entrée, comme chez OpenAI ; dont enCache relus dans le cache et (chapitre 14) ecritCache écrits dans le
+// entree : toute l'entrée, comme chez OpenAI ; dont enCache relus dans le cache et ecritCache écrits dans le
 // cache, facturés plus cher que l'entrée (eval/tarifs.json, ecritureCache)
 export function usageDe({ input_tokens, cache_creation_input_tokens, cache_read_input_tokens, output_tokens }: Anthropic.Usage) {
   const enCache = cache_read_input_tokens ?? 0;

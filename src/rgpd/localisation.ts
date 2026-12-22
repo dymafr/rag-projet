@@ -30,16 +30,16 @@ export function destinations(c: Config): Destination[] {
   const base = new URL(c.DATABASE_URL.replace(/^postgres(ql)?:/, "http:")).hostname;
   return [
     llm("génération", c.LLM_MODEL),
-    llm("juge d'évaluation", c.JUGE_MODEL || c.LLM_MODEL, c.JUGE_PROVIDER ?? c.LLM_PROVIDER), // chapitre 14 : son fournisseur à lui
+    llm("juge d'évaluation", c.JUGE_MODEL || c.LLM_MODEL, c.JUGE_PROVIDER ?? c.LLM_PROVIDER), // son fournisseur à lui
     embeddings,
-    // Chapitre 14, leçon 3 : avec CONTEXTUALISER=oui, npm run decouper envoie tout le corpus au LLM qui situe chaque passage
-    // (leçon 5 : celui des étapes de la recherche)
+    // Avec CONTEXTUALISER=oui, npm run decouper envoie tout le corpus au LLM qui situe chaque passage
+    // (celui des étapes de la recherche)
     ...(c.CONTEXTUALISER ? [llm("contextualisation des passages", c.LLM_RECHERCHE_MODEL ?? c.LLM_MODEL, c.LLM_RECHERCHE_PROVIDER ?? c.LLM_PROVIDER)] : []),
-    !c.RECLASSEMENT // chapitre 14, leçon 3 : sans reclassement, aucun passage ne part chez un reclasseur
+    !c.RECLASSEMENT // sans reclassement, aucun passage ne part chez un reclasseur
       ? { brique: "reclassement", ou: "aucun (RECLASSEMENT=non)", locale: true }
       : c.RERANK_PROVIDER === "voyage"
-      ? { brique: "reclassement", ou: `${SERVEURS.voyage} (${c.RERANK_MODEL})`, locale: false } // chapitre 14
-      : c.RERANK_PROVIDER === "llm" // chapitre 14 : le LLM lui-même (leçon 5 : celui des étapes de la recherche)
+      ? { brique: "reclassement", ou: `${SERVEURS.voyage} (${c.RERANK_MODEL})`, locale: false }
+      : c.RERANK_PROVIDER === "llm" // le LLM lui-même (celui des étapes de la recherche)
         ? llm("reclassement", c.LLM_RECHERCHE_MODEL ?? c.LLM_MODEL, c.LLM_RECHERCHE_PROVIDER ?? c.LLM_PROVIDER)
         : { brique: "reclassement", ou: `cette machine (Transformers.js, ${c.RERANK_MODEL})`, locale: true },
     ...(c.LLM_RECHERCHE_MODEL ? [llm("filtres extraits et condensation", c.LLM_RECHERCHE_MODEL, c.LLM_RECHERCHE_PROVIDER)] : []),

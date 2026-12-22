@@ -26,7 +26,7 @@ const { values, positionals } = parseArgs({
 const taille = Number(values.taille);
 const chevauchement = Number(values.chevauchement);
 
-// La mesure : les tokens (chapitre 14 : toujours ceux du même tokenizer, mesure.ts), ou les caractères
+// La mesure : les tokens (toujours ceux du même tokenizer, mesure.ts), ou les caractères
 const modele = values.unite === "caracteres" ? { mesure: enCaracteres, limite: Infinity } : await mesureDuModele(config);
 const unite = values.unite === "caracteres" ? "caractères" : "tokens";
 const apercu = (texte: string) => texte.replace(/\n+/g, " ↵ ");
@@ -85,8 +85,8 @@ if (positionals[0]) {
   // Tout le corpus : les chunks de chaque document, écrits dans donnees/chunks.jsonl
   const debut = performance.now();
   let chunks: Chunk[] = documents.flatMap((document) => decouperDocument(document, taille, modele.mesure));
-  // Chapitre 14 : en production, chaque chunk est précédé d'une ou deux phrases qui le situent dans son document (chapitre
-  // 5, leçon 5), rédigées par le LLM de .env et gardées d'une fois sur l'autre (decoupage/contexte.ts). Leçon 5 : par le
+  // En production, chaque chunk est précédé d'une ou deux phrases qui le situent dans son document (c'est la
+  // contextualisation), rédigées par le LLM de .env et gardées d'une fois sur l'autre (decoupage/contexte.ts). Par le
   // LLM des étapes de la recherche, s'il en a un à lui (LLM_RECHERCHE_*)
   if (config.CONTEXTUALISER) {
     const [fournisseur, modele] = [config.LLM_RECHERCHE_PROVIDER ?? config.LLM_PROVIDER, config.LLM_RECHERCHE_MODEL ?? config.LLM_MODEL];
