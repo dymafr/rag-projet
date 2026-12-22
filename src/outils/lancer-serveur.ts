@@ -28,7 +28,7 @@ const journaliser = journalJsonl(); // chaque appel d'outil au journal, pseudony
 const serveur = creerServeur({
   agent: (session, confirmer) => assemblerRhea(outils, { systeme: systeme.texte, matricule: session.matricule, confirmer, journaliser }),
   confirmations: new Confirmations(),
-  profil: (matricule) => profilDuSalarie(pool, matricule), // chapitre 13 : l'annuaire dit qui peut lire quoi
+  profil: (matricule) => profilDuSalarie(pool, matricule), // l'annuaire dit qui peut lire quoi
   date: aujourdhui,
   version,
   tarifs,

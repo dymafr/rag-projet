@@ -6,7 +6,7 @@ import type { CitationVerifiee } from "./citations.ts";
 // Le score du meilleur passage en dessous duquel la question est jugée hors du corpus. Un score cosinus n'est pas
 // une probabilité, et sa plage dépend du modèle d'embedding : ce seuil a été mesuré avec npm run seuils, sur nos
 // questions et avec ce modèle-là. À mesurer de nouveau si l'un ou l'autre change
-export const SEUIL = 0.49;
+export const SEUIL = 0.48;
 export const MODELE_DU_SEUIL = "transformers Xenova/bge-m3";
 // Chapitre 14, leçon 4 : un seuil fixe ne sépare pas les questions couvertes des questions hors corpus. Sur le jeu de
 // travail (exécution de référence du 20 octobre 2026), « Ai-je droit à un congé sabbatique ? », hors corpus, obtient 0,628,
@@ -31,8 +31,8 @@ export const plancherMesure = (modele: string) => modele in PLANCHERS;
 export const MESSAGE_ABSTENTION =
   "Je ne trouve pas cette information dans la documentation RH de Kalyo. Pour une question RH, vous pouvez ouvrir un ticket dans l'espace RH.";
 
-// Le score du passage le plus proche de la question (0 sans passage). Ce n'est pas forcément celui du premier : depuis le
-// chapitre 9, la fusion et le reclassement changent l'ordre des passages, pas leurs scores
+// Le score du passage le plus proche de la question (0 sans passage). Ce n'est pas forcément celui du premier : la
+// fusion et le reclassement changent l'ordre des passages, pas leurs scores
 export const meilleurScore = (resultats: Resultat[]) => Math.max(0, ...resultats.map((r) => r.score));
 
 // 1. Avant le LLM : même le passage le plus proche est loin de la question

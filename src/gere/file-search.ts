@@ -1,6 +1,6 @@
 // Répondre avec l'outil file_search de l'API Responses : le modèle d'OpenAI cherche lui-même dans le vector store, lit
 // les passages trouvés et répond en citant les fichiers. Une seule requête, là où Rhéa enchaîne recherche, prompt
-// augmenté et génération (chapitres 6 et 7)
+// augmenté et génération
 import type OpenAI from "openai";
 import { usageDe } from "../generation/openai.ts";
 import type { Usage } from "../llm.ts";
@@ -89,8 +89,7 @@ export async function repondreAvecFileSearch(client: OpenAI, modele: string, dem
     texte += c.text;
   }
   // Il arrive que le modèle écrive ses citations en marqueurs bruts dans le texte, au lieu de les rendre en annotations
-  // (défaut signalé plusieurs fois sur le forum d'OpenAI, revenu après un correctif annoncé en juin 2026) : on retire ces
-  // marqueurs et on les lit comme des citations
+  // (défaut signalé plusieurs fois sur le forum d'OpenAI) : on retire ces marqueurs et on les lit comme des citations
   const lus = lireMarqueurs(texte, parAppel);
   return {
     texte: lus.texte,
@@ -108,10 +107,11 @@ export async function repondreAvecFileSearch(client: OpenAI, modele: string, dem
 // (une autre sorte de citation) est retiré lui aussi, sans être lu
 const MARQUEUR = /\uE200([^\uE200\uE201]*)\uE201/g;
 
-// On retire chaque marqueur du texte et on garde ses références comme citations, au même endroit. turnKfileN : le
-// passage numéro N du K-ième appel de l'outil, comptés à partir de 0 (si l'appel n'existe pas, le N-ième de tous les
-// passages) ; c'est ce que montrent nos réponses, toutes à un seul appel (le contenu cité correspond) ; aucune règle
-// documentée. decaler ramène une position du texte d'origine dans le texte sans marqueurs
+// On retire chaque marqueur du texte et on garde ses références comme citations, au même endroit. OpenAI décrit ces
+// marqueurs pour les citations qu'on fabrique soi-même : un début, des séparateurs, une fin, et un identifiant de source
+// par tour. Pour file_search, rien ne dit à quel passage renvoie turnKfileN : nous lisons le passage numéro N du K-ième
+// appel de l'outil, comptés à partir de 0 (si l'appel n'existe pas, le N-ième de tous les passages). decaler ramène une
+// position du texte d'origine dans le texte sans marqueurs
 export function lireMarqueurs(texte: string, parAppel: PassageTrouve[][]) {
   const tous = parAppel.flat();
   const citations: Citation[] = [];

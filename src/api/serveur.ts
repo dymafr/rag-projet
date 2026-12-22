@@ -25,7 +25,7 @@ const Echange = z.strictObject({
 const Demande = z.strictObject(
   {
     question: Question,
-    // Les échanges précédents de la conversation, s'il y en a (chapitre 9) : les TOURS derniers, ceux que lit la condensation
+    // Les échanges précédents de la conversation, s'il y en a : les TOURS derniers, ceux que lit la condensation
     historique: z.array(Echange).max(TOURS, `historique trop long : ${TOURS} échanges au plus`).default([]),
   },
   "attendu : un objet JSON avec la clé question, et l'historique s'il y en a un",

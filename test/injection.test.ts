@@ -1,4 +1,4 @@
-// Tests de la défense contre l'injection indirecte (chapitre 13, leçon 2) : les caractères invisibles, le repérage des
+// Tests de la défense contre l'injection indirecte : les caractères invisibles, le repérage des
 // phrases adressées à l'assistant (sur des exemples écrits ici, puis sur les tickets du corpus, sans jamais afficher leur
 // texte), la quarantaine à l'ingestion, la provenance des passages et la règle de deux dans la boucle de l'agent.
 // Faux LLM et fausse recherche : ni clé, ni base, ni réseau. Lancement : npm test

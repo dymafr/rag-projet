@@ -1,4 +1,4 @@
-// Chercher sans vecteurs (leçon 7) : les outils d'un agent de code, sur le texte des documents de Kalyo rangé en fichiers
+// Chercher sans vecteurs : les outils d'un agent de code, sur le texte des documents de Kalyo rangé en fichiers
 // (npm run textes). Lister les fichiers, y chercher un mot ou une expression comme grep, lire quelques lignes. Ni
 // embedding, ni index : le LLM choisit les mots à chercher et ce qu'il lit
 import { readdir, readFile } from "node:fs/promises";

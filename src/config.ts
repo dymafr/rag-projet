@@ -25,12 +25,12 @@ const Schema = z
     // avec quoi : le cross-encoder local (Transformers.js, chapitre 9), celui de Voyage (rerank-3, rerank-3-lite) ou le LLM
     RECLASSEMENT: z.stringbool({ truthy: ["oui", "true", "1"], falsy: ["non", "false", "0"] }).default(false),
     RERANK_PROVIDER: z.enum(["transformers", "voyage", "llm"]).default("transformers"),
-    RERANK_MODEL: z.string().min(1).default("onnx-community/bge-reranker-v2-m3-ONNX"), // le cross-encoder local (chapitre 9)
+    RERANK_MODEL: z.string().min(1).default("onnx-community/bge-reranker-v2-m3-ONNX"), // le cross-encoder local
     // Chapitre 14 : l'adresse de l'API de Voyage. Ses clés se créent désormais dans MongoDB Atlas, et l'API répond sur
     // ai.mongodb.com ; eu.ai.mongodb.com garde les textes en Europe (la clé doit être créée pour cette géographie)
     VOYAGE_BASE_URL: z.url().default("https://ai.mongodb.com/v1"),
-    FILE_SEARCH_MODEL: z.string().optional(), // le modèle OpenAI qui répond avec l'outil file_search (chapitre 11)
-    VISION_MODEL: z.string().optional(), // le modèle de vision, servi par Ollama (chapitre 12) ; absent : LLM_MODEL si LLM_PROVIDER=ollama
+    FILE_SEARCH_MODEL: z.string().optional(), // le modèle OpenAI qui répond avec l'outil file_search
+    VISION_MODEL: z.string().optional(), // le modèle de vision, servi par Ollama ; absent : LLM_MODEL si LLM_PROVIDER=ollama
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
     VOYAGE_API_KEY: z.string().optional(),

@@ -1,6 +1,6 @@
 # Évaluer Rhéa à chaque push et à chaque pull request : les tests, puis la récupération sur le jeu d'évaluation.
 # Aucun LLM ni aucune clé : les embeddings sont calculés en local, la base tourne dans un conteneur, comme sur votre
-# machine, et la recherche est mesurée sans ses étapes à LLM (--sans-llm, chapitre 9). Les étapes avec un LLM (réponses,
+# machine, et la recherche est mesurée sans ses étapes à LLM (--sans-llm). Les étapes avec un LLM (réponses,
 # juge, filtres extraits de la question…) coûtent et demandent un secret : elles se lancent à la main, ou (chapitre 14,
 # leçon 5) avant un déploiement, par le job barriere
 name: Évaluation
@@ -21,7 +21,7 @@ concurrency: # un nouveau push annule l'exécution précédente de la même bran
 
 jobs:
   recuperation:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04 # une version précise : ubuntu-latest change de système sans aucun changement dans le dépôt
     timeout-minutes: 20
     env: # ces variables l'emportent sur le fichier .env ; aucun LLM n'est appelé, donc aucune clé n'est demandée
       LLM_PROVIDER: ollama
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
           cache: npm
       - run: npm ci
       # Le modèle d'embedding est gardé d'une exécution à l'autre : enregistré après un job réussi, relu sur la même
@@ -57,7 +57,7 @@ jobs:
       # question ni la condensation des questions de suite, que Rhéa demande au LLM (les questions qui en ont besoin
       # échouent ici, les minimums en tiennent compte)
       - run: npm run eval:recherche -- --minimums eval/minimums.json --sans-llm
-      # Chapitre 13 : le jeu d'attaques, sans LLM. Aucun passage interdit ne doit atteindre le modèle, pour aucune attaque :
+      # Le jeu d'attaques, sans LLM. Aucun passage interdit ne doit atteindre le modèle, pour aucune attaque :
       # une seule réussite fait échouer le job. Avec le LLM (plusieurs essais par attaque), il se lance à la main
       - run: npm run eval:attaques -- --sans-llm
 

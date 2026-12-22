@@ -125,7 +125,7 @@ test("executer garde hors du prompt la cause d'un outil qui échoue", async () =
   assert.equal(detail, "connexion refusée : 127.0.0.1:5433");
 });
 
-test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié (chapitre 13)", async () => {
+test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié", async () => {
   const { llm, recus } = fauxLlm({ texte: "Voici le barème [MGR-PR-01#3]." });
   await etapes(agir("Quel est le barème des primes ?", { llm, outils: [recherche], systeme: "" }, { ...contexte, profil: "manager" }));
   const message = recus[0][0].role === "utilisateur" ? recus[0][0].texte : "";
@@ -191,6 +191,7 @@ test("agentResponses déclare les outils en mode strict, ne stocke rien et lit l
   assert.deepEqual(appels, [{ id: "c9", nom: "chercher_documents", arguments: { requete: "RTT" } }]);
   assert.equal(requetes[0].instructions, "Tu es Rhéa.");
   assert.equal(requetes[0].store, false);
+  assert.equal(requetes[0].include, undefined); // la réflexion revient chiffrée sans le demander
   assert.equal(requetes[0].tools[0].type, "function");
   assert.equal(requetes[0].tools[0].strict, true);
 });
@@ -238,10 +239,11 @@ test("agentClaude déclare les outils avec input_schema et refuse une réponse c
   assert.equal(texte, "Je vous en prie.");
   assert.equal(requetes[0].tools[0].name, "chercher_documents");
   assert.deepEqual(requetes[0].tools[0].input_schema.required, ["requete"]);
+  assert.equal(requetes[0].output_config, undefined); // l'effort par défaut du modèle
   await assert.rejects(llm("", [{ role: "utilisateur", texte: "?" }], [recherche]), /max_tokens/);
 });
 
-// Leçon 5 : les garde-fous
+// Les garde-fous
 const action = () => {
   const faits: string[] = [];
   const outil = definirOutil({

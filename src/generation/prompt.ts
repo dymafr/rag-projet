@@ -14,7 +14,7 @@ export type PromptAugmente = {
   utilisateur: string; // le message : les passages, la date du jour, puis la question
   passages: Resultat[]; // les passages gardés : le passage [n] est passages[n - 1]
   ecartes: Resultat[]; // ceux qui ne tenaient plus dans le budget
-  question: string; // la question et la date, gardées à part : la leçon 4 construit le message autrement
+  question: string; // la question et la date, gardées à part : un autre générateur peut construire le message autrement
   date: string;
 };
 
@@ -30,10 +30,10 @@ export const CITER =
 // 1. Un passage entre balises, avec son numéro (celui que Rhéa citera), son identifiant et son chemin de titres.
 // Une balise passage ou passages écrite dans le texte ou le titre, ouvrante ou fermante, quelles que soient la casse et les
 // espaces, est neutralisée : un passage ne peut ni fermer la liste ni en ouvrir un autre. Cela rend une injection plus difficile, sans l'empêcher.
-// Sans numéro (l'agent du chapitre 10, qui cherche plusieurs fois), le passage se cite par sa source.
-// Chapitre 13 : le passage d'un ticket dit son origine, un salarié et non le service RH. C'est un indice pour le LLM, qui
-// distingue mieux une donnée d'une consigne quand il sait d'où elle vient ; un indice seulement, qu'un texte piégé peut
-// imiter. Et les caractères invisibles sont retirés, même d'un index construit avant ce chapitre
+// Sans numéro (l'agent, qui cherche plusieurs fois), le passage se cite par sa source.
+// Le passage d'un ticket dit son origine, un salarié et non le service RH. C'est un indice pour le LLM, qui distingue
+// mieux une donnée d'une consigne quand il sait d'où elle vient ; un indice seulement, qu'un texte piégé peut imiter. Et
+// les caractères invisibles sont retirés ici aussi : un index construit avant ce nettoyage peut encore en contenir
 export function baliser(passage: Resultat, numero?: number): string {
   const titre = retirerInvisibles(passage.titres.join(" > ")).replaceAll('"', "'").replace(/<(\s*\/?\s*passages?)/gi, "&lt;$1");
   const texte = retirerInvisibles(passage.texte).replace(/<(\s*\/?\s*passages?)/gi, "&lt;$1");
@@ -42,7 +42,7 @@ export function baliser(passage: Resultat, numero?: number): string {
   return `<passage ${attribut}source="${passage.id}" ${origine}titre="${titre}">\n${texte}\n</passage>`;
 }
 
-// Les tickets portent un identifiant de la forme TK-2026-0060 (chapitre 4)
+// Les tickets portent un identifiant de la forme TK-2026-0060
 export const estUnTicket = (passage: Resultat) => /^TK-\d{4}-\d{4}$/.test(passage.document);
 
 // 2. Les passages, du plus proche au moins proche, tant qu'ils tiennent dans le budget. Un passage trop long

@@ -151,7 +151,7 @@ async function avecServeur(d: DependancesServeur, essai: (adresse: string) => Pr
     serveur.close();
   }
 }
-const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté (chapitre 13)
+const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté
 const poser = (adresse: string, corps: object = { question: "Combien de jours de télétravail ?" }, entetes: Record<string, string> = ENTETES_JSON) =>
   fetch(`${adresse}/ask`, { method: "POST", headers: entetes, body: JSON.stringify(corps) });
 

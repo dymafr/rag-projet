@@ -7,10 +7,12 @@ import type { Citation, Generation, Morceau } from "./generateur.ts";
 import { finDuMessage, type PromptAugmente } from "./prompt.ts";
 import { ReponseRhea, type DemandeJson } from "./structure.ts";
 
-// La réflexion, active d'office sur certains modèles, compte dans cette limite, comme le texte de la réponse. Chapitre 14 :
-// Opus 5.5 réfléchit toujours, sans réglage pour l'en empêcher ; 4 096 tokens ne suffisaient plus. Seuls les tokens
+// La réflexion, active d'office sur certains modèles, compte dans cette limite, comme le texte de la réponse.
+// Certains réfléchissent toujours, sans réglage pour les en empêcher ; 4 096 tokens ne suffisaient plus. Seuls les tokens
 // écrits se paient : une limite haute ne coûte rien de plus
 const MAX_TOKENS = 16_000;
+// Un effort bas : Rhéa répond en quelques phrases à partir des passages, sans longue réflexion préalable
+const EFFORT = "low";
 
 // 1. Un passage devient un bloc search_result. Claude cite des blocs de texte entiers :
 // un bloc par paragraphe donne des citations plus précises qu'un seul bloc pour tout le passage
@@ -53,8 +55,8 @@ export function usageDe({ input_tokens, cache_creation_input_tokens, cache_read_
 }
 
 // 3. L'appel : le prompt système, puis un seul message avec les blocs des passages, la date du jour et la question.
-// En JSON (leçon 5), Claude refuse les citations natives (erreur 400) : les passages partent alors en texte,
-// numérotés comme pour OpenAI, et output_config donne le schéma à suivre
+// En JSON, les citations natives ne reviennent pas (la réponse arrive sans citation) : les passages partent alors en texte,
+// numérotés comme pour OpenAI, et output_config donne aussi le schéma à suivre
 export async function repondreAvecClaude(client: Anthropic, modele: string, prompt: PromptAugmente, json?: DemandeJson): Promise<Generation> {
   const contenu: Anthropic.ContentBlockParam[] = json
     ? [{ type: "text", text: json.consigne ? `${prompt.utilisateur}\n\n${json.consigne}` : prompt.utilisateur }]
@@ -64,7 +66,7 @@ export async function repondreAvecClaude(client: Anthropic, modele: string, prom
     max_tokens: MAX_TOKENS,
     system: prompt.systeme,
     messages: [{ role: "user", content: contenu }],
-    ...(json && { output_config: { format: zodOutputFormat(ReponseRhea) } }),
+    output_config: { effort: EFFORT, ...(json && { format: zodOutputFormat(ReponseRhea) }) },
   });
   // Un refus de sécurité ou une réponse coupée ne doit pas passer pour une réponse complète
   if (reponse.stop_reason !== "end_turn") {
@@ -75,12 +77,18 @@ export async function repondreAvecClaude(client: Anthropic, modele: string, prom
   return { texte, citations, usage: usageDe(reponse.usage) };
 }
 
-// 4. En flux (leçon 8) : la même requête, en flux. Les morceaux de texte arrivent au fil de l'écriture, et chaque
+// 4. En flux : la même requête, avec le même effort. Les morceaux de texte arrivent au fil de l'écriture, et chaque
 // citation dès qu'elle est prête. Comme lireReponse, on ajoute [n] à la fin de chaque bloc de texte qui cite le passage n
 export async function* streamerAvecClaude(client: Anthropic, modele: string, prompt: PromptAugmente, signal?: AbortSignal): AsyncGenerator<Morceau> {
   const contenu: Anthropic.ContentBlockParam[] = [...prompt.passages.map(blocDeRecherche), { type: "text", text: finDuMessage(prompt.question, prompt.date) }];
   const flux = client.messages.stream(
-    { model: modele, max_tokens: MAX_TOKENS, system: prompt.systeme, messages: [{ role: "user", content: contenu }] },
+    {
+      model: modele,
+      max_tokens: MAX_TOKENS,
+      output_config: { effort: EFFORT },
+      system: prompt.systeme,
+      messages: [{ role: "user", content: contenu }],
+    },
     { signal },
   );
   const numerosDuBloc = new Set<number>();

@@ -1,5 +1,5 @@
 // Le journal de l'agent : une ligne JSON par appel d'outil, dans journal/agent-AAAA-MM-JJ.jsonl. On y retrouve, après
-// coup, ce que l'agent a fait, pour qui, et ce que ça a donné. Chapitre 13, leçon 4 : un journal est une copie de plus,
+// coup, ce que l'agent a fait, pour qui, et ce que ça a donné. Un journal est une copie de plus,
 // souvent moins bien protégée que la base. Il ne garde donc que des références, jamais les données elles-mêmes :
 // - le salarié par un pseudonyme (un HMAC du matricule), pas son matricule ; la clé est rangée ailleurs que le journal ;
 // - le nom des arguments que l'outil déclare, pas leur valeur (une requête peut nommer un collègue ou une maladie) ;
@@ -56,7 +56,7 @@ export function journalJsonl(dossier = "journal", { cle = CLE_DU_JOURNAL, jours 
     pret ??= purgerJournal(dossier, entree.horodatage.slice(0, 10), jours).then(() => cleDuJournal(cle));
     const secret = await pret;
     const { horodatage, matricule, ...reste } = entree;
-    // Une référence peut porter un matricule (la fiche ORGANIGRAMME-K0006#1 du chapitre 12, essai du 19 octobre) : tout
+    // Une référence peut porter un matricule (la fiche de l'organigramme ORGANIGRAMME-K0006#1, par exemple) : tout
     // matricule d'un identifiant de passage passe aussi par le pseudonyme (l'outil et les champs : agent/boucle.ts)
     const sansMatricule = (texte: string) => texte.replace(/\bK\d{4}\b/g, (m) => pseudonyme(m, secret));
     const ligne = { horodatage, salarie: matricule ? pseudonyme(matricule, secret) : null, ...reste, passages: reste.passages.map(sansMatricule) };

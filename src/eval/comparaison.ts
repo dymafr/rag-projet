@@ -1,4 +1,4 @@
-// Comparer des systèmes sur le jeu d'évaluation (chapitre 11, leçon 4) : la latence par centiles, et le coût de chaque
+// Comparer des systèmes sur le jeu d'évaluation : la latence par centiles, et le coût de chaque
 // question à partir des tokens et des appels de recherche, aux tarifs notés dans eval/tarifs.json
 import { readFile } from "node:fs/promises";
 import { z } from "zod";

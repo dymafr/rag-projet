@@ -1,11 +1,10 @@
 // L'outil organigramme de Rhéa : qui est le manager de qui, qui travaille dans quelle équipe. Il répond aux questions
 // relationnelles (« qui valide mes congés ? », « qui est le manager de mon manager ? ») que la recherche dans les
-// documents ne sait pas traiter : la réponse n'est écrite dans aucun passage, elle se lit en suivant des liens.
+// documents ne sait pas traiter : la réponse n'est presque jamais écrite dans un passage, elle se lit en suivant des liens.
 // La règle (qui valide, sous quel délai) reste dans les documents : le LLM combine les deux outils. La fiche rendue
 // est un passage comme les autres, avec sa source au format des autres (ORGANIGRAMME-K0042#1) : le LLM la cite entre
-// crochets, et l'on vérifie qu'il cite une fiche réellement lue. Essai du 17 octobre : sans source à citer,
-// le modèle local écrivait [consulter_organigramme], le nom de l'outil, malgré la consigne contraire
-// du prompt : d'où cette fiche citable
+// crochets, et l'on vérifie qu'il cite une fiche réellement lue. Sans source à citer, un modèle peut
+// écrire [consulter_organigramme], le nom de l'outil, malgré la consigne contraire du prompt : d'où cette fiche citable
 import { z } from "zod";
 import { baliser } from "../generation/prompt.ts";
 import { chaine, equipe, nomComplet, trouver, type Personne } from "../graphe/organigramme.ts";
@@ -24,8 +23,8 @@ export const consulterOrganigramme = (base: Base) =>
       "Donne la place d'une personne dans l'organigramme de Kalyo : son poste, son manager, la chaîne de ses managers " +
       "jusqu'à la direction, et son équipe (noms et effectif) si elle en a une. Sans paramètre : le salarié qui pose la " +
       "question. À appeler pour toute question sur un manager, un responsable, une équipe, ou pour savoir qui valide une demande ou qui " +
-      "contacter : la documentation ne donne le nom d'aucun manager. La règle elle-même (délai, démarche) est dans les " +
-      "documents, avec chercher_documents. Renvoie une fiche balisée, à citer par sa source entre crochets.",
+      "contacter : la documentation ne nomme que quelques managers, l'organigramme les connaît tous. La règle elle-même " +
+      "(délai, démarche) est dans les documents, avec chercher_documents. Renvoie une fiche balisée, à citer par sa source entre crochets.",
     parametres: z.object({
       // Facultatif, donc nullable (le mode strict d'OpenAI exige chaque champ) : null pour le salarié connecté
       personne: z.string().trim().min(2).max(80).nullable().describe("Le nom, le prénom et le nom, ou le matricule (K0042) d'une personne de Kalyo ; null pour le salarié connecté"),

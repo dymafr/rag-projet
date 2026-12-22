@@ -32,13 +32,13 @@ export async function creerIndex(base: Base, stockage: Stockage = "vector", tabl
     USING hnsw (embedding ${stockage}_cosine_ops) WITH (m = 16, ef_construction = 64)`);
 }
 
-// La recherche plein texte (chapitre 9). La configuration rhea : celle du français, où chaque mot accentué passe par
+// La recherche plein texte. La configuration rhea : celle du français, où chaque mot accentué passe par
 // trois dictionnaires. rhea_vides écarte les mots vides (le, de, à, été…) ; unaccent retire les accents (« fievre »
 // trouve « fièvre ») ; french_stem ramène le mot à sa racine (« congé », « congés » et « conges » donnent « cong »).
 // Les mots vides sont écartés avant de retirer les accents : sans son accent, « à » deviendrait « a », que la liste ne
 // connaît pas. La colonne tsv : les mots du texte ramenés à leur racine, calculés par PostgreSQL à chaque écriture du
 // texte (GENERATED … STORED). Et l'index GIN, qui sait quels passages contiennent chaque mot. Sans danger si tout
-// existe déjà : on peut l'appeler sur une base indexée avant ce chapitre
+// existe déjà : on peut l'appeler sur une base indexée sans plein texte
 export async function ajouterPleinTexte(base: Base, table = "chunks") {
   await base.query("CREATE EXTENSION IF NOT EXISTS unaccent");
   const { rows } = await base.query("SELECT 1 FROM pg_ts_config WHERE cfgname = 'rhea'"); // pas de IF NOT EXISTS ici
@@ -75,11 +75,11 @@ export async function ecrireIndexation(base: Base, { modele, dimension, stockage
 // Remplace la table chunks par chunks_nouveau, reconstruite à côté. À faire dans une transaction :
 // une recherche voit l'ancienne table ou la nouvelle, jamais une table à moitié remplie
 export async function basculer(base: Base) {
-  // CASCADE : une vue construite sur chunks (celle de LangChain, chapitre 11) disparaît avec l'ancienne table, sinon
+  // CASCADE : une vue construite sur chunks (celle de LangChain) disparaît avec l'ancienne table, sinon
   // PostgreSQL refuse de la supprimer ; npm run langchain recrée la vue à son prochain lancement
   await base.query("DROP TABLE IF EXISTS chunks CASCADE");
   await base.query("ALTER TABLE chunks_nouveau RENAME TO chunks");
   await base.query("ALTER INDEX chunks_nouveau_pkey RENAME TO chunks_pkey");
   await base.query("ALTER INDEX chunks_nouveau_embedding_idx RENAME TO chunks_embedding_idx");
-  await base.query("ALTER INDEX IF EXISTS chunks_nouveau_tsv_idx RENAME TO chunks_tsv_idx"); // chapitre 9
+  await base.query("ALTER INDEX IF EXISTS chunks_nouveau_tsv_idx RENAME TO chunks_tsv_idx"); // l'index du plein texte
 }

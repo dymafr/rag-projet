@@ -1,5 +1,5 @@
 // Diagnostiquer la récupération à partir des traces : pour chaque question couverte, où est tombé le premier passage
-// qui répond (noté 2) ? Chaque cas appelle un remède différent, que les leçons suivantes mettent en place
+// qui répond (noté 2) ? Chaque cas appelle un remède différent : chercher autrement, réordonner ou trier
 import type { QuestionDeReference } from "./jeu.ts";
 import { mesurerRecuperation, moyennes, type Notes } from "./recuperation.ts";
 import { mcNemar } from "./statistiques.ts";
@@ -27,7 +27,7 @@ export function diagnostiquer(candidats: string[], notes: Notes, k: number, brui
   return { diagnostic: devant >= bruit ? "noye" : "trouve", rang: i + 1, devant };
 }
 
-// Le diagnostic et les mesures du chapitre 8 de chaque question couverte présente dans les traces
+// Le diagnostic et les mesures de récupération de chaque question couverte présente dans les traces
 export function diagnostiquerTraces(fichier: FichierDeTraces, jeu: QuestionDeReference[], k: number) {
   const traces = new Map(fichier.traces.map((t) => [t.id, t]));
   return jeu.flatMap((q) => {

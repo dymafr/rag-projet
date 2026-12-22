@@ -1,6 +1,6 @@
 // Analyser les erreurs d'une exécution de l'évaluation : chaque question à problème, rangée selon l'étape où il apparaît
 // en premier, avec ce qu'il faut relire, puis les étapes par ordre de priorité. Aucun appel au LLM ni à la base
-// Lancement : npm run eval:erreurs -- --dossier eval/resultats/2026-10-09
+// Lancement : npm run eval:erreurs -- --dossier eval/resultats/AAAA-MM-JJ
 import { parseArgs } from "node:util";
 import { faireLeBilan } from "../eval/bilan.ts";
 import { lireCitations } from "../eval/citations.ts";

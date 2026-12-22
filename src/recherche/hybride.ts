@@ -1,6 +1,6 @@
 // La recherche hybride : la recherche vectorielle et la recherche plein texte, lancées chacune avec ses candidats, puis
 // fusionnées par leurs rangs (fusion.ts). Le score de chaque passage reste sa similarité cosinus avec la question : c'est
-// lui que compare le seuil d'abstention du chapitre 7. La fusion ne change que l'ordre
+// lui que compare le seuil d'abstention. La fusion ne change que l'ordre
 import type { Base } from "../stockage/base.ts";
 import { noter, pluriel } from "../trace/trace.ts";
 import { fusionner, K_RRF } from "./fusion.ts";

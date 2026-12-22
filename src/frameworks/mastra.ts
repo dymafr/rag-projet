@@ -1,11 +1,11 @@
-// L'agent du chapitre 10 confié à Mastra (chapitre 11) : Mastra fournit la boucle (appels d'outils, tours, arrêt), à la
+// L'agent de Rhéa confié à Mastra : Mastra fournit la boucle (appels d'outils, tours, arrêt), à la
 // place de src/agent/boucle.ts ; on lui donne nos outils tels quels, le prompt de l'agent et le modèle de .env
 import { Agent } from "@mastra/core/agent";
 import { createTool } from "@mastra/core/tools";
 import type { Contexte, Outil } from "../agent/outil.ts";
 import { config } from "../config.ts";
 
-// Un outil du chapitre 10 devient un outil Mastra : même nom, même description, même schéma zod. Le contexte (la date,
+// Un outil de Rhéa devient un outil Mastra : même nom, même description, même schéma zod. Le contexte (la date,
 // le salarié connecté) reste fixé par notre code, jamais par le LLM
 export const versMastra = (outil: Outil, contexte: Contexte) =>
   createTool({
@@ -17,8 +17,8 @@ export const versMastra = (outil: Outil, contexte: Contexte) =>
 
 // Le modèle de .env : Ollama par son API compatible OpenAI, ou un fournisseur hébergé désigné par « fournisseur/modèle »
 // (Mastra lit alors la clé dans l'environnement : OPENAI_API_KEY, ANTHROPIC_API_KEY). Pour Ollama, l'API Chat
-// Completions : avec l'API Responses, Mastra renvoie au deuxième tour une référence à la réponse précédente, gardée chez
-// OpenAI, qu'Ollama ne connaît pas
+// Completions, celle que Mastra prend d'office pour une adresse à soi : par l'API Responses, le réglage reasoningEffort
+// de reglagesMastra ne partirait pas
 export const modeleMastra = () =>
   config.LLM_PROVIDER === "ollama"
     ? { providerId: "ollama", modelId: config.LLM_MODEL, url: `${config.OLLAMA_BASE_URL}/v1`, apiKey: "ollama", api: "chat" as const }

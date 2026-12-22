@@ -25,7 +25,7 @@ export function requetePleinTexte(question: string, k: number, filtres: Filtres)
       -- 2. Pour chacun, le nombre de passages qui le contiennent (ndoc) : moins il y en a, plus le mot est discriminant.
       -- ts_stat relit toute la table à chaque question, tous les passages comptés (même ceux que les filtres écartent) :
       -- rien sur quelques centaines de passages ; sur des millions, on calculerait ces nombres à l'indexation. Sous la
-      -- sécurité par ligne (chapitre 13), ts_stat et count(*) ne comptent que les passages que le lecteur peut lire
+      -- sécurité par ligne, ts_stat et count(*) ne comptent que les passages que le lecteur peut lire
       SELECT word AS lexeme, ndoc FROM ts_stat('SELECT tsv FROM chunks')
       WHERE word IN (SELECT lexeme FROM unnest(to_tsvector('rhea', $1)))
     ),

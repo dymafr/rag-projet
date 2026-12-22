@@ -42,7 +42,7 @@ export const consulterSolde = (base: Base) =>
     },
   });
 
-// Leçon 4 : une deuxième source, la table des salariés. Une règle qui dépend de la situation du salarié (ancienneté,
+// Une deuxième source, la table des salariés. Une règle qui dépend de la situation du salarié (ancienneté,
 // site, temps partiel) demande deux appels : la règle dans les documents, la situation dans la base
 export const consulterProfil = (base: Base) =>
   definirOutil({

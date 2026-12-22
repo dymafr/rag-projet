@@ -1,4 +1,4 @@
-// Tests des fuites par le contexte et par le journal (chapitre 13, leçon 4) : les secrets caviardés à l'ingestion, rien
+// Tests des fuites par le contexte et par le journal : les secrets caviardés à l'ingestion, rien
 // de secret dans les prompts (le « contexte caché »), et un journal qui ne garde que des références, sous pseudonyme,
 // six mois. Les fausses clés sont assemblées à l'exécution : écrites en entier dans un fichier, elles feraient réagir
 // les scanners de secrets (ceux de GitHub, par exemple). Lancement : npm test
@@ -14,6 +14,7 @@ import type { LlmAgent } from "../src/agent/llm-agent.ts";
 import { ingerer } from "../src/ingestion/pipeline.ts";
 import { caviarder } from "../src/ingestion/secrets.ts";
 import type { Resultat } from "../src/recherche/vectorielle.ts";
+import { masquer } from "../src/rgpd/minimisation.ts";
 
 const x = (n: number) => "Ab3".repeat(n).slice(0, n); // des caractères qui ressemblent à une clé, sans en être une
 const FAUSSES = {
@@ -34,6 +35,8 @@ const AUTRES: [regle: string, secret: string][] = [
   ["jeton Slack", `xapp-1-A0${x(10)}-${x(40)}`],
   ["clé AWS", `ASIA${"ABCD1234EFGH5678"}`],
   ["mot de passe", `Mot de passe du wifi invités : ${x(12)}`],
+  ["chaîne de connexion", `redis://:${x(12)}@cache.exemple.invalid:6379/0`], // sans utilisateur, la forme ordinaire de Redis
+  ["chaîne de connexion", `postgres://rhea:${x(5)}/${x(6)}@base.exemple.invalid:5432/rhea`], // un « / » que rien n'a encodé
 ];
 
 test("caviarder reconnaît chaque forme de secret et ne laisse que [secret retiré]", () => {
@@ -52,6 +55,8 @@ test("caviarder laisse passer les phrases de l'intranet qui parlent de mots de p
     "Ne communiquez votre mot de passe à personne. Le support ne vous le demandera jamais.",
     "J'ai oublié mon mot de passe : impossible de me connecter depuis lundi.", // un ticket, pas un secret
     "Tout est sur https://intranet.kalyo.fr/rh ou sur mailto:rh@kalyo.fr.",
+    "Écrivez à test@exemple.invalid, ou voyez https://exemple.invalid/equipe@lyon et https://exemple.invalid/a:b@lyon.",
+    "L'outil répond sur https://exemple.invalid:8443/equipe@lyon, http://[::1]:3000/equipe@lyon, https://exemple.invalid:8443?a=test@exemple.invalid.",
     "Le code EMA, l'article 12.3, une gestion risk-free.",
   ]) {
     assert.deepEqual(caviarder(texte).regles, [], texte);
@@ -71,13 +76,13 @@ test("rien de secret dans les prompts : le prompt système se suppose découvrab
   }
 });
 
-async function corpusAvecUneCle(t: TestContext) {
+async function corpusAvecUneCle(t: TestContext, message = `L'outil refuse ma connexion, voici ma clé ${FAUSSES["clé OpenAI"]}, qu'est-ce qui ne va pas ?`) {
   const racine = await mkdtemp(join(tmpdir(), "rhea-secrets-"));
   t.after(() => rm(racine, { recursive: true, force: true }));
   for (const dossier of ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets"]) await mkdir(join(racine, dossier));
   await writeFile(join(racine, "tickets", "tickets.json"), JSON.stringify([{
     id: "TK-2026-9201", date: "2026-06-01", site: "lyon", demandeur: { matricule: "K0199", prenom: "Test", nom: "Exemple" }, categorie: "Outils",
-    sujet: `Accès à l'outil de notes de frais (jeton ${FAUSSES["jeton GitHub"]})`, message: `L'outil refuse ma connexion, voici ma clé ${FAUSSES["clé OpenAI"]}, qu'est-ce qui ne va pas ?`,
+    sujet: `Accès à l'outil de notes de frais (jeton ${FAUSSES["jeton GitHub"]})`, message,
     reponse: "Ne communiquez jamais une clé : nous la révoquons et vous en envoyons une nouvelle.", traite_par: "K0006", statut: "clos",
   }]));
   return { racine, sortie: join(racine, "sortie", "documents.jsonl"), journal: join(racine, "sortie", "ingestion.log"), effacements: join(racine, "aucun.json") };
@@ -92,6 +97,28 @@ test("une clé collée dans un ticket est caviardée avant l'index, et signalée
   const ecrit = (await readFile(options.sortie, "utf8")) + (await readFile(options.journal, "utf8"));
   assert.ok(!ecrit.includes(FAUSSES["clé OpenAI"]) && !ecrit.includes(FAUSSES["jeton GitHub"]));
   assert.match(ecrit, /SECRET TK-2026-9201 \(jeton GitHub, clé OpenAI\) caviardé, à révoquer/);
+});
+
+test("le mot de passe d'une chaîne de connexion, dans un ticket, est un secret à révoquer, pas une adresse électronique à masquer", async (t) => {
+  const hote = "base.exemple.invalid"; // un hôte qui ne peut pas exister
+  for (const chaine of [
+    ...[x(12), `${x(5)}!${x(6)}`, `${x(4)}.${x(4)}+${x(3)}`, `${x(5)}:${x(6)}`, `${x(5)}/${x(6)}`, `${x(5)}@${x(6)}`].map((motDePasse) => `postgres://rhea:${motDePasse}@${hote}:5432/rhea`),
+    `redis://:${x(12)}@${hote}:6379/0`,
+  ]) {
+    const options = await corpusAvecUneCle(t, `Le script ne se connecte plus, voici l'adresse : ${chaine} Écrivez-moi à test@exemple.invalid.`);
+    const bilan = await ingerer(options);
+    assert.deepEqual(bilan.secrets, [{ id: "TK-2026-9201", regles: ["jeton GitHub", "chaîne de connexion"] }], chaine);
+    // Rien n'en reste, pas même un morceau ; la vraie adresse électronique, elle, est toujours masquée
+    assert.match(bilan.documents[0].texte, /voici l'adresse : \[secret retiré\].*Écrivez-moi à \[adresse électronique\]/, chaine);
+    assert.doesNotMatch(await readFile(options.sortie, "utf8"), /Ab3|(?:postgres|redis):/, chaine);
+  }
+});
+
+test("une adresse électronique dans une adresse web ordinaire reste masquée, et n'est pas prise pour un secret", () => {
+  for (const adresse of ["https://exemple.invalid/contact/", "https://exemple.invalid:8443/contact/", "https://exemple.invalid:8443?a=", "mailto:"]) {
+    const { texte } = masquer(`${adresse}test@exemple.invalid`);
+    assert.deepEqual(caviarder(texte), { texte: `${adresse}[adresse électronique]`, regles: [] });
+  }
 });
 
 test("le pseudonyme dépend de la clé : sans elle, on ne le recalcule pas ; la clé n'est jamais écrasée, ni acceptée abîmée", async (t) => {
@@ -129,7 +156,7 @@ test("une question qui nomme un collègue ne laisse dans le journal ni son nom, 
   const dossier = await mkdtemp(join(tmpdir(), "rhea-journal-"));
   t.after(() => rm(dossier, { recursive: true, force: true }));
   const ticket: Resultat = { id: "TK-2026-0066#1", document: "TK-2026-0066", titres: ["Salaire"], texte: "Question : le salaire de [nom] ?", score: 0.7 };
-  // La fiche de l'organigramme porte un matricule dans son identifiant (chapitre 12)
+  // La fiche de l'organigramme porte un matricule dans son identifiant
   const fiche: Resultat = { id: "ORGANIGRAMME-K0042#1", document: "ORGANIGRAMME-K0042", titres: ["Organigramme"], texte: "…", score: 1 };
   let tours = 0;
   const llm: LlmAgent = async () =>

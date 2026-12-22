@@ -1,6 +1,6 @@
-// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là que le lecteur a le droit de lire
-// (chapitre 13). Au chapitre 6, la recherche vectorielle seule ; le chapitre 9 ajoute d'autres étapes, chacune mesurée
-// sur le jeu d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
+// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là que le lecteur a le droit de lire. La
+// recherche vectorielle d'abord ; d'autres étapes s'y ajoutent, chacune mesurée sur le jeu
+// d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
 import { config } from "../config.ts";
 import { nomDuModele, vectoriser } from "../embeddings/fournisseurs.ts";
 import { creerLlm, type Llm } from "../llm.ts";
@@ -46,7 +46,7 @@ export const LLM_DE_LA_RECHERCHE = `${config.LLM_RECHERCHE_PROVIDER ?? config.LL
 export const nomDuReclasseur = (reclasseur: Reglages["reclasseur"]) => (reclasseur === "llm" ? `llm ${LLM_DE_LA_RECHERCHE}` : `${config.RERANK_PROVIDER} ${config.RERANK_MODEL}`);
 
 // Une recherche, pour une requête : celle du mode choisi. Le plein texte cherche des mots-clés : la requête, enrichie du
-// vocabulaire de Kalyo si le réglage vocabulaire est actif (leçon 4)
+// vocabulaire de Kalyo si le réglage vocabulaire est actif
 async function chercherUneFois(base: Base, requete: string, k: number, filtres: Filtres, reglages: Reglages): Promise<Resultat[]> {
   const motsCles = reglages.vocabulaire ? enrichir(requete) : requete;
   if (reglages.mode === "plein-texte") return chercherPleinTexte(base, motsCles, k, filtres);
@@ -134,7 +134,7 @@ export async function trouverPassages(
     });
   }
   // 4. Le score de chaque passage doit être sa similarité cosinus avec la question : c'est elle que compare le seuil
-  // d'abstention du chapitre 7. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
+  // d'abstention. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
   // viennent des requêtes du LLM : on les recalcule avec la question
   if ((reglages.mode === "plein-texte" || reglages.transformation) && resultats.length > 0) { // aucun passage : rien à noter
     resultats = await avecSimilarites(base, question, resultats);

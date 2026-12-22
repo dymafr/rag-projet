@@ -1,8 +1,8 @@
-// Faire répondre un système aux questions du jeu d'évaluation (chapitre 11, leçon 4) : le pipeline maison, la réécriture
-// LangChain ou le RAG géré d'OpenAI. Pour chaque question, on enregistre au format des traces de l'agent (chapitre 10) ce
+// Faire répondre un système aux questions du jeu d'évaluation : le pipeline maison, la réécriture
+// LangChain ou le RAG géré d'OpenAI. Pour chaque question, on enregistre au format des traces de l'agent ce
 // que le système a lu et répondu, ses tokens, ses appels de recherche facturés et sa durée ; npm run eval:agent:juger
 // juge ensuite ces traces avec le même juge, et npm run eval:comparer met les systèmes côte à côte
-// Lancement : npm run eval:systeme -- --systeme maison|langchain|file-search [--date 2026-10-16] [--traces eval/traces/<systeme>.json]
+// Lancement : npm run eval:systeme -- --systeme maison|langchain|file-search [--date 2026-10-13] [--traces eval/traces/<systeme>.json]
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { parseArgs } from "node:util";
@@ -27,7 +27,7 @@ if (!SYSTEMES.includes(nom)) throw new Error(`--systeme attend ${SYSTEMES.join("
 if (!/^\d{4}-\d{2}-\d{2}$/.test(values.date)) throw new Error("--date attend une date AAAA-MM-JJ");
 const fichierTraces = values.traces ?? `eval/traces/${nom}.json`;
 
-// Chaque système avec son prompt : celui du pipeline (chapitre 7) pour les deux premiers, celui du RAG géré pour file_search
+// Chaque système avec son prompt : celui du pipeline pour les deux premiers, celui du RAG géré pour file_search
 let systeme: Systeme;
 let prompt: PromptSysteme;
 let llm: string;

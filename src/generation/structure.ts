@@ -4,8 +4,7 @@ import { z } from "zod";
 import type { Usage } from "../llm.ts";
 
 // Le modèle remplit les champs dans l'ordre du schéma : la réponse, puis les phrases qui l'appuient, et la confiance
-// en dernier, qui porte sur ce qu'il vient d'écrire. L'ordre inverse, essayé avec notre modèle local, donnait souvent
-// le numéro du passage à la place de la phrase citée, même quand la description du champ demandait le texte exact
+// en dernier, déclarée après la réponse
 export const ReponseRhea = z.strictObject({
   reponse: z.string().describe("La réponse au salarié, en texte brut, avec les numéros des passages entre crochets"),
   sources: z

@@ -1,4 +1,4 @@
-// Le RAG géré d'OpenAI (chapitre 11) : un vector store garde les documents de Kalyo, les découpe, les vectorise et les
+// Le RAG géré d'OpenAI : un vector store garde les documents de Kalyo, les découpe, les vectorise et les
 // cherche à notre place. Ce fichier prépare ce qu'on lui confie (les attributs de chaque fichier, les filtres) et retient
 // où il se trouve ; les outils src/outils/store-*.ts l'appellent
 import { readFile, writeFile } from "node:fs/promises";
@@ -28,7 +28,7 @@ export const SANS_FIN = horodatage("9999-12-31");
 
 export type Attributs = Record<string, string | number | boolean>;
 
-// Les attributs d'un fichier : les métadonnées du document (chapitre 4) qui serviront à filtrer. dateFin : la date d'effet
+// Les attributs d'un fichier : les métadonnées du document qui serviront à filtrer. dateFin : la date d'effet
 // du texte qui le remplace, calculée comme pour la base (dateDeFin, src/stockage/chunks.ts)
 export function attributsDe(document: Document, dateFin: string | null): Attributs {
   return {

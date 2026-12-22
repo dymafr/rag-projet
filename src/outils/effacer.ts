@@ -1,4 +1,4 @@
-// Effacer un document de Rhéa (chapitre 13, leçon 3) : l'inscrire au registre des effacements, le retirer tout de suite
+// Effacer un document de Rhéa : l'inscrire au registre des effacements, le retirer tout de suite
 // des fichiers dérivés et de la base, puis dire où il en reste des copies que cette commande ne peut pas effacer seule
 // Lancement : npm run effacer -- TK-2026-0066 [--motif "demande d'effacement"] [--date 2026-10-19]
 import { readdir, readFile, rm } from "node:fs/promises";
@@ -24,8 +24,8 @@ if (!id || !/^[A-Z0-9-]+$/.test(id)) {
 const nouveau = await inscrire({ id, date: values.date, motif: values.motif });
 console.log(`Registre : ${id} ${nouveau ? "inscrit" : "déjà inscrit"} dans effacements.json`);
 
-// 2. Les fichiers dérivés : les documents, les chunks, et l'export en Markdown du chapitre 10. L'accès du document se lit
-// avant de le retirer : le store du chapitre 11 ne reçoit que les documents ouverts à tous
+// 2. Les fichiers dérivés : les documents, les chunks, et l'export en Markdown que lit l'agent. L'accès du document se lit
+// avant de le retirer : le store d'OpenAI ne reçoit que les documents ouverts à tous
 const lignes = (await readFile("donnees/documents.jsonl", "utf8").catch(() => "")).split("\n").filter(Boolean);
 // undefined : le document n'y est plus (une commande relancée), son accès est inconnu
 const acces = lignes.map((l) => JSON.parse(l) as { id: string; metadonnees: { acces: string } }).find((d) => d.id === id)?.metadonnees.acces;
@@ -68,5 +68,5 @@ const store = await readFile(FICHIER_STORE, "utf8").then(() => true, () => false
 const pourLeStore = acces === "tous" ? (store ? "npm run store:supprimer, puis store:creer (appels payants)" : "aucun store créé")
   : acces !== undefined ? "rien à faire, il ne reçoit que les documents ouverts à tous"
   : store ? "accès inconnu (le document n'est plus dans donnees/documents.jsonl) : vérifiez le store à la main" : "aucun store créé";
-console.log(`  le store OpenAI du chapitre 11 : ${pourLeStore}`);
+console.log(`  le store d'OpenAI : ${pourLeStore}`);
 console.log("  les sauvegardes de la base : le document y reste jusqu'à leur rotation");

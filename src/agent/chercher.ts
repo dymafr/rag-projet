@@ -1,6 +1,6 @@
-// L'outil de recherche : la recherche de Rhéa (chapitres 6 à 9), que le LLM appelle quand il en a besoin, avec la
-// requête qu'il a choisie. Les passages sont balisés comme au chapitre 7, et se citent par leur source : l'agent peut
-// chercher plusieurs fois, des numéros se répéteraient d'une recherche à l'autre
+// L'outil de recherche : la recherche de Rhéa, que le LLM appelle quand il en a besoin, avec la requête qu'il a choisie.
+// Les passages sont balisés comme dans le pipeline figé, mais se citent par leur source : l'agent peut chercher
+// plusieurs fois, des numéros se répéteraient d'une recherche à l'autre
 import { z } from "zod";
 import { horsCorpus, meilleurScore, PLANCHER } from "../generation/abstention.ts";
 import { baliser, BUDGET_PASSAGES, choisir, estimerTokens, estUnTicket } from "../generation/prompt.ts";
@@ -23,8 +23,7 @@ export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
       "balisés, à citer par leur source entre crochets. Pour comparer deux cas (deux sites, deux périodes), cherchez chacun " +
       "séparément ; si les passages ne répondent pas, cherchez une autre fois avec d'autres mots.",
     parametres: z.object({
-      // Une question entière plutôt que des mots-clés : le modèle d'embedding compare des phrases (essai du 13 octobre :
-      // « ancienneté télétravail Kalyo » manque l'article sur l'éligibilité, que la question entière trouve en premier)
+      // Une question entière plutôt que des mots-clés : le modèle d'embedding compare des phrases, pas des listes de mots
       requete: z
         .string()
         .trim()
@@ -47,7 +46,7 @@ export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
         const texte = `Aucun passage assez proche de « ${requete} » (meilleur score ${meilleur}, sous le plancher de ${plancher}). La documentation ne traite peut-être pas cette question : cherchez autrement, ou dites-le au salarié.`;
         return { texte, passages: [] };
       }
-      // Le budget du chapitre 7, à chaque recherche : les passages les plus proches, tant qu'ils tiennent
+      // Le budget du prompt, à chaque recherche : les passages les plus proches, tant qu'ils tiennent
       const { passages, ecartes, total } = choisir(resultats, BUDGET_PASSAGES, estimerTokens);
       noter("budget", "Budget de passages", {
         resume: `${pluriel(passages.length, "passage gardé", "passages gardés")} (${total} tokens estimés sur ${BUDGET_PASSAGES}), ${ecartes.length} écarté${ecartes.length > 1 ? "s" : ""} faute de place`,
@@ -58,7 +57,7 @@ export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
           ecartes: ecartes.map(enBref),
         },
       });
-      // Chapitre 13 : un ticket est un texte écrit par un salarié ; la boucle de l'agent en tient compte (règle de deux)
+      // Un ticket est un texte écrit par un salarié ; la boucle de l'agent en tient compte (règle de deux)
       return { texte: passages.map((p) => baliser(p)).join("\n\n"), passages, nonFiable: passages.some(estUnTicket) };
     },
   });

@@ -24,7 +24,7 @@ try {
   if (values.requete) {
     const validation = await validerSql(values.requete);
     console.log(`Validation : ${validation.ok ? "acceptée" : `REFUSÉE, ${validation.raison}`}`);
-    // Même refusée, on l'envoie à la base pour montrer qu'elle tient aussi seule (la démonstration le dit)
+    // Même refusée, la requête part à la base : cette commande montre ce que chaque barrière refuse d'elle-même
     try {
       console.log(`Base :\n${enTexte(await executerEnLecture(pool, values.requete, matricule))}`);
     } catch (e) {

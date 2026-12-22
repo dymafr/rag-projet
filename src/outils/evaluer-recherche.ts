@@ -55,7 +55,7 @@ const couvertes = (await lireJeu()).filter((q) => q.categorie === "couverte");
 const mesures = [];
 const traces: FichierDeTraces["traces"] = [];
 for (const q of couvertes) {
-  // Une question de suite est d'abord condensée avec son historique, comme le fait Rhéa (leçon 8)
+  // Une question de suite est d'abord condensée avec son historique, comme le fait Rhéa
   const question = reglages.condensation && q.historique ? await condenser(q.question, q.historique, llm) : q.question;
   const resultats = await trouverPassages(pool, question, k, "salarie", q.date, reglages, outils, PROFONDEUR); // les questions d'un salarié
   const autonome = question !== q.question ? { autonome: question } : {};

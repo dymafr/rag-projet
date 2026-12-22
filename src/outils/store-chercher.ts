@@ -1,5 +1,5 @@
 // Chercher dans le vector store sans rien générer : les passages qu'OpenAI trouve pour une question, avec leur score et
-// les attributs de leur fichier. C'est la recherche seule, celle qu'on évalue (chapitre 8)
+// les attributs de leur fichier. C'est la recherche seule, celle qu'on évalue
 // Lancement : npm run store:chercher -- "Combien de jours de télétravail par semaine ?" [--date 2026-01-15]
 //             [--type politique,accord] [--k 8] [--seuil 0.4] [--sans-filtre] [--reecrire] [--sans-reclassement]
 import { parseArgs } from "node:util";

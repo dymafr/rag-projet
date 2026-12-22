@@ -13,7 +13,7 @@ export type Document = {
 
 // Un même texte doit toujours s'écrire avec les mêmes caractères
 export function normaliser(texte: string): string {
-  return retirerInvisibles(texte) // chapitre 13 : rien à l'écran, mais lu par le LLM
+  return retirerInvisibles(texte) // rien à l'écran, mais lu par le LLM
     .normalize("NFC") // « é » : un seul caractère, jamais « e » suivi d'un accent
     .replace(/[\u00a0\u202f]/g, " ") // espaces insécables
     .replace(/\r\n?/g, "\n") // fins de ligne Windows

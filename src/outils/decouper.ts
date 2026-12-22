@@ -90,7 +90,7 @@ if (positionals[0]) {
   // LLM des étapes de la recherche, s'il en a un à lui (LLM_RECHERCHE_*)
   if (config.CONTEXTUALISER) {
     const [fournisseur, modele] = [config.LLM_RECHERCHE_PROVIDER ?? config.LLM_PROVIDER, config.LLM_RECHERCHE_MODEL ?? config.LLM_MODEL];
-    const fait = await contextualiserLeCorpus(documents, chunks, creerLlm(modele, fournisseur));
+    const fait = await contextualiserLeCorpus(documents, chunks, creerLlm(modele, fournisseur, "low"));
     chunks = fait.chunks;
     console.log(`Contextes : ${fait.appels} chunks contextualisés par ${fournisseur} ${modele} (${fait.usage.entree} tokens en entrée, dont ${fait.usage.enCache} relus dans le cache), les autres repris de ${CONTEXTES}`);
   }

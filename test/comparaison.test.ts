@@ -1,4 +1,4 @@
-// Tests de la comparaison des systèmes (chapitre 11, leçon 4) : centiles et coût d'une question. Lancement : npm test
+// Tests de la comparaison des systèmes : centiles et coût d'une question. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { centile, cout, type Tarifs } from "../src/eval/comparaison.ts";
