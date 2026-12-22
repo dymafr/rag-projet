@@ -233,7 +233,7 @@ test("agentClaude déclare les outils avec input_schema et refuse une réponse c
   await assert.rejects(llm("", [{ role: "utilisateur", texte: "?" }], [recherche]), /max_tokens/);
 });
 
-// Leçon 5 : les garde-fous
+// Les garde-fous
 const action = () => {
   const faits: string[] = [];
   const outil = definirOutil({

@@ -4,7 +4,7 @@
 //             [--oui] (accepter d'office les actions, pour une démo enregistrée)
 //             [--sources fichiers] (leçon 7 : chercher sans vecteurs, dans donnees/textes, avec les outils d'un agent de code)
 // --matricule : le salarié connecté. Il n'y a pas de vraie connexion dans ce projet : l'option la simule.
-// Chaque appel d'outil s'ajoute au journal du jour, dans journal/ (leçon 5)
+// Chaque appel d'outil s'ajoute au journal du jour, dans journal/
 import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 import { agir, TOURS_MAX, type Recherche } from "../agent/boucle.ts";
