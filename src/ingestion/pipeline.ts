@@ -12,7 +12,7 @@ export type Bilan = {
   documents: Document[];
   erreurs: { fichier: string; message: string }[];
   doublons: string[];
-  quarantaine: { id: string; regles: string[] }[]; // chapitre 13 : les tickets écartés, à relire
+  quarantaine: { id: string; regles: string[] }[]; // les tickets écartés, à relire
   effaces: string[]; // chapitre 13 : les documents inscrits au registre des effacements, encore présents à la source
   secrets: { id: string; regles: string[] }[]; // chapitre 13 : les documents où un secret a été caviardé, à révoquer
   nouveaux: string[];

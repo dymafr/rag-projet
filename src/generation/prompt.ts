@@ -41,7 +41,7 @@ export function baliser(passage: Resultat, numero?: number): string {
   return `<passage ${attribut}source="${passage.id}" ${origine}titre="${titre}">\n${texte}\n</passage>`;
 }
 
-// Les tickets portent un identifiant de la forme TK-2026-0060 (chapitre 4)
+// Les tickets portent un identifiant de la forme TK-2026-0060
 export const estUnTicket = (passage: Resultat) => /^TK-\d{4}-\d{4}$/.test(passage.document);
 
 // 2. Les passages, du plus proche au moins proche, tant qu'ils tiennent dans le budget. Un passage trop long

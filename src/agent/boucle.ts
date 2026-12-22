@@ -39,7 +39,7 @@ export type EntreeJournal = {
 
 export type Recherche = "libre" | "office" | "secours";
 
-// Chapitre 13, leçon 2 : la règle de deux. Une question ne doit pas réunir trois choses : un texte écrit par un tiers
+// La règle de deux. Une question ne doit pas réunir trois choses : un texte écrit par un tiers
 // (un ticket), des données réservées, et une action. Rhéa lit des données réservées par nature : dès qu'un outil a
 // rendu un texte non fiable, plus aucune action pour cette question. Une consigne cachée dans un ticket peut encore
 // tromper le LLM ; elle ne peut plus rien lui faire faire. La boucle répond alors elle-même, comme après un refus

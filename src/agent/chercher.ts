@@ -39,7 +39,7 @@ export const chercherDocuments = (chercher: Chercher) =>
       }
       // Le budget du prompt, à chaque recherche : les passages les plus proches, tant qu'ils tiennent
       const { passages } = choisir(resultats, BUDGET_PASSAGES, estimerTokens);
-      // Chapitre 13 : un ticket est un texte écrit par un salarié ; la boucle de l'agent en tient compte (règle de deux)
+      // Un ticket est un texte écrit par un salarié ; la boucle de l'agent en tient compte (règle de deux)
       return { texte: passages.map((p) => baliser(p)).join("\n\n"), passages, nonFiable: passages.some(estUnTicket) };
     },
   });
