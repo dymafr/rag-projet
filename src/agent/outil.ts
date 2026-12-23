@@ -29,9 +29,8 @@ export const definirOutil = <P extends z.ZodObject>(outil: Outil<P>): Outil => o
 
 // Les paramètres en JSON Schema, le format que lisent les API. zod met tous les champs dans required et interdit les
 // champs en trop (additionalProperties: false) : c'est ce qu'exige le mode strict d'OpenAI. Un champ facultatif s'écrit
-// avec .nullable() : le LLM l'envoie à null. On retire $schema, qui ne sert pas aux API, et les bornes (longueur d'un
-// texte, valeur d'un nombre) : le mode strict de Claude les refuse, celui d'OpenAI n'en accepte qu'une partie. Rien n'est
-// perdu : la boucle valide les arguments avec le schéma zod complet
+// avec .nullable() : le LLM l'envoie à null. On retire $schema, qui ne sert pas aux API, et les bornes : chaque API les
+// traite à sa façon. Rien n'est perdu : la boucle valide les arguments avec le schéma zod complet
 const BORNES = new Set(["minLength", "maxLength", "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum"]);
 
 function sansBornes(schema: Record<string, unknown>): Record<string, unknown> {

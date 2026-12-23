@@ -1,7 +1,7 @@
 // Recherche plein texte dans PostgreSQL : les passages qui contiennent les mots de la question, classés par un score de
 // type BM25. Elle ne compare pas des sens mais des mots : un code (EMA), un numéro d'article (12.3) ou un nom propre
 // (Solvéa) écrit dans la question trouve les passages qui le contiennent (leur rang dépend aussi des autres mots), mais
-// un synonyme ou une paraphrase ne trouve rien
+// un synonyme ne trouve rien
 import type { Base } from "../stockage/base.ts";
 import { conditions, type Filtres, type Resultat } from "./vectorielle.ts";
 

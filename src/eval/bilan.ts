@@ -99,7 +99,7 @@ export const BilanRelu = z.object({
 export type BilanRelu = z.infer<typeof BilanRelu>;
 
 // Comparer deux bilans question par question : celles qui passent de ratée à réussie (gagnées) ou l'inverse
-// (perdues), et la probabilité qu'un tel écart vienne du hasard (test de McNemar)
+// (perdues), et p, la probabilité d'un écart au moins aussi grand par le seul hasard (test de McNemar)
 export function comparerBilans(base: BilanRelu, actuel: BilanRelu) {
   const avant = new Map(base.questions.map((q) => [q.id, q.reussie]));
   const communes = actuel.questions.filter((q) => avant.has(q.id));

@@ -69,7 +69,9 @@ const coupes = verdicts.flatMap((v) => v.raisons).filter((r) => r === PROMPT_COU
 if (coupes > 0) console.log(`  ${coupes} verdict(s) non rendu(s) : ${PROMPT_COUPE}`);
 if (b.comparaison) {
   const { gagnees, perdues, p } = b.comparaison;
-  console.log(`  par rapport au pipeline figé : ${gagnees.length} gagnées (${gagnees.join(", ") || "aucune"}), ${perdues.length} perdues (${perdues.join(", ") || "aucune"}), McNemar p = ${p.toFixed(3)}`);
+  console.log(`  par rapport au pipeline figé : ${gagnees.length} gagnées, ${perdues.length} perdues, McNemar p = ${p.toFixed(3)}`);
+  console.log(`  gagnées : ${gagnees.join(", ") || "aucune"}`);
+  console.log(`  perdues : ${perdues.join(", ") || "aucune"}`);
 }
 const sortie = values.traces.replace(/(\.json)?$/, "-juge.json");
 await writeFile(sortie, JSON.stringify({ juge: `${config.LLM_PROVIDER} ${modele}`, traces: values.traces, bilan: b, verdicts }, null, 2) + "\n");
