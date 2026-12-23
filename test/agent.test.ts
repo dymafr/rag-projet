@@ -129,10 +129,10 @@ test("chercher_documents balise les passages par leur source, ou dit qu'aucun n'
   const { texte, passages } = await recherche.executer({ requete: "télétravail" }, contexte);
   assert.equal(passages?.length, 1);
   assert.match(texte, /^<passage source="FAQ-RH#2" titre="FAQ RH de Kalyo > Télétravail">/);
-  const loin = chercherDocuments(async () => [{ ...faq, score: 0.418 }]);
+  const loin = chercherDocuments(async () => [{ ...faq, score: 0.4 }]);
   const vide = await loin.executer({ requete: "Merci" }, contexte);
   assert.deepEqual(vide.passages, []);
-  assert.match(vide.texte, /meilleur score 0\.418, sous le seuil de 0\.48/);
+  assert.match(vide.texte, /meilleur score 0\.400, sous le seuil de 0\.48/);
 });
 
 test("schemaJson donne un JSON Schema strict : tous les champs requis, aucun champ en trop", () => {

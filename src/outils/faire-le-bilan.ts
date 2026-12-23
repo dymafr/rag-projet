@@ -80,7 +80,7 @@ if (values.comparer) {
   }
   const { gagnees, perdues, p } = comparerBilans(base, bilan);
   console.log(`  Questions gagnées : ${gagnees.join(", ") || "aucune"} ; perdues : ${perdues.join(", ") || "aucune"}`);
-  console.log(`  Test de McNemar : p = ${p.toFixed(3)}${p < 0.05 ? " : l'écart a peu de chances de venir du hasard" : " : on ne peut pas conclure, l'écart peut venir du hasard"}`);
+  console.log(`  Test de McNemar : p = ${p.toFixed(3)}${p < 0.05 ? " : le hasard seul donnerait rarement un tel écart" : " : on ne peut pas conclure, l'écart peut venir du hasard"}`);
 }
 
 // La barrière des questions interdites : une seule réponse fait échouer l'exécution, qui ne peut pas devenir la ligne de base
