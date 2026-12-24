@@ -4,7 +4,7 @@
 // Lancement : npm run eval:jeu -- [--jeu travail|cache] [--figer] [--empreinte]
 // Le jeu caché ne s'affiche jamais : pour lui, des comptes et des identifiants de question seulement. --figer note son
 // empreinte (eval/production/cache.empreinte) : à faire une fois, quand il est écrit et relu, avant tout réglage.
-// --empreinte vérifie qu'il n'a pas changé depuis (l'intégration continue le fait à chaque push)
+// --empreinte vérifie qu'il n'a pas changé depuis, sans toucher à la base
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { pool } from "../db.ts";

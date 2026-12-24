@@ -15,8 +15,8 @@ export const MODELE_DU_SEUIL = "transformers Xenova/bge-m3";
 // une recette) ; au-dessus, c'est l'agent qui décide : il lit les passages et dit quand ils ne répondent pas (son prompt).
 // La vérification de la réponse (verification.ts, VERIFICATION=oui) peut en plus contrôler chaque affirmation.
 // Comme le seuil, le plancher se mesure pour chaque modèle d'embedding : text-embedding-3-small donne des cosinus plus
-// bas que bge-m3. Mesures du 20 octobre 2026 sur les 240 questions : le plus haut plancher qui ne prive aucune question
-// couverte de ses passages
+// bas que bge-m3. Mesures du 20 octobre 2026 sur les 240 questions : un plancher placé sous la plus faible question
+// couverte, avec une marge : aucune ne perd ses passages
 export const PLANCHERS: Record<string, number> = {
   "transformers Xenova/bge-m3": 0.4, // 10 questions hors corpus sur 30 écartées
   "openai text-embedding-3-small": 0.3, // 11 sur 30

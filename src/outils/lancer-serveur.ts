@@ -1,6 +1,6 @@
 // Lancer le serveur de Rhéa : l'interface sur http://localhost:3000, et POST /ask pour les programmes
 // Lancement : npm run serveur (Ctrl+C pour l'arrêter). npm run serveur construit d'abord l'interface (web/ → web/dist)
-// Le serveur sert l'agent complet, celui de npm run agent et de l'évaluation, assemblé une seule fois
+// Le serveur sert l'agent complet, celui de npm run agent, assemblé une seule fois
 import { journalJsonl } from "../agent/journal.ts";
 import { assemblerRhea, outilsDeRhea, PROMPT_AGENT } from "../agent/rhea.ts";
 import { Confirmations } from "../api/confirmations.ts";

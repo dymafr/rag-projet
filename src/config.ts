@@ -13,8 +13,8 @@ const Schema = z
     LLM_RECHERCHE_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).optional(),
     LLM_RECHERCHE_MODEL: z.string().min(1).optional(),
     JUGE_MODEL: z.string().optional(), // le modèle du juge d'évaluation ; vide ou absent : LLM_MODEL
-    // Le juge peut venir d'un autre fournisseur que celui qui rédige (un juge juge moins bien son propre
-    // fournisseur) ; absent : LLM_PROVIDER
+    // Le juge peut venir d'un autre fournisseur que celui qui rédige (un modèle a tendance à préférer
+    // ses propres textes) ; absent : LLM_PROVIDER
     JUGE_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).optional(),
     EMBEDDING_PROVIDER: z.enum(["transformers", "openai", "voyage", "ollama"]).default("transformers"),
     EMBEDDING_MODEL: z.string().min(1, "indiquez le modèle d'embedding"),

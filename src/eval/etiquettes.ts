@@ -1,6 +1,6 @@
 // Fiabiliser le juge. Un juge LLM se trompe : le local, souvent (sur l'exécution de référence, il
 // jugeait fausse une réponse juste sur les jours fériés de novembre) ; un juge hébergé, moins, mais pas jamais. On fait juger
-// les mêmes réponses par deux juges de fournisseurs différents (un juge note mieux les réponses de son propre fournisseur),
+// les mêmes réponses par deux juges de fournisseurs différents (un modèle a tendance à préférer ses propres textes),
 // puis on tranche chaque désaccord. Ces décisions, les étiquettes de référence, servent ensuite à mesurer chaque juge : combien de
 // réponses justes il reconnaît, combien de fausses il attrape. Ces taux ne portent que sur les désaccords, les seules
 // réponses étiquetées : pour mesurer un juge, étiquetez aussi des réponses tirées au hasard parmi les accords.

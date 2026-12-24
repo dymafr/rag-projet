@@ -1,5 +1,5 @@
 // Rhéa telle qu'on la sert : l'agent, avec ses outils et ses garde-fous. Une seule fonction l'assemble,
-// pour la ligne de commande, le serveur et l'évaluation : on mesure exactement ce que
+// pour la ligne de commande et pour le serveur : ce qu'on essaie au terminal est exactement ce que
 // les salariés utilisent. Auparavant, le serveur servait encore le pipeline sans agent, pendant que la ligne de
 // commande et l'évaluation utilisaient l'agent : deux Rhéa différentes
 import type pg from "pg";

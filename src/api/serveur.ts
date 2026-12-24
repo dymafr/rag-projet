@@ -1,5 +1,5 @@
 // Le serveur HTTP de Rhéa. POST /ask répond en flux, au format Server-Sent Events, avec l'agent complet (le
-// même que celui qu'on évalue). GET / sert l'interface (web/, construite dans web/dist), et, en mode inspection, les
+// même que celui de npm run agent). GET / sert l'interface (web/, construite dans web/dist), et, en mode inspection, les
 // routes /api lui donnent tout ce qu'il faut pour montrer chaque étape
 import { once } from "node:events";
 import { readFile } from "node:fs/promises";

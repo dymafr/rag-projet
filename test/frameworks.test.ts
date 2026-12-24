@@ -20,7 +20,7 @@ const env = {
 };
 Object.assign(process.env, env);
 const { creerChaine, versDocument } = await import("../src/frameworks/langchain.ts");
-const { assembler } = await import("../src/generation/prompt.ts");
+const { assembler, finDuMessage } = await import("../src/generation/prompt.ts");
 
 const question = "Combien de jours de télétravail ?";
 const date = "2026-10-13";
@@ -64,6 +64,6 @@ test("npm run mastra donne au LLM la date du jour avec la question, et l'outil d
     serveur.close();
   }
   assert.equal(recus.length, 1);
-  assert.deepEqual(recus[0].messages.at(-1), { role: "user", content: `Date du jour : ${date}\n\nQuestion : ${question}` });
+  assert.deepEqual(recus[0].messages.at(-1), { role: "user", content: finDuMessage(question, date) });
   assert.deepEqual(recus[0].tools.map((o) => o.function.name), ["chercher_documents"]);
 });

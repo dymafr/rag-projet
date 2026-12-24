@@ -42,7 +42,8 @@ const voulue = (a: QuestionProduction, b: QuestionProduction) =>
   [a.date !== b.date && "dates différentes", a.profil !== b.profil && "profils différents", a.enVigueurLe !== b.enVigueurLe && "périodes différentes"].filter(Boolean).join(", ");
 for (const { i, j, cosinus } of dansTravail) {
   const pourquoi = voulue(travail[i], travail[j]);
-  console.log(`  ${cosinus.toFixed(3)}  ${travail[i].id} « ${travail[i].question} »  ~  ${travail[j].id} « ${travail[j].question} »${pourquoi ? `  (${pourquoi})` : ""}`);
+  console.log(`  ${cosinus.toFixed(3)}  ${travail[i].id} « ${travail[i].question} »`);
+  console.log(`         ${travail[j].id} « ${travail[j].question} »${pourquoi ? `  (${pourquoi})` : ""}`);
 }
 if (cache.length > 0) {
   const entre = paires(vC, vT, false);
