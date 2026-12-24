@@ -20,8 +20,8 @@ const Schema = z
   .object({
     LLM_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).default("anthropic"),
     LLM_MODEL: z.string().min(1, "indiquez le modèle qui rédige les réponses"),
-    // Chapitre 14, leçon 5 : le LLM des étapes de la recherche (filtres extraits, condensation, reclassement par le LLM)
-    // et du contexte des chunks (leçon 3), s'il n'est pas celui qui rédige. Elles lisent beaucoup de tokens pour une tâche
+    // Le LLM des étapes de la recherche (filtres extraits, condensation, reclassement par le LLM)
+    // et du contexte des chunks, s'il n'est pas celui qui rédige. Elles lisent beaucoup de tokens pour une tâche
     // simple : le plus petit modèle y suffit. Absent : LLM_PROVIDER et LLM_MODEL
     LLM_RECHERCHE_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).optional(),
     LLM_RECHERCHE_MODEL: z.string().min(1).optional(),
@@ -30,33 +30,33 @@ const Schema = z
     LLM_REPLI_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).optional(),
     LLM_REPLI_MODEL: z.string().min(1).optional(),
     JUGE_MODEL: z.string().optional(), // le modèle du juge d'évaluation ; vide ou absent : LLM_MODEL
-    // Chapitre 14 : le juge peut venir d'un autre fournisseur que celui qui rédige (un juge juge moins bien son propre
-    // fournisseur) ; absent : LLM_PROVIDER
+    // Le juge peut venir d'un autre fournisseur que celui qui rédige (un modèle a tendance à préférer
+    // ses propres textes) ; absent : LLM_PROVIDER
     JUGE_PROVIDER: z.enum(["anthropic", "openai", "ollama"]).optional(),
     EMBEDDING_PROVIDER: z.enum(["transformers", "openai", "voyage", "ollama"]).default("transformers"),
     EMBEDDING_MODEL: z.string().min(1, "indiquez le modèle d'embedding"),
     EMBEDDING_DIMENSIONS: z.coerce.number().int().positive().optional(), // taille réduite des vecteurs, si le modèle le permet
-    // Chapitre 14, leçon 3 : contextualiser chaque chunk au découpage (chapitre 5, leçon 5), avec le LLM de .env
+    // Contextualiser chaque chunk au découpage, avec le LLM de .env
     CONTEXTUALISER: z.stringbool({ truthy: ["oui", "true", "1"], falsy: ["non", "false", "0"] }).default(false),
-    // Chapitre 14, leçon 3 : reclasser les passages dans la recherche de Rhéa (non par défaut : RECHERCHE, chapitre 9), et
-    // avec quoi : le cross-encoder local (Transformers.js, chapitre 9), celui de Voyage (rerank-3, rerank-3-lite) ou le LLM
+    // Reclasser les passages dans la recherche de Rhéa (non par défaut : RECHERCHE), et
+    // avec quoi : le cross-encoder local (Transformers.js), celui de Voyage (rerank-3, rerank-3-lite) ou le LLM
     RECLASSEMENT: z.stringbool({ truthy: ["oui", "true", "1"], falsy: ["non", "false", "0"] }).default(false),
     RERANK_PROVIDER: z.enum(["transformers", "voyage", "llm"]).default("transformers"),
-    RERANK_MODEL: z.string().min(1).default("onnx-community/bge-reranker-v2-m3-ONNX"), // le cross-encoder local (chapitre 9)
-    // Chapitre 14 : l'adresse de l'API de Voyage. Ses clés se créent désormais dans MongoDB Atlas, et l'API répond sur
+    RERANK_MODEL: z.string().min(1).default("onnx-community/bge-reranker-v2-m3-ONNX"), // le cross-encoder local
+    // L'adresse de l'API de Voyage. Ses clés se créent désormais dans MongoDB Atlas, et l'API répond sur
     // ai.mongodb.com ; eu.ai.mongodb.com garde les textes en Europe (la clé doit être créée pour cette géographie)
     VOYAGE_BASE_URL: z.url().default("https://ai.mongodb.com/v1"),
-    FILE_SEARCH_MODEL: z.string().optional(), // le modèle OpenAI qui répond avec l'outil file_search (chapitre 11)
-    VISION_MODEL: z.string().optional(), // le modèle de vision, servi par Ollama (chapitre 12) ; absent : LLM_MODEL si LLM_PROVIDER=ollama
+    FILE_SEARCH_MODEL: z.string().optional(), // le modèle OpenAI qui répond avec l'outil file_search
+    VISION_MODEL: z.string().optional(), // le modèle de vision, servi par Ollama ; absent : LLM_MODEL si LLM_PROVIDER=ollama
     ANTHROPIC_API_KEY: z.string().optional(),
     OPENAI_API_KEY: z.string().optional(),
     VOYAGE_API_KEY: z.string().optional(),
     OLLAMA_BASE_URL: z.url().default("http://localhost:11434"),
     DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, "attendu : postgres://utilisateur:mot-de-passe@hôte:port/base"),
-    // Chapitre 14 : le mode inspection. Le serveur envoie alors à l'interface la trace de chaque étape (passages, prompt,
+    // Le mode inspection. Le serveur envoie alors à l'interface la trace de chaque étape (passages, prompt,
     // tokens) et ouvre ses routes /api. Utile pour développer ; à couper en production (non), où il en dirait trop
     INSPECTION: z.stringbool({ truthy: ["oui", "true", "1"], falsy: ["non", "false", "0"] }).default(true),
-    // Chapitre 14, leçon 4 : vérifier chaque réponse contre ses sources avant de la rendre (un appel au LLM de plus). Non
+    // Vérifier chaque réponse contre ses sources avant de la rendre (un appel au LLM de plus). Non
     // par défaut : mesurée sur le jeu de travail, elle retirait plus de réponses justes qu'elle n'en corrigeait de fausses
     VERIFICATION: z.stringbool({ truthy: ["oui", "true", "1"], falsy: ["non", "false", "0"] }).default(false),
     // Chapitre 15, leçon 1 : le cache sémantique, et la similarité au-dessus de laquelle une question reçoit la réponse
@@ -71,7 +71,7 @@ const Schema = z
   .superRefine((env, ctx) => {
     // Chaque fournisseur utilisé doit avoir sa clé
     const cles = { anthropic: "ANTHROPIC_API_KEY", openai: "OPENAI_API_KEY", voyage: "VOYAGE_API_KEY" } as const;
-    // Leçon 5 : le LLM de la recherche se règle en entier ou pas du tout
+    // Le LLM de la recherche se règle en entier ou pas du tout
     if (Boolean(env.LLM_RECHERCHE_PROVIDER) !== Boolean(env.LLM_RECHERCHE_MODEL)) {
       ctx.addIssue({ code: "custom", path: ["LLM_RECHERCHE_MODEL"], message: "LLM_RECHERCHE_PROVIDER et LLM_RECHERCHE_MODEL vont ensemble" });
     }

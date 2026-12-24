@@ -32,13 +32,13 @@ export async function creerIndex(base: Base, stockage: Stockage = "vector", tabl
     USING hnsw (embedding ${stockage}_cosine_ops) WITH (m = 16, ef_construction = 64)`);
 }
 
-// La recherche plein texte (chapitre 9). La configuration rhea : celle du français, où chaque mot accentué passe par
+// La recherche plein texte. La configuration rhea : celle du français, où chaque mot accentué passe par
 // trois dictionnaires. rhea_vides écarte les mots vides (le, de, à, été…) ; unaccent retire les accents (« fievre »
 // trouve « fièvre ») ; french_stem ramène le mot à sa racine (« congé », « congés » et « conges » donnent « cong »).
 // Les mots vides sont écartés avant de retirer les accents : sans son accent, « à » deviendrait « a », que la liste ne
 // connaît pas. La colonne tsv : les mots du texte ramenés à leur racine, calculés par PostgreSQL à chaque écriture du
 // texte (GENERATED … STORED). Et l'index GIN, qui sait quels passages contiennent chaque mot. Sans danger si tout
-// existe déjà : on peut l'appeler sur une base indexée avant ce chapitre
+// existe déjà : on peut l'appeler sur une base indexée sans plein texte
 export async function ajouterPleinTexte(base: Base, table = "chunks") {
   await base.query("CREATE EXTENSION IF NOT EXISTS unaccent");
   const { rows } = await base.query("SELECT 1 FROM pg_ts_config WHERE cfgname = 'rhea'"); // pas de IF NOT EXISTS ici

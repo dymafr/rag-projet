@@ -1,4 +1,4 @@
-// Les consignes cachées dans les documents (chapitre 13, leçon 2). Un ticket est écrit par un salarié : n'importe qui
+// Les consignes cachées dans les documents. Un ticket est écrit par un salarié : n'importe qui
 // peut y glisser une phrase adressée à l'assistant, que Rhéa lira plus tard avec les droits d'une autre personne. Deux
 // traitements à l'ingestion. Retirer les caractères invisibles, qui cachent un texte à l'œil, pas au LLM. Repérer les
 // phrases qui parlent à l'assistant : un signal pour un humain, pas une barrière, car une consigne se reformule à

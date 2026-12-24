@@ -5,7 +5,7 @@ import { MOTIF_PASSAGES_DANS_TEXTE } from "../outils/lecture.ts";
 
 type Proprietes = {
   id: string;
-  inventee?: boolean; // une source citée qu'aucun outil n'a rendue (chapitre 10)
+  inventee?: boolean; // une source citée qu'aucun outil n'a rendue
   repli?: { titre?: string; texte?: string; score?: number };
   compacte?: boolean;
 };

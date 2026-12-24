@@ -1,11 +1,11 @@
-// L'observabilité de Rhéa (chapitre 15, leçon 2) : une observation par question servie, sans son texte (des références, jamais des
+// L'observabilité de Rhéa : une observation par question servie, sans son texte (des références, jamais des
 // données), et de quoi suivre le service jour après jour : combien de questions, de réponses sans source, dégradées, en
 // erreur, quelle latence, quel coût, quel meilleur score de la recherche, quels avis des salariés ; et la dérive des sept
 // derniers jours face aux vingt-huit d'avant
 import { useMemo, type ReactNode } from "react";
-import { LECONS } from "../api/client.ts";
+import { SUJETS } from "../api/client.ts";
 import { useRequete } from "../api/requete.ts";
-import { Bouton, Carte, EtatErreur, EtatLecon, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
+import { Bouton, Carte, EtatErreur, VueAbsente, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
 import { GraphiqueJours, type Serie } from "../composants/GraphiqueJours.tsx";
 import { Icone } from "../composants/Icone.tsx";
 import { configurationDe, useServeur } from "../contextes/serveur.tsx";
@@ -73,10 +73,10 @@ export function VueObservabilite() {
           <SqueletteLignes lignes={8} libelle="Chargement des observations" />
         ) : lu.etat === "erreur" ? (
           lu.erreur.routeAbsente ? (
-            <EtatLecon chapitre={LECONS.observabilite.chapitre} lecon={LECONS.observabilite.lecon} sujet={LECONS.observabilite.sujet}>
+            <VueAbsente sujet={SUJETS.observabilite}>
               Garder une trace de chaque question servie (sans son texte), suivre la latence, le coût, les réponses sans source et l'avis des salariés&nbsp;:
-              cela arrive avec la leçon 2 du chapitre 15.
-            </EtatLecon>
+              ce serveur ne le fait pas encore.
+            </VueAbsente>
           ) : (
             <EtatErreur message={lu.erreur.message} reessayer={lu.recharger} />
           )

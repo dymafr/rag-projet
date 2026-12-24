@@ -1,4 +1,4 @@
-// Tests de la file d'attente des tâches lentes (chapitre 14, leçon 1), dans une vraie base (PGlite) : l'ordre, les
+// Tests de la file d'attente des tâches lentes, dans une vraie base (PGlite) : l'ordre, les
 // nouveaux essais espacés, l'échec définitif, et la récupération d'une tâche abandonnée. Lancement : npm test
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";

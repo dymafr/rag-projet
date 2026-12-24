@@ -1,7 +1,7 @@
-// Le calendrier de Kalyo (chapitre 14, leçon 5) : les jours d'une période, leur jour de la semaine, les jours fériés lus
+// Le calendrier de Kalyo : les jours d'une période, leur jour de la semaine, les jours fériés lus
 // dans la page de l'intranet (INT-JOURS-FERIES) et le compte des jours ouvrés. Un LLM se trompe en comptant des jours
 // (une semaine de Noël comptée sept jours au lieu de huit, un mercredi férié pris pour un mercredi ordinaire) : comme
-// pour l'indemnité kilométrique (chapitre 10), le code compte, le LLM explique
+// pour l'indemnité kilométrique, le code compte, le LLM explique
 
 export type JourFerie = { date: string; fete: string; chome: boolean; chezKalyo: string };
 export type Jour = { date: string; libelle: string; statut: "ouvré" | "week-end" | "férié chômé" | "férié travaillé"; fete?: string };

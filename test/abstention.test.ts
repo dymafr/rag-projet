@@ -11,7 +11,7 @@ test("horsCorpus regarde le meilleur passage, et juge hors corpus une recherche 
   assert.equal(horsCorpus([resultat(0.799)], 0.81), true);
   assert.equal(horsCorpus([]), true);
   assert.equal(horsCorpus([resultat(0.799)], 0.75), false);
-  assert.equal(horsCorpus([resultat(0.7), resultat(0.888)], 0.81), false); // le meilleur score, même en second (chapitre 9)
+  assert.equal(horsCorpus([resultat(0.7), resultat(0.888)], 0.81), false); // le meilleur score, même en second
   assert.equal(meilleurScore([resultat(0.31), resultat(0.47)]), 0.47);
   assert.equal(meilleurScore([]), 0);
   assert.ok(SEUIL > 0 && SEUIL < 1);

@@ -1,11 +1,11 @@
-// Les désaccords entre deux juges (leçon 4) : deux exécutions qui ont jugé les mêmes réponses de Rhéa, chacune avec son
-// juge. Pour chaque désaccord, la question, la réponse, les raisons de chaque juge, et la décision humaine : réussie ou
+// Les désaccords entre deux juges : deux exécutions qui ont jugé les mêmes réponses de Rhéa, chacune avec son
+// juge. Pour chaque désaccord, la question, la réponse, les raisons de chaque juge, et la décision prise : réussie ou
 // échouée, avec une raison. Ces étiquettes mesurent ensuite chaque juge (combien de réponses justes il reconnaît, combien
 // de fausses il attrape)
 import { useState } from "react";
-import { appeler, ErreurApi, LECONS } from "../../api/client.ts";
+import { appeler, ErreurApi, SUJETS } from "../../api/client.ts";
 import { useRequete } from "../../api/requete.ts";
-import { Bouton, Carte, EtatErreur, EtatLecon, EtatVide, Pastille, SqueletteLignes } from "../../composants/elements.tsx";
+import { Bouton, Carte, EtatErreur, VueAbsente, EtatVide, Pastille, SqueletteLignes } from "../../composants/elements.tsx";
 import { Icone } from "../../composants/Icone.tsx";
 import { TexteRiche } from "../../composants/TexteRiche.tsx";
 import { date as formaterDate, nombre, pluriel } from "../../outils/format.ts";
@@ -27,7 +27,7 @@ export function Desaccords({ a, b }: { a: string; b: string }) {
         <div>
           <h2 id="desaccords-titre">Désaccords entre les deux juges</h2>
           <p className="muet petit">
-            Les questions où A et B ont jugé la même réponse de Rhéa différemment. Un humain tranche&nbsp;: ses étiquettes mesurent ensuite chaque juge.
+            Les questions où A et B ont jugé la même réponse de Rhéa différemment. Chaque désaccord se tranche&nbsp;: ces étiquettes de référence mesurent ensuite chaque juge.
           </p>
         </div>
         {lu.etat === "ok" && lu.donnees.desaccords.length > 0 && (
@@ -41,9 +41,9 @@ export function Desaccords({ a, b }: { a: string; b: string }) {
         <SqueletteLignes lignes={4} libelle="Chargement des désaccords" />
       ) : lu.etat === "erreur" ? (
         lu.erreur.routeAbsente ? (
-          <EtatLecon chapitre={LECONS.desaccords.chapitre} lecon={LECONS.desaccords.lecon} sujet={LECONS.desaccords.sujet}>
-            Faire juger les mêmes réponses par deux juges, et trancher leurs désaccords&nbsp;: cela arrive avec la leçon 4.
-          </EtatLecon>
+          <VueAbsente sujet={SUJETS.desaccords}>
+            Faire juger les mêmes réponses par deux juges, et trancher leurs désaccords&nbsp;: ce serveur ne le fait pas encore.
+          </VueAbsente>
         ) : lu.erreur.statut === 404 ? (
           <EtatVide icone="cadenas" titre="Pas de désaccords pour ces deux exécutions">
             L'une des deux est introuvable, ou du jeu caché&nbsp;: on n'en lit que les scores.

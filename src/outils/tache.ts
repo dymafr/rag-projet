@@ -1,4 +1,4 @@
-// Inscrire une tâche dans la file (chapitre 14, leçon 1), ou voir où en est la file. Le travailleur la fera
+// Inscrire une tâche dans la file, ou voir où en est la file. Le travailleur la fera
 // Lancement : npm run tache -- reindexer
 //             npm run tache -- effacer TK-2026-0066 [--motif "demande d'effacement"]
 //             npm run tache -- drive (chapitre 16 : suivre Drive, puis toutes les DRIVE_INTERVALLE secondes)

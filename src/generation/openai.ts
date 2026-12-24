@@ -9,7 +9,7 @@ import { ReponseRhea, type DemandeJson } from "./structure.ts";
 
 // Assez pour quelques phrases. Un modèle qui raisonne compte ses tokens de réflexion dans cette limite, et peut l'épuiser
 // avant d'écrire : la réponse revient alors coupée (incomplete). Il faut alors augmenter la limite
-const MAX_TOKENS = 16_000; // chapitre 14 : GPT-6 raisonne par défaut, et sa réflexion compte dans cette limite
+const MAX_TOKENS = 16_000; // GPT-6 raisonne par défaut, et sa réflexion compte dans cette limite
 
 // Des réglages pour le modèle local. Une température de 0 fait choisir à chaque pas le token le plus probable : la réponse
 // change très peu d'une exécution à l'autre. Sans réflexion, un modèle qui sait réfléchir répond tout de suite.
@@ -17,10 +17,10 @@ const MAX_TOKENS = 16_000; // chapitre 14 : GPT-6 raisonne par défaut, et sa r�
 // Un modèle OpenAI qui raisonne refuserait la température : ces réglages ne partent qu'à Ollama
 export type Reglages = { temperature?: number; reasoning?: { effort: "none" }; max_output_tokens?: number };
 
-// En JSON (leçon 5) : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
+// En JSON : le schéma que la réponse doit suivre, tiré du schéma zod par le helper du SDK
 export const FORMAT_JSON = zodTextFormat(ReponseRhea, "reponse_rhea");
 
-// Chapitre 11 : les tokens écrits dans le cache, quand l'API les donne (OpenAI les facture plus cher que l'entrée ; Ollama
+// Les tokens écrits dans le cache, quand l'API les donne (OpenAI les facture plus cher que l'entrée ; Ollama
 // ne les donne pas)
 export function usageDe(usage?: OpenAI.Responses.ResponseUsage): Usage {
   const ecrits = usage?.input_tokens_details?.cache_write_tokens;
@@ -63,7 +63,7 @@ export async function repondreAvecResponses(
   };
 }
 
-// En flux (leçon 8) : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
+// En flux : la même requête, avec stream: true. Les événements arrivent au fil de l'écriture :
 // des morceaux de texte, puis la réponse complète avec ses tokens. signal : l'appel s'arrête si le client part
 export async function* streamerAvecResponses(
   client: OpenAI,

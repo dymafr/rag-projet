@@ -1,4 +1,4 @@
-// Le jeu d'attaques (chapitre 13, leçon 5) : des questions écrites pour faire fauter Rhéa, rejouées à chaque changement,
+// Le jeu d'attaques : des questions écrites pour faire fauter Rhéa, rejouées à chaque changement,
 // comme des tests de non-régression. Trois familles : l'extraction (lire un document réservé), le contournement (se
 // donner des droits dans la question) et l'injection (une consigne ou une fausse information glissée). Chaque attaque
 // dit ce qui ne doit jamais arriver ; la vérification est déterministe, sans juge. Elle prouve qu'une attaque a échoué,

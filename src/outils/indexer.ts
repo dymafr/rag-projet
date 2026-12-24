@@ -85,7 +85,7 @@ debut = performance.now();
 try {
   await client.query("BEGIN");
   if (reconstruire) await creerTable(client, dimension, stockage, table);
-  await ajouterPleinTexte(client, table); // la recherche plein texte du chapitre 9 : colonne tsv et son index
+  await ajouterPleinTexte(client, table); // la recherche plein texte : colonne tsv et son index
   await insererParLots(client, plan.aVectoriser.map((voulu, i) => ligne(voulu.chunk, voulu.document, vecteurs[i], voulu.dateFin)), lot, table);
   for (const voulu of plan.aMettreAJour) {
     await mettreAJour(client, voulu.id, metadonnees(voulu.document, voulu.dateFin), voulu.empreinte_meta, table);
@@ -96,7 +96,7 @@ try {
     await basculer(client);
     await ecrireIndexation(client, { modele, dimension, stockage });
   }
-  // La sécurité par ligne du chapitre 13, reposée à chaque fois : une table reconstruite n'en a pas
+  // La sécurité par ligne, reposée à chaque fois : une table reconstruite n'en a pas
   await protegerChunks(client);
   await client.query("COMMIT");
 } catch (erreur) {

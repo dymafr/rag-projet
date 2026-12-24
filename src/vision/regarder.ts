@@ -1,8 +1,8 @@
-// Montrer une image à un modèle de vision local (chapitre 12, leçon 4). Ollama la reçoit en base64, dans le champ images
+// Montrer une image à un modèle de vision local. Ollama la reçoit en base64, dans le champ images
 // d'un message de son API /api/chat ; format, facultatif, impose une sortie JSON conforme à un schéma. Température 0 et
-// pas de réflexion : le moins de hasard possible, sans garantie. Le modèle voit l'image en tokens visuels, environ un
-// par carré de 48 pixels ; au-delà d'un plafond (mesuré avec le modèle du projet : environ 1 100 tokens), Ollama la
-// réduit. Un petit chiffre manuscrit peut se perdre ou se lire de travers : d'où les contrôles qui suivent toute lecture
+// pas de réflexion : le moins de hasard possible, sans garantie. Le modèle voit l'image en tokens visuels, dont le
+// nombre est plafonné (environ 270 par page avec gemma4:e4b servi par Ollama) : une page trop détaillée est réduite
+// avant d'être lue. Un petit chiffre manuscrit peut se perdre ou se lire de travers : d'où les contrôles qui suivent toute lecture
 import { config } from "../config.ts";
 
 export function modeleVision(): string {

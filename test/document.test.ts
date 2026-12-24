@@ -40,7 +40,7 @@ test("tout le corpus se charge : 16 PDF, 15 pages, la FAQ, 95 tickets et la note
   // Sans le miroir de Drive (chapitre 16) : il n'existe que là où on a synchronisé un dossier
   const fichiers = (await listerFichiers()).filter((f) => !f.startsWith(join("corpus", "drive")));
   const documents = (await Promise.all(fichiers.map(charger))).flat();
-  assert.equal(documents.length, 16 + 15 + 1 + 95 + 1); // + la note de service scannée et transcrite (chapitre 12)
+  assert.equal(documents.length, 16 + 15 + 1 + 95 + 1); // + la note de service scannée et transcrite
   assert.equal(dedoublonner(documents).doublons.length, 0);
   const frais = documents.find((d) => d.id === "POL-NF-01")!;
   assert.equal(frais.titre, "Politique notes de frais et déplacements");

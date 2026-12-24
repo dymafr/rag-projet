@@ -1,4 +1,4 @@
-// Mesurer la taille d'un texte : en caractères, ou en tokens, comme les compte le tokenizer du découpage (chapitre 14)
+// Mesurer la taille d'un texte : en caractères, ou en tokens, comme les compte le tokenizer du découpage
 import { AutoTokenizer } from "@huggingface/transformers";
 import type { Config } from "../config.ts";
 
@@ -6,7 +6,7 @@ export type Mesure = (texte: string) => number;
 
 export const enCaracteres: Mesure = (texte) => texte.length;
 
-// Chapitre 14, leçon 3 : on compte toujours avec le même tokenizer, celui du modèle d'embedding local du projet, quel que
+// On compte toujours avec le même tokenizer, celui du modèle d'embedding local du projet, quel que
 // soit le modèle configuré. Chaque modèle a son tokenizer : compter avec celui du modèle choisi redécouperait le corpus à
 // chaque changement de modèle (on estimait jusqu'ici 4 caractères par token pour un modèle hébergé, et 64 passages sur
 // 463 changeaient). Or les passages, et leurs identifiants que citent les jeux d'évaluation, doivent rester les mêmes.

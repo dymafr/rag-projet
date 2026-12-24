@@ -1,4 +1,4 @@
-// L'interface d'inspection de Rhéa (chapitre 14). npm run web la sert en développement sur http://localhost:5173 et
+// L'interface d'inspection de Rhéa. npm run web la sert en développement sur http://localhost:5173 et
 // transmet au serveur de Rhéa (npm run serveur, port 3000) ce qui lui revient : /ask, /api, /retours et /sante ;
 // npm run web:construire l'écrit dans web/dist, que le serveur sert lui-même
 import react from "@vitejs/plugin-react";

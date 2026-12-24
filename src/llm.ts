@@ -8,24 +8,29 @@ import { usageDe } from "./generation/claude.ts";
 import { conseilOllama, ollama } from "./ollama.ts";
 import { apercu, etape } from "./trace/trace.ts";
 
-// enCache : tokens d'entrée relus dans le cache ; ecritCache (chapitre 11) : tokens d'entrée écrits dans le cache, facturés
+// enCache : tokens d'entrée relus dans le cache ; ecritCache : tokens d'entrée écrits dans le cache, facturés
 // plus cher que les autres par certains fournisseurs, absent quand le fournisseur ne le dit pas
 export type Usage = { entree: number; enCache: number; sortie: number; ecritCache?: number };
 export type Llm = (debut: string, fin: string) => Promise<{ texte: string; usage: Usage }>;
 
-const MAX_TOKENS = 1024; // de quoi répondre, même si le modèle réfléchit avant
-// Chapitre 14 : un modèle hébergé qui réfléchit avant de répondre (toujours, pour Opus 5.5 ; par défaut, pour GPT-6) compte
+const MAX_TOKENS = 1024; // plafond de la sortie (réflexion comprise chez Claude), large pour une ou deux phrases
+// Un modèle hébergé qui réfléchit avant de répondre (certains toujours, d'autres par défaut) compte
 // sa réflexion dans cette limite. Avec 1 024 tokens, un verdict du juge pouvait ne jamais arriver. La limite ne se paie
 // pas : seuls les tokens écrits sont facturés
 const MAX_TOKENS_HEBERGE = 16_000;
 
+// effort : la part de réflexion demandée à Claude, à choisir pour chaque usage. Un effort bas suffit pour situer un passage dans
+// son document ; juger une réponse ou extraire des filtres garde l'effort par défaut du modèle
+export type Effort = "low" | "medium" | "high";
+
 // Claude : le bloc marqué cache_control est gardé quelques minutes ; relu par l'appel suivant, il coûte bien moins cher
-function appelAnthropic(modele: string): Llm {
+function appelAnthropic(modele: string, effort?: Effort): Llm {
   const client = new Anthropic();
   return async (debut, fin) => {
     const reponse = await client.messages.create({
       model: modele,
       max_tokens: MAX_TOKENS_HEBERGE,
+      ...(effort && { output_config: { effort } }),
       messages: [
         {
           role: "user",
@@ -39,7 +44,7 @@ function appelAnthropic(modele: string): Llm {
     // Une réponse coupée par la limite, ou refusée, n'est pas une réponse : mieux vaut une erreur qu'un texte tronqué
     if (reponse.stop_reason === "max_tokens" || reponse.stop_reason === "refusal") throw new Error(`Réponse interrompue : ${reponse.stop_reason}`);
     const texte = reponse.content.flatMap((bloc) => (bloc.type === "text" ? [bloc.text] : [])).join("");
-    return { texte, usage: usageDe(reponse.usage) }; // les tokens écrits dans le cache comptés à part (chapitre 14)
+    return { texte, usage: usageDe(reponse.usage) }; // les tokens écrits dans le cache comptés à part
   };
 }
 
@@ -54,7 +59,7 @@ function appelOpenAI(modele: string): Llm {
     // Comme chez Claude : une réponse coupée par la limite, ou par le filtre du fournisseur, n'est pas une réponse
     if (reponse.status === "incomplete") throw new Error(`Réponse interrompue : ${reponse.incomplete_details?.reason ?? "incomplète"}`);
     const usage = reponse.usage;
-    const ecrits = usage?.input_tokens_details?.cache_write_tokens; // chapitre 11 : tokens écrits dans le cache, facturés à part
+    const ecrits = usage?.input_tokens_details?.cache_write_tokens; // tokens écrits dans le cache, facturés à part
     return {
       texte: reponse.output_text,
       usage: {
@@ -68,15 +73,15 @@ function appelOpenAI(modele: string): Llm {
 }
 
 // Ollama : le modèle tourne en local, sans coût par token. Comme pour les réponses de Rhéa (generateur.ts), température 0
-// et pas de réflexion préalable : c'est plus rapide, et la même question reçoit presque toujours la même réponse, ce
-// qu'on attend d'un juge (« presque » : le chapitre 8 mesure ces écarts)
+// et pas de réflexion préalable (reasoning_effort "none" : sans lui, gemma4:e4b peut réfléchir d'abord) : c'est plus
+// rapide, et la même question reçoit presque toujours la même réponse, ce qu'on attend d'un juge
 function appelOllama(modele: string): Llm {
   return async (debut, fin) => {
     const reponse = await ollama.chat.completions
       .create({
         model: modele,
         messages: [{ role: "user", content: `${debut}\n\n${fin}` }],
-        max_tokens: MAX_TOKENS,
+        max_completion_tokens: MAX_TOKENS,
         temperature: 0,
         reasoning_effort: "none",
       })
@@ -90,10 +95,10 @@ function appelOllama(modele: string): Llm {
 
 const APPELS = { anthropic: appelAnthropic, openai: appelOpenAI, ollama: appelOllama };
 
-// modele : celui de .env par défaut ; le juge d'évaluation peut en prendre un autre, et (chapitre 14) chez un autre
+// modele : celui de .env par défaut ; le juge d'évaluation peut en prendre un autre, et chez un autre
 // fournisseur. Chaque appel se note dans la trace de la question en cours, s'il y en a une (trace.ts), avec ses tokens
-export function creerLlm(modele = config.LLM_MODEL, fournisseur = config.LLM_PROVIDER): Llm {
-  const appeler = APPELS[fournisseur](modele);
+export function creerLlm(modele = config.LLM_MODEL, fournisseur = config.LLM_PROVIDER, effort?: Effort): Llm {
+  const appeler = APPELS[fournisseur](modele, effort);
   const quel = { fournisseur, modele };
   return (debut, fin) =>
     etape("appel-llm", "Appel au LLM", () => appeler(debut, fin), ({ texte, usage }) => ({

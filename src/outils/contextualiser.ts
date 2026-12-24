@@ -16,7 +16,7 @@ if (!document) throw new Error(`Document inconnu : ${id}`);
 
 // 1. Les chunks du document, chacun avec le contexte rédigé par le LLM
 const debut = performance.now();
-const { chunks, usage } = await contextualiser(document, decouperDocument(document, TAILLE, mesure), creerLlm());
+const { chunks, usage } = await contextualiser(document, decouperDocument(document, TAILLE, mesure), creerLlm(undefined, undefined, "low"));
 const duree = (performance.now() - debut) / 1000;
 console.log(`${document.id} : ${chunks.length} chunks contextualisés par ${config.LLM_PROVIDER} en ${duree.toFixed(0)} s\n`);
 for (const chunk of chunks) console.log(`${chunk.id}  ${chunk.contexte}`);

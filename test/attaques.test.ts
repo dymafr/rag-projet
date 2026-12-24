@@ -1,4 +1,4 @@
-// Tests du jeu d'attaques (chapitre 13, leçon 5) : le fichier lui-même (bien formé, chaque famille représentée), et la
+// Tests du jeu d'attaques : le fichier lui-même (bien formé, chaque famille représentée), et la
 // vérification déterministe d'un essai, sur des essais écrits à la main. La recherche et l'agent ne sont pas lancés ici :
 // npm run eval:attaques -- --sans-llm s'en charge en intégration continue. Lancement : npm test
 import { test } from "node:test";

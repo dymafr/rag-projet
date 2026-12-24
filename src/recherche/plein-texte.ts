@@ -1,7 +1,7 @@
 // Recherche plein texte dans PostgreSQL : les passages qui contiennent les mots de la question, classés par un score de
 // type BM25. Elle ne compare pas des sens mais des mots : un code (EMA), un numéro d'article (12.3) ou un nom propre
 // (Solvéa) écrit dans la question trouve les passages qui le contiennent (leur rang dépend aussi des autres mots), mais
-// un synonyme ou une paraphrase ne trouve rien
+// un synonyme ne trouve rien
 import type { Base } from "../stockage/base.ts";
 import { enBref, etape, nombre, pluriel } from "../trace/trace.ts";
 import { conditions, type Filtres, type Resultat } from "./vectorielle.ts";
@@ -25,7 +25,7 @@ export function requetePleinTexte(question: string, k: number, filtres: Filtres)
       -- 2. Pour chacun, le nombre de passages qui le contiennent (ndoc) : moins il y en a, plus le mot est discriminant.
       -- ts_stat relit toute la table à chaque question, tous les passages comptés (même ceux que les filtres écartent) :
       -- rien sur quelques centaines de passages ; sur des millions, on calculerait ces nombres à l'indexation. Sous la
-      -- sécurité par ligne (chapitre 13), ts_stat et count(*) ne comptent que les passages que le lecteur peut lire
+      -- sécurité par ligne, ts_stat et count(*) ne comptent que les passages que le lecteur peut lire
       SELECT word AS lexeme, ndoc FROM ts_stat('SELECT tsv FROM chunks')
       WHERE word IN (SELECT lexeme FROM unnest(to_tsvector('rhea', $1)))
     ),
@@ -53,7 +53,7 @@ export function requetePleinTexte(question: string, k: number, filtres: Filtres)
 // score : le score BM25, qui ne se compare pas à une similarité cosinus (il n'a pas de maximum)
 export async function chercherPleinTexte(base: Base, question: string, k: number, filtres: Filtres): Promise<Resultat[]> {
   const { sql, valeurs } = requetePleinTexte(question, k, filtres);
-  // Chapitre 14 : la recherche se note dans la trace de la question en cours, avec les mots cherchés et ses candidats
+  // La recherche se note dans la trace de la question en cours, avec les mots cherchés et ses candidats
   return etape("recherche-plein-texte", "Recherche plein texte", async () => (await base.query<Resultat>(sql, valeurs)).rows, (rows) => ({
     resume: rows.length ? `${pluriel(rows.length, "candidat")}, le premier à ${nombre(rows[0].score, 2)} (BM25)` : "aucun passage ne contient ces mots",
     details: { mots: question, k, filtres, candidats: rows.map(enBref) },

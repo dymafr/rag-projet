@@ -4,7 +4,7 @@
 // Ce que montre la vue dépend du salarié connecté : un fichier réservé n'apparaît qu'à ceux qui peuvent le lire
 import { useMemo } from "react";
 import { useRequete } from "../api/requete.ts";
-import { Bouton, Carte, EtatErreur, EtatLecon, EtatVide, Pastille, SqueletteLignes } from "../composants/elements.tsx";
+import { Bouton, Carte, EtatErreur, EtatVide, Pastille, SqueletteLignes, VueAbsente } from "../composants/elements.tsx";
 import { Icone } from "../composants/Icone.tsx";
 import { PastilleAcces } from "../composants/PastilleAcces.tsx";
 import { useServeur } from "../contextes/serveur.tsx";
@@ -44,9 +44,9 @@ export function VueSources() {
           <SqueletteLignes lignes={8} libelle="Chargement des sources" />
         ) : lu.etat === "erreur" ? (
           lu.erreur.routeAbsente ? (
-            <EtatLecon chapitre={16} lecon={6} sujet="sources">
+            <VueAbsente sujet="sources">
               L'état des sources dans l'interface arrive avec la leçon 6 du chapitre 16.
-            </EtatLecon>
+            </VueAbsente>
           ) : (
             <EtatErreur message={lu.erreur.message} reessayer={lu.recharger} />
           )

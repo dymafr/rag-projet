@@ -15,7 +15,7 @@ type Reglages = Pick<Config, "EMBEDDING_PROVIDER" | "EMBEDDING_MODEL" | "EMBEDDI
 
 const TAILLE_LOT = 32; // textes envoyés par appel
 
-// Les modèles de la famille e5 attendent un préfixe qui dit si le texte est une requête ou un document. Chapitre 14 :
+// Les modèles de la famille e5 attendent un préfixe qui dit si le texte est une requête ou un document.
 // EmbeddingGemma aussi, avec les siens (la tâche, puis la requête ; un titre, puis le texte)
 const prefixe = (modele: string, usage: Usage) => {
   if (/e5/i.test(modele)) return usage === "requete" ? "query: " : "passage: ";
@@ -43,7 +43,7 @@ function appelOpenAI(r: Reglages): Embedder {
   };
 }
 
-// Voyage : input_type indique au modèle s'il encode une requête ou un document. Chapitre 14 : l'adresse vient de .env
+// Voyage : input_type indique au modèle s'il encode une requête ou un document. L'adresse vient de .env
 // (VOYAGE_BASE_URL), l'API ayant rejoint MongoDB Atlas (ai.mongodb.com, ou eu.ai.mongodb.com pour rester en Europe)
 function appelVoyage(r: Reglages): Embedder {
   return async (textes, usage) => {
@@ -87,7 +87,7 @@ export function creerEmbedder(reglages: Reglages = config): Embedder {
     const vecteurs = await parLots(textes, TAILLE_LOT, (lot) => (distant ? avecReprises(() => appel(lot, usage)) : appel(lot, usage)));
     return vecteurs.map(normaliser); // longueur 1 : ensuite, le produit scalaire suffit
   };
-  // Chapitre 14 : un calcul de vecteurs se note dans la trace de la question en cours, s'il y en a une
+  // Un calcul de vecteurs se note dans la trace de la question en cours, s'il y en a une
   const modele = { fournisseur: reglages.EMBEDDING_PROVIDER, modele: reglages.EMBEDDING_MODEL };
   return (textes, usage) =>
     etape("embedding", usage === "requete" ? "Vecteur de la requête" : "Vecteurs des passages", () => calculer(textes, usage), (vecteurs) => ({

@@ -1,13 +1,13 @@
 // Une conversation : « Combien de RTT ai-je par an ? », puis « Et à 80 % ? ». Seule, la seconde question ne dit pas de
-// quoi elle parle : la recherche ne peut rien en faire. Le LLM la condense avec l'historique en une question autonome,
-// que l'on cherche à sa place
+// quoi elle parle : la recherche peut manquer le bon passage. Le LLM la condense avec l'historique en une question
+// autonome, que l'on cherche à sa place
 import { z } from "zod";
 import type { Llm } from "../llm.ts";
 import { demanderJson } from "./llm-json.ts";
 
 export type Echange = { question: string; reponse: string };
 
-// Les derniers échanges suffisent : une suite renvoie presque toujours à la question d'avant. Garder tout l'historique
+// Le nombre d'échanges remis au LLM, les plus récents. Un réglage de départ : garder tout l'historique
 // allongerait le prompt à chaque tour
 export const TOURS = 3;
 

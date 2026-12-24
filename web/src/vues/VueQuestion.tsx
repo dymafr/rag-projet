@@ -2,8 +2,8 @@
 // attendus retrouvés ou non, et toute la trace, avec le même pipeline que la conversation
 import { useEffect, useMemo, type ReactNode } from "react";
 import { useRequete } from "../api/requete.ts";
-import { LECONS } from "../api/client.ts";
-import { Carte, Definitions, EtatErreur, EtatLecon, EtatVide, Pastille, SqueletteLignes } from "../composants/elements.tsx";
+import { SUJETS } from "../api/client.ts";
+import { Carte, Definitions, EtatErreur, VueAbsente, EtatVide, Pastille, SqueletteLignes } from "../composants/elements.tsx";
 import { Icone } from "../composants/Icone.tsx";
 import { PastillePassage } from "../composants/PastillePassage.tsx";
 import { TexteRiche } from "../composants/TexteRiche.tsx";
@@ -85,7 +85,7 @@ export function VueQuestion({ nom, id }: { nom: string; id: string }) {
           <SqueletteLignes lignes={10} libelle="Chargement de la question" />
         ) : resultat.etat === "erreur" ? (
           resultat.erreur.routeAbsente ? (
-            <EtatLecon chapitre={LECONS.evaluations.chapitre} lecon={LECONS.evaluations.lecon} sujet={LECONS.evaluations.sujet} />
+            <VueAbsente sujet={SUJETS.evaluations} />
           ) : resultat.erreur.statut === 403 ? (
             <div className="note-jeu-cache" role="note">
               <Icone nom="cadenas" taille={18} />

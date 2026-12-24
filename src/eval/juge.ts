@@ -1,6 +1,6 @@
 // Le juge : un LLM qui lit une réponse de Rhéa et rend, pour un critère, un verdict oui ou non avec sa raison.
 // Un verdict binaire, défini par une consigne précise, se vérifie mieux qu'une note de 1 à 5 : on peut le comparer
-// à celui d'un humain, réponse par réponse
+// à une étiquette de référence, réponse par réponse
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { estimerTokens } from "../generation/prompt.ts";
@@ -8,7 +8,7 @@ import type { Llm, Usage } from "../llm.ts";
 
 // Les critères jugés sur une réponse entière ; le soutien se juge phrase par phrase, avec les seuls passages cités
 export const CRITERES_JUGES = ["fidelite", "pertinence", "exactitude"] as const;
-// refus (chapitre 10) : pour juger l'agent, qui s'abstient par une phrase et non par un message fixe
+// refus : pour juger l'agent, qui s'abstient par une phrase et non par un message fixe
 export type Critere = (typeof CRITERES_JUGES)[number] | "soutien" | "refus";
 
 // Ce que le juge lit : la question, la réponse, les passages envoyés au LLM et, pour l'exactitude, la réponse de référence
@@ -81,12 +81,14 @@ export function lireJson(texte: string): unknown {
 
 export type Jugement = { verdict: boolean | null; raison: string; essais: number; usage: Usage };
 
-// Chapitre 11 : un modèle local ne garde qu'un nombre limité de tokens (sa fenêtre de contexte, réglée dans Ollama). Un
-// prompt plus long est coupé sans erreur, par le début : le juge ne voit plus sa consigne ni les premiers passages, et
-// son verdict ne vaut rien. On le repère : le modèle a compté bien moins de tokens que le prompt n'en contient (estimation
-// à 3 caractères par token, chapitre 7, qui en surestime plutôt le nombre). Un prompt court tient dans toutes les fenêtres.
-// Un fournisseur qui rendrait 0 token échapperait au contrôle : Ollama, Claude et OpenAI rendent toujours leur compte
-export const PROMPT_COUPE = "prompt coupé : il dépasse la fenêtre de contexte du juge";
+// Un modèle local ne lit qu'un nombre limité de tokens (sa fenêtre de contexte, réglée dans Ollama). Un prompt plus long
+// ne donne pas de verdict, au lieu d'arrêter l'évaluation ou de la fausser. Deux cas : le serveur le refuse (Ollama, par
+// une erreur 400), ou il le coupe sans rien dire, et le juge ne voit plus sa consigne ni tous les passages. Ce second cas
+// se repère : le modèle a compté bien moins de tokens que le prompt n'en contient (estimation à 3 caractères par token,
+// qui en surestime plutôt le nombre). Un prompt court tient dans toutes les fenêtres. Un fournisseur qui rendrait 0 token
+// échapperait au contrôle
+export const PROMPT_COUPE = "le prompt dépasse la fenêtre de contexte du juge";
+const REFUS_PROMPT_LONG = /longer than the context length/; // le message d'Ollama
 export function coupe(prompt: string, tokensComptes: number): boolean {
   const estimes = estimerTokens(prompt);
   return estimes > 1000 && tokensComptes > 0 && tokensComptes < estimes / 2;
@@ -96,12 +98,16 @@ export function coupe(prompt: string, tokensComptes: number): boolean {
 // est comptée comme non jugée, plutôt que d'arrêter toute l'évaluation
 export const juger = (llm: Llm, critere: Critere, aJuger: AJuger) => jugerAvec(llm, CRITERES[critere], aJuger);
 
-// Chapitre 14 : la même chose avec une autre consigne (le juge du jeu de production a la sienne pour l'exactitude)
+// La même chose avec une autre consigne (le juge du jeu de production a la sienne pour l'exactitude)
 export async function jugerAvec(llm: Llm, { consigne, donnees }: (typeof CRITERES)[Critere], aJuger: AJuger): Promise<Jugement> {
   const usage: Usage = { entree: 0, enCache: 0, sortie: 0 };
   let rappel = "";
   for (let essai = 1; essai <= 2; essai++) {
-    const resultat = await llm(consigne, donnees(aJuger) + rappel);
+    const resultat = await llm(consigne, donnees(aJuger) + rappel).catch((erreur: Error) => {
+      if (REFUS_PROMPT_LONG.test(erreur.message)) return null;
+      throw erreur;
+    });
+    if (!resultat) return { verdict: null, raison: PROMPT_COUPE, essais: essai, usage };
     usage.entree += resultat.usage.entree;
     usage.enCache += resultat.usage.enCache;
     usage.sortie += resultat.usage.sortie;

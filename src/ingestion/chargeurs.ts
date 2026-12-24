@@ -9,8 +9,8 @@ import { lireBalisesMeta, lireEnteteYaml, lireYamlVoisin, metadonneesDuTicket, v
 import { pdfVersMarkdown } from "./pdf.ts";
 import { chargerTickets, texteDuTicket } from "./tickets.ts";
 
-// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, serviront au chapitre 10. Chapitre 12 : scans, où
-// npm run scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici).
+// Les dossiers du corpus à indexer. Les soldes de congés, en SQL, ne sont pas du texte à indexer. Dans scans, npm run
+// scans écrit, à côté de chaque image, sa transcription en Markdown (les images elles-mêmes ne sont pas lues ici).
 // Chapitre 16 : drive, le miroir d'un dossier Google Drive, qu'écrit npm run drive
 const DOSSIERS = ["politiques", "accords", "managers", "groupe", "intranet", "faq", "tickets", "scans", "drive"];
 const FACULTATIFS = ["scans", "drive"];
@@ -46,14 +46,14 @@ export async function charger(chemin: string): Promise<Document[]> {
     case ".md": {
       const { entete, texte } = separerEntete(await readFile(chemin, "utf8"));
       const brutes = lireEnteteYaml(entete);
-      // Chapitre 12 : une transcription faite par un modèle de vision se relit avant d'être crue
+      // Une transcription faite par un modèle de vision se relit avant d'être crue
       if ((brutes as { relue?: boolean } | null)?.relue === false) console.warn(`${chemin} : transcription pas encore relue (relue: false)`);
       return [document(chemin, texte, brutes)];
     }
     case ".pdf":
       return [document(chemin, await pdfVersMarkdown(chemin), await lireYamlVoisin(chemin))];
     case ".json": {
-      // Un fichier de tickets : un document par ticket clos qui a une réponse. Chapitre 13 : les coordonnées et les noms
+      // Un fichier de tickets : un document par ticket clos qui a une réponse. Les coordonnées et les noms
       // des collègues sont masqués, sujet compris (la minimisation), d'après l'annuaire voisin, corpus/soldes/soldes.sql ; sans annuaire
       // (un petit corpus de test), seuls les motifs s'appliquent. Les données personnelles qui restent sont signalées
       const tickets = (await chargerTickets(chemin)).filter((t) => t.statut === "clos" && t.reponse);

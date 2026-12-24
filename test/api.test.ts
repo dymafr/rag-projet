@@ -1,4 +1,4 @@
-// Tests de l'API en flux : les événements d'une question (le pipeline du chapitre 7, puis l'agent du chapitre 14), le
+// Tests de l'API en flux : les événements d'une question (le pipeline sans agent, puis l'agent), le
 // serveur HTTP, l'interface et ses routes d'inspection, et le streaming de chaque API.
 // Faux LLM et fausse recherche : ni clé, ni base, ni réseau. Lancement : npm test
 import { test } from "node:test";
@@ -30,7 +30,7 @@ import { z } from "zod";
 const faq: Resultat = { id: "FAQ-RH#2", document: "FAQ-RH", titres: ["FAQ RH de Kalyo", "Télétravail"], texte: "Jusqu'à trois jours par semaine.", score: 0.888 };
 const usage = { entree: 900, enCache: 0, sortie: 12 };
 
-// 1. Le pipeline du chapitre 7 (src/api/rhea.ts), que gardent les outils d'évaluation du chapitre 8
+// 1. Le pipeline sans agent (src/api/rhea.ts), que gardent les outils d'évaluation des réponses
 const llm = (...morceaux: Morceau[]): GenerateurEnFlux =>
   async function* () {
     yield* morceaux;
@@ -106,7 +106,7 @@ test("repondreEnFlux condense une question de suite, cherche la question autonom
   assert.ok(!seule.some((e) => e.nom === "question"));
 });
 
-// 2. Le serveur du chapitre 14 : l'agent, avec un faux LLM qui rend, tour après tour, les réponses données
+// 2. Le serveur : l'agent, avec un faux LLM qui rend, tour après tour, les réponses données
 const appelRecherche = (id = "a1"): ReponseAgent => ({ texte: "", appels: [{ id, nom: "chercher_documents", arguments: { requete: "jours de télétravail" } }], usage, brut: [] });
 const reponseFinale = (texte = "Trois jours par semaine [FAQ-RH#2]."): ReponseAgent => ({ texte, appels: [], usage, brut: [] });
 function fauxLlm(...reponses: ReponseAgent[]): { llm: LlmAgent; recus: Message[][] } {
@@ -118,7 +118,7 @@ function fauxLlm(...reponses: ReponseAgent[]): { llm: LlmAgent; recus: Message[]
   };
   return { llm, recus };
 }
-const ANNUAIRE: Record<string, Profil> = { K0101: "salarie", K0035: "manager" }; // deux salariés connus (chapitre 13)
+const ANNUAIRE: Record<string, Profil> = { K0101: "salarie", K0035: "manager" }; // deux salariés connus
 const TARIFS = { date: "2026-10-20", source: "https://exemple.test/prix", modeles: { "anthropic claude-test": { entree: 2, enCache: 0.1, sortie: 10 } }, fileSearchPour1000: 0 };
 
 type Reglage = { llm?: LlmAgent; outils?: Outil[]; inspection?: boolean; inspecter?: Inspection; web?: string; sessions?: Session[] };
@@ -151,7 +151,7 @@ async function avecServeur(d: DependancesServeur, essai: (adresse: string) => Pr
     serveur.close();
   }
 }
-const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté (chapitre 13)
+const ENTETES_JSON = { "Content-Type": "application/json", "X-Matricule": "K0101" }; // le salarié connecté
 const poser = (adresse: string, corps: object = { question: "Combien de jours de télétravail ?" }, entetes: Record<string, string> = ENTETES_JSON) =>
   fetch(`${adresse}/ask`, { method: "POST", headers: entetes, body: JSON.stringify(corps) });
 
@@ -418,7 +418,7 @@ test("GET /api/sources lit avec le profil du salarié ; GET /api/brouillons est 
   });
 });
 
-// 3. Le streaming de chaque API (chapitre 7)
+// 3. Le streaming de chaque API
 const prompt: PromptAugmente = { systeme: "Tu es Rhéa.", utilisateur: "…", passages: [faq], ecartes: [], question: "Combien ?", date: "2026-10-05" };
 async function morceaux(flux: AsyncGenerator<Morceau>) {
   const liste: Morceau[] = [];
@@ -471,7 +471,7 @@ test("streamerAvecClaude signale un refus avec son explication", async () => {
   await assert.rejects(morceaux(streamerAvecClaude(client, "modele-test", prompt)), /Réponse interrompue : refusal \(contenu refusé\)/);
 });
 
-test("Claude : les tokens écrits dans le cache comptent dans l'entrée et à part, pour leur prix (chapitre 14)", async () => {
+test("Claude : les tokens écrits dans le cache comptent dans l'entrée et à part, pour leur prix", async () => {
   const client = clientClaude([], { stop_reason: "end_turn", usage: { input_tokens: 100, cache_creation_input_tokens: 700, cache_read_input_tokens: 0, output_tokens: 12 } });
   const liste = await morceaux(streamerAvecClaude(client, "modele-test", prompt));
   assert.deepEqual(liste.at(-1), { type: "fin", usage: { entree: 800, enCache: 0, sortie: 12, ecritCache: 700 } });

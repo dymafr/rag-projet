@@ -4,7 +4,7 @@
 // profil rh : ce sont des questions de salariés, et les réponses qu'on va leur envoyer. Rien ne s'envoie d'ici
 import { useMemo, useState } from "react";
 import { useRequete } from "../api/requete.ts";
-import { Bouton, Carte, EtatErreur, EtatLecon, EtatVide, Pastille, SqueletteLignes } from "../composants/elements.tsx";
+import { Bouton, Carte, EtatErreur, EtatVide, Pastille, SqueletteLignes, VueAbsente } from "../composants/elements.tsx";
 import { Icone } from "../composants/Icone.tsx";
 import { useServeur } from "../contextes/serveur.tsx";
 import { useSession } from "../contextes/session.tsx";
@@ -52,9 +52,9 @@ export function VueBrouillons() {
           <SqueletteLignes lignes={8} libelle="Chargement de la boîte RH" />
         ) : lu.etat === "erreur" ? (
           lu.erreur.routeAbsente ? (
-            <EtatLecon chapitre={16} lecon={6} sujet="boîte RH">
+            <VueAbsente sujet="boîte RH">
               La boîte RH dans l'interface arrive avec la leçon 6 du chapitre 16.
-            </EtatLecon>
+            </VueAbsente>
           ) : (
             <EtatErreur message={lu.erreur.message} reessayer={lu.recharger} />
           )

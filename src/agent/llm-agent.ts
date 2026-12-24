@@ -22,7 +22,7 @@ export type Message =
   | { role: "outil"; id: string; nom: string; texte: string; passages?: Resultat[]; erreur: boolean };
 
 export type ReponseAgent = { texte: string; appels: AppelOutil[]; usage: Usage; brut: unknown[] };
-// sansOutil : le dernier tour (chapitre 10, leçon 4). Le LLM doit répondre avec ce qu'il a, sans demander d'appel
+// sansOutil : le dernier tour. Le LLM doit répondre avec ce qu'il a, sans demander d'appel
 export type OptionsAppel = { sansOutil?: boolean };
 export type LlmAgent = (systeme: string, messages: Message[], outils: Outil[], options?: OptionsAppel) => Promise<ReponseAgent>;
 
@@ -30,7 +30,7 @@ export type LlmAgent = (systeme: string, messages: Message[], outils: Outil[], o
 // OpenAI, la réflexion d'un modèle qui raisonne revient chiffrée, pour qu'on puisse la renvoyer sans que la conversation
 // soit gardée chez OpenAI (store: false)
 export function creerLlmAgent(modele = config.LLM_MODEL, fournisseur = config.LLM_PROVIDER): LlmAgent {
-  if (fournisseur === "openai") return agentResponses(new OpenAI(), modele, { include: ["reasoning.encrypted_content"] });
+  if (fournisseur === "openai") return agentResponses(new OpenAI(), modele);
   if (fournisseur === "ollama") {
     const llm = agentResponses(ollama, modele, LOCAL);
     // Chapitre 16 : chaque tour vérifie qu'il n'a pas rempli la fenêtre de contexte d'Ollama (une réponse coupée en plein mot)

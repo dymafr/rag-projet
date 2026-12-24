@@ -37,7 +37,7 @@ const questionsHorsCorpus = [
 ];
 
 // Le score du meilleur passage pour chaque question, du plus haut au plus bas. On cherche comme Rhéa (les k passages de
-// sa recherche) : depuis le chapitre 9, le plus proche n'est pas forcément le premier
+// sa recherche) : après une fusion, le plus proche n'est pas forcément le premier
 async function meilleursScores(questions: string[]) {
   const scores = [];
   for (const question of questions) scores.push({ question, score: meilleurScore(await trouverPassages(pool, question, PASSAGES_DEMANDES, "salarie")) });

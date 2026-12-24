@@ -1,7 +1,6 @@
-// Trois façons de répondre aux questions du jeu d'évaluation, derrière une même interface, pour les comparer (chapitre 11,
-// leçon 4) : le pipeline maison des chapitres 6 à 9, sa réécriture avec LangChain (leçon 3) et le RAG géré d'OpenAI
-// avec file_search (leçon 1). Chacune rend sa réponse, les passages qu'elle a lus, les sources citées, les tokens
-// consommés et les appels de recherche facturés
+// Trois façons de répondre aux questions du jeu d'évaluation, derrière une même interface, pour les comparer : le
+// pipeline maison, sa réécriture avec LangChain et le RAG géré d'OpenAI avec file_search. Chacune rend sa réponse, les
+// passages qu'elle a lus, les sources citées, les tokens consommés et les appels de recherche facturés
 import type { PGVectorStore } from "@langchain/pgvector";
 import type OpenAI from "openai";
 import type pg from "pg";
@@ -32,7 +31,7 @@ export const additionner = (a: Usage, b: Usage): Usage => ({
   ...((a.ecritCache !== undefined || b.ecritCache !== undefined) && { ecritCache: (a.ecritCache ?? 0) + (b.ecritCache ?? 0) }),
 });
 
-// 1. Le pipeline maison, tel qu'en production (src/api/rhea.ts) : la recherche du chapitre 9, l'abstention, le prompt
+// 1. Le pipeline maison, tel qu'en production (src/api/rhea.ts) : la recherche et ses réglages, l'abstention, le prompt
 // augmenté, les citations vérifiées. Les tokens comptent aussi les appels au LLM de la recherche (filtres extraits,
 // condensation) : un LLM qui compte ce qu'il consomme remplace celui de .env
 export function systemeMaison(pool: pg.Pool, systeme: PromptSysteme): Systeme {
@@ -83,9 +82,9 @@ export function systemeMaison(pool: pg.Pool, systeme: PromptSysteme): Systeme {
   };
 }
 
-// 2. La réécriture LangChain de la leçon 3, telle qu'un développeur l'obtient avec les briques du framework : recherche
+// 2. La réécriture LangChain, telle qu'un développeur l'obtient avec les briques du framework : recherche
 // vectorielle seule, filtres d'accès et de date, prompt de Rhéa. Ni condensation (l'historique est ignoré), ni seuil
-// d'abstention, ni vérification des citations : ce sont nos ajouts des chapitres 7 et 9
+// d'abstention, ni vérification des citations : ce sont les ajouts de Rhéa
 export function systemeLangChain(magasin: PGVectorStore, systeme: PromptSysteme): Systeme {
   const chaine = creerChaine(
     (e) => magasin.asRetriever({ k: PASSAGES_DEMANDES, filter: filtreLangChain(e.date) }).invoke(e.question),

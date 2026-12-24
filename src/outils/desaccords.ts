@@ -1,6 +1,6 @@
-// Les désaccords entre deux juges (chapitre 14, leçon 4), et leur fiabilité mesurée contre les étiquettes humaines.
+// Les désaccords entre deux juges, et leur fiabilité mesurée contre les étiquettes de référence.
 // Deux exécutions des mêmes réponses (npm run eval:rejuger) : chaque question où les verdicts diffèrent s'affiche, avec les
-// raisons de chaque juge, pour qu'un humain tranche (dans l'interface, vue Évaluations, ou avec --etiqueter).
+// raisons de chaque juge, pour qu'on tranche (dans l'interface, vue Évaluations, ou avec --etiqueter).
 // Lancement : npm run eval:desaccords -- <exécution A> <exécution B>
 //             npm run eval:desaccords -- <A> <B> --etiqueter Q20 --reussie oui --raison "la Toussaint tombe un dimanche"
 import { readFile } from "node:fs/promises";
@@ -19,7 +19,7 @@ const lire = async (nom: string) => JSON.parse(await readFile(`eval/production/r
 const [a, b] = [await lire(nomA), await lire(nomB)];
 const liste = desaccords(a, b);
 
-// Une décision humaine : sur une question en désaccord, la réponse est-elle réussie ?
+// Une étiquette de référence : sur une question en désaccord, la réponse est-elle réussie ?
 if (values.etiqueter) {
   const d = liste.find((x) => x.id === values.etiqueter);
   if (!d) throw new Error(`${values.etiqueter} n'est pas en désaccord entre ces deux exécutions`);
@@ -44,4 +44,4 @@ for (const [nom, e] of [[nomA, a], [nomB, b]] as const) {
   console.log(`\n${nom} (${e.configuration.juge}) contre ${f.etiquetees} étiquette(s) : réponses justes reconnues ${taux(f.sensibilite)} (${f.positifs}), fausses attrapées ${taux(f.specificite)} (${f.negatifs})`);
 }
 const s = scoreVerifie(a, b, etiquettes);
-console.log(`\nScore vérifié : ${s.reussies} réussies sur ${s.total} (étiquette humaine, sinon accord des deux juges), ${s.aTrancher} désaccord(s) encore à trancher`);
+console.log(`\nScore vérifié : ${s.reussies} réussies sur ${s.total} (étiquette de référence, sinon accord des deux juges), ${s.aTrancher} désaccord(s) encore à trancher`);

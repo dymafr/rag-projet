@@ -1,6 +1,6 @@
-// La règle de la barrière de qualité et sa décision (chapitre 14, leçon 5). Deux juges de deux fournisseurs jugent
+// La règle de la barrière de qualité et sa décision. Deux juges de deux fournisseurs jugent
 // chaque réponse du jeu caché, et une question ne compte comme réussie que si les deux l'acceptent. Chaque juge se trompe
-// surtout dans un sens (leçon 4 : Luna rejette des réponses justes, Haiku en accepte de fausses) ; leur accord ne laisse
+// surtout dans un sens (Luna rejette des réponses justes, Haiku en accepte de fausses) ; leur accord ne laisse
 // presque rien passer à tort, au prix de quelques réponses justes comptées en échec. Ces désaccords, quelqu'un qui n'a
 // pas réglé Rhéa peut les trancher (une relecture indépendante) : le développeur n'en voit que des comptes
 import { z } from "zod";
