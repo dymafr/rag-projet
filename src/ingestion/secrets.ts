@@ -1,4 +1,4 @@
-// Les secrets dans les documents (chapitre 13, leçon 4). Un salarié colle une clé d'API dans un ticket, une page de
+// Les secrets dans les documents. Un salarié colle une clé d'API dans un ticket, une page de
 // l'intranet garde un mot de passe : indexé, le secret peut ressortir dans une réponse, à quiconque pose la bonne
 // question. On le cherche à l'ingestion, avant le découpage, et on le remplace par [secret retiré]. Le caviarder ne suffit
 // pas : un secret trouvé est réputé compromis, il faut le révoquer (le bilan de npm run ingest le signale). Ces motifs
@@ -15,8 +15,9 @@ export const SECRETS: Record<string, RegExp> = {
   "jeton Slack": /\b(?:xox[abeprs]|xapp|xwfp)-[A-Za-z0-9-]{10,}/g, // d'un bot, d'un utilisateur, d'une application…
   "clé privée": /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
   "jeton JWT": /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}/g,
-  // Une chaîne de connexion qui contient un mot de passe : postgres://utilisateur:mot-de-passe@hôte
-  "chaîne de connexion": /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@]+:[^\s@/]+@\S+/gi,
+  // Une chaîne de connexion qui contient un mot de passe : postgres://utilisateur:mot-de-passe@hôte, ou sans utilisateur,
+  // redis://:mot-de-passe@hôte. Un numéro de port n'en est pas un (https://hôte:8443/page@x)
+  "chaîne de connexion": /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@[]*:(?!\d+[/?#])[^\s@]+@\S+/gi,
   // Un mot de passe donné en clair : « mot de passe du wifi : … », « password= … », une valeur de six caractères au moins
   // dont un chiffre (« mot de passe : impossible de me connecter » n'en donne aucun)
   "mot de passe": /\b(?:mot de passe|mdp|password|passwd|pwd)\b[^:=\n]{0,30}[:=]\s*(?=\S*\d)\S{6,}/gi,

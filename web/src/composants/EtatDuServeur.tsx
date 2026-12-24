@@ -1,5 +1,5 @@
-// L'état du serveur dans la barre du haut : joignable ou non, en mode inspection ou non, le modèle qui rédige, et, dès la
-// leçon 3 du chapitre 15, la santé du service (GET /sante) : un disjoncteur ouvert se voit, et un clic ouvre le détail
+// L'état du serveur dans la barre du haut : joignable ou non, en mode inspection ou non, le modèle qui rédige, et, quand il la
+// donne, la santé du service (GET /sante) : un disjoncteur ouvert se voit, et un clic ouvre le détail
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useServeur } from "../contextes/serveur.tsx";
 import { niveauDe, useSante } from "../contextes/sante.ts";
@@ -86,7 +86,7 @@ export function EtatDuServeur() {
       break;
   }
 
-  // Sans la route de santé (avant la leçon 3 du chapitre 15) : l'indicateur d'avant, qui mène à la configuration
+  // Sans la route de santé (un serveur qui ne l'a pas encore) : l'indicateur d'avant, qui mène à la configuration
   if (!avecSante) {
     return (
       <div className={`etat-serveur ton-${ton}`} title={titre} role="status" aria-label={titre}>

@@ -124,11 +124,11 @@ export function EtatVide({ icone = "info", titre, children, action }: { icone?: 
   );
 }
 
-// Une vue dont la route n'existe pas encore : elle arrive avec une leçon du chapitre 14 ou 15
-export function EtatLecon({ chapitre, lecon, sujet, children }: { chapitre: number; lecon: number; sujet: string; children?: ReactNode }) {
+// Une vue dont la route n'existe pas encore sur ce serveur
+export function VueAbsente({ sujet, children }: { sujet: string; children?: ReactNode }) {
   return (
-    <EtatVide icone="horloge" titre={`Cette vue s'allume à la leçon ${lecon} du chapitre ${chapitre} : ${sujet}`}>
-      {children ?? "Le serveur n'a pas encore cette route\u00a0: elle arrive avec la leçon. Le reste de l'interface fonctionne déjà."}
+    <EtatVide icone="horloge" titre={`Pas encore disponible sur ce serveur : ${sujet}`}>
+      {children ?? "Le serveur n'a pas encore cette route\u00a0: le reste de l'interface fonctionne déjà."}
     </EtatVide>
   );
 }

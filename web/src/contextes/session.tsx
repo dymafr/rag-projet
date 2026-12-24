@@ -1,5 +1,5 @@
 // Le salarié connecté. Ce projet n'a pas de vraie connexion : l'interface choisit un matricule, qui part dans l'en-tête
-// X-Matricule de chaque appel, et le serveur lit son profil dans l'annuaire (chapitre 13). Retenu dans le navigateur
+// X-Matricule de chaque appel, et le serveur lit son profil dans l'annuaire. Retenu dans le navigateur
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import { useRequete, type EtatRequete } from "../api/requete.ts";
 import { ecrireStockage, lireStockage } from "../outils/stockage.ts";

@@ -22,7 +22,7 @@ export function mcNemar(gagnees: number, perdues: number): number {
   return Math.min(1, 2 * queue);
 }
 
-// Chapitre 14, leçon 2 : combien de questions faut-il ? La probabilité d'obtenir au plus k échecs sur n questions, si le
+// Combien de questions faut-il ? La probabilité d'obtenir au plus k échecs sur n questions, si le
 // vrai taux d'échec de Rhéa est p (la loi binomiale : chaque question réussit ou échoue, indépendamment des autres)
 export function auPlus(k: number, n: number, p: number): number {
   if (p <= 0) return 1;

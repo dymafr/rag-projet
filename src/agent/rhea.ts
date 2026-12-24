@@ -1,6 +1,6 @@
-// Rhéa telle qu'on la sert (chapitre 14) : l'agent du chapitre 10, avec ses outils et ses garde-fous des chapitres 12 et
-// 13. Une seule fonction l'assemble, pour la ligne de commande, le serveur et l'évaluation : on mesure exactement ce que
-// les salariés utilisent. Avant ce chapitre, le serveur servait encore le pipeline du chapitre 7, pendant que la ligne de
+// Rhéa telle qu'on la sert : l'agent, avec ses outils et ses garde-fous. Une seule fonction l'assemble,
+// pour la ligne de commande et pour le serveur : ce qu'on essaie au terminal est exactement ce que
+// les salariés utilisent. Auparavant, le serveur servait encore le pipeline sans agent, pendant que la ligne de
 // commande et l'évaluation utilisaient l'agent : deux Rhéa différentes
 import type pg from "pg";
 import { llmAgentDeProduction, llmDeProduction, llmDeRecherche } from "../charge/production.ts";
@@ -22,7 +22,7 @@ export const PROMPT_AGENT = "prompts/rhea-agent.md";
 export type OptionsRhea = {
   systeme: string; // le prompt de PROMPT_AGENT, lu une fois par l'appelant (lirePromptSysteme)
   matricule?: string; // le salarié connecté ; absent : la fiche de l'organigramme n'est pas consultée d'office
-  recherche?: Recherche; // secours par défaut : le choix du chapitre 10
+  recherche?: Recherche; // secours par défaut
   toursMax?: number;
   confirmer?: Agent["confirmer"]; // absent : aucune action ne s'exécute
   journaliser?: Agent["journaliser"];
@@ -31,14 +31,14 @@ export type OptionsRhea = {
 // Les outils ne dépendent que de la base : on les crée une fois, et chaque question les réutilise
 export function outilsDeRhea(pool: pg.Pool) {
   return [
-    // Leçon 4 : le plancher de similarité du modèle d'embedding de .env
+    // Le plancher de similarité du modèle d'embedding de .env
     chercherDocuments((requete, date, profil) => trouverPassages(pool, requete, PASSAGES_DEMANDES, profil, date), plancherPour(nomDuModele())),
     consulterSolde(pool),
     consulterProfil(pool),
-    consulterOrganigramme(pool), // chapitre 12, leçon 2
+    consulterOrganigramme(pool),
     interrogerSoldes(pool, llmDeProduction()), // chapitre 12, leçon 3 ; chapitre 15, leçon 3 : avec le repli
     calculerIndemniteKm(),
-    consulterCalendrier(pool), // leçon 5
+    consulterCalendrier(pool),
     ouvrirTicket(pool),
   ];
 }
@@ -61,9 +61,9 @@ export function assemblerRhea(outils: Agent["outils"], options: OptionsRhea): Ag
     condenser: (question, historique) => condenser(question, historique, llmSimple),
     confirmer: options.confirmer,
     journaliser: options.journaliser,
-    // Leçon 4 : avec VERIFICATION=oui, chaque réponse vérifiée contre ses sources avant d'être rendue
+    // Avec VERIFICATION=oui, chaque réponse vérifiée contre ses sources avant d'être rendue
     ...(config.VERIFICATION && { verifier: (question: string, reponse: string, preuves: { id: string; texte: string }[]) => verifierReponse(llmSimple, question, reponse, preuves) }),
-    // Chapitre 12, leçon 2 : avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne)
+    // Avec un salarié connecté, sa fiche de l'organigramme d'office (son manager, sa chaîne)
     appelsDOffice: options.matricule ? [{ id: "organigramme-d-office", nom: "consulter_organigramme", arguments: { personne: null } }] : [],
   };
 }

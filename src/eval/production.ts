@@ -1,6 +1,6 @@
-// Le jeu d'évaluation de la production (chapitre 14, leçon 2) et ce qu'une exécution en garde. Un seul schéma pour toutes
+// Le jeu d'évaluation de la production et ce qu'une exécution en garde. Un seul schéma pour toutes
 // les questions : documentaires, refus et abstentions, données structurées, documents scannés, et pour les deux jeux, le
-// jeu de travail (on règle Rhéa dessus) et le jeu caché (on ne s'en sert que pour vérifier, leçon 5)
+// jeu de travail (on règle Rhéa dessus) et le jeu caché (on ne s'en sert que pour vérifier)
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
@@ -23,7 +23,7 @@ export const TYPES = [
 export type TypeDeQuestion = (typeof TYPES)[number];
 
 // Combien de questions de chaque type, dans le jeu de travail et dans le jeu caché (160) : les mêmes proportions, pour
-// que le jeu caché mesure la même chose (leçon 2, npm run eval:taille pour le choix des tailles). Leçon 5 : chaque jeu
+// que le jeu caché mesure la même chose (npm run eval:taille pour le choix des tailles). Chaque jeu
 // caché usé a rejoint le jeu de travail (240 + 160 + 160 = 560 questions), et un nouveau jeu caché l'a remplacé
 export const QUOTAS: Record<TypeDeQuestion, { travail: number; cache: number }> = {
   "un-passage": { travail: 188, cache: 54 },
@@ -88,7 +88,7 @@ export const JeuProduction = z.array(QuestionProduction).superRefine((questions,
 export const JEU_DE_TRAVAIL = "eval/production/travail.json";
 export const JEU_CACHE = "eval/production/cache.json";
 
-// L'empreinte d'un jeu : SHA-256 du fichier tel qu'il est écrit. Notée au moment où le jeu caché est figé (leçon 2), elle
+// L'empreinte d'un jeu : SHA-256 du fichier tel qu'il est écrit. Notée au moment où le jeu caché est figé, elle
 // prouve ensuite qu'il n'a pas changé : une question retouchée pour faire passer Rhéa changerait l'empreinte
 export const empreinteDe = (contenu: string | Buffer) => createHash("sha256").update(contenu).digest("hex");
 
@@ -125,7 +125,7 @@ export type ResultatQuestion = {
     citees: string[];
     inventees: string[];
     passagesVus: string[]; // tous les passages rendus par les outils, dans l'ordre
-    lus?: { id: string; texte: string }[]; // leur texte, pour rejuger sans relancer Rhéa (leçon 4)
+    lus?: { id: string; texte: string }[]; // leur texte, pour rejuger sans relancer Rhéa
     outils: string[]; // les outils appelés, dans l'ordre
     usage: Usage;
     cout: number | null;
@@ -134,7 +134,7 @@ export type ResultatQuestion = {
     erreur?: string; // la question a échoué (outil, LLM) : caviardée
   };
   verdict: Verdict;
-  verdictSecond?: Verdict; // leçon 5 : le verdict du second juge, s'il y en a un (--second-juge)
+  verdictSecond?: Verdict; // le verdict du second juge, s'il y en a un (--second-juge)
   trace: EtapeTracee[];
 };
 
@@ -148,7 +148,7 @@ export type Execution = {
   duree_ms: number;
   cout: number | null;
   bilan: Bilan & { parType: Record<string, Bilan>; parProfil: Record<string, Bilan>; parCategorie: Record<string, Bilan> };
-  accord?: Accord; // leçon 5 : avec un second juge, ce que les deux juges disent ensemble
+  accord?: Accord; // avec un second juge, ce que les deux juges disent ensemble
   resultats: ResultatQuestion[];
 };
 

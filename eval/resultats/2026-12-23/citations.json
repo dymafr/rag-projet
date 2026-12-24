@@ -1,20 +1,20 @@
 {
-  "date": "2026-10-09",
+  "date": "2026-12-23",
   "juge": "ollama gemma4:e4b",
   "consignes": "58839fbf3789",
-  "reponses": "eval/resultats/2026-10-09/reponses.json",
+  "reponses": "eval/resultats/2026-12-23/reponses.json",
   "resultats": [
     {
       "id": "Q01",
-      "empreinte": "f25a060e20ba",
+      "empreinte": "2ac5bd31b644",
       "phrases": [
         {
-          "texte": "Depuis le 1er mars 2026, vous pouvez télétravailler jusqu'à trois jours par semaine, sur accord de votre manager.",
+          "texte": "Depuis le 1er mars 2026, vous pouvez télétravailler jusqu'à 3 jours par semaine, sur accord de votre manager.",
           "numeros": [
             1,
             2,
             3,
-            5
+            4
           ],
           "appuyee": true,
           "utiles": [
@@ -37,7 +37,7 @@
           ]
         },
         {
-          "texte": "Vous devez déclarer vos jours de télétravail chaque semaine dans l'espace RH avant le début de la semaine concernée.",
+          "texte": "Vous devez déclarer chaque semaine vos jours de télétravail dans l'espace RH avant le début de la semaine concernée.",
           "numeros": [
             3
           ],
@@ -84,7 +84,7 @@
     },
     {
       "id": "Q03",
-      "empreinte": "e01f8a8c5e1a",
+      "empreinte": "c044175f045c",
       "phrases": [
         {
           "texte": "Depuis le 1er mars 2026, vous pouvez télétravailler jusqu'à 3 jours par semaine, sur accord de votre manager.",
@@ -92,12 +92,10 @@
             1,
             3,
             4,
-            5,
-            7
+            6
           ],
           "appuyee": true,
           "utiles": [
-            true,
             true,
             true,
             true,
@@ -105,10 +103,10 @@
           ]
         },
         {
-          "texte": "Chaque équipe doit fixer avec son manager au moins un jour de présence commun sur site par semaine, ce jour ne pouvant pas être un jour de télétravail.",
+          "texte": "Chaque équipe doit fixer avec son manager au moins un jour de présence commun sur site par semaine, qui ne peut pas être un jour de télétravail.",
           "numeros": [
             1,
-            4
+            6
           ],
           "appuyee": true,
           "utiles": [
@@ -119,7 +117,7 @@
         {
           "texte": "Vous devez déclarer chaque semaine vos jours de télétravail dans l'espace RH avant le début de la semaine concernée.",
           "numeros": [
-            4
+            6
           ],
           "appuyee": true,
           "utiles": [
@@ -204,17 +202,15 @@
     },
     {
       "id": "Q06",
-      "empreinte": "202a4f5bb532",
+      "empreinte": "cbaddfbc1550",
       "phrases": [
         {
           "texte": "Vous devez utiliser le code d'absence EMA pour un enfant malade.",
           "numeros": [
-            1,
             5
           ],
           "appuyee": true,
           "utiles": [
-            true,
             true
           ]
         },
@@ -229,14 +225,12 @@
           ]
         },
         {
-          "texte": "Kalyo accorde trois jours par an et par enfant de moins de 16 ans, rémunérés à 100 %.",
+          "texte": "Kalyo accorde 3 jours par année civile et par enfant de moins de 16 ans, payés à 100 %.",
           "numeros": [
-            1,
             5
           ],
           "appuyee": true,
           "utiles": [
-            true,
             true
           ]
         }
@@ -248,7 +242,7 @@
     },
     {
       "id": "Q07",
-      "empreinte": "cf3e70134c10",
+      "empreinte": "20b79323b8ea",
       "phrases": [
         {
           "texte": "Pour votre mariage, vous avez droit à cinq jours ouvrés.",
@@ -273,10 +267,10 @@
           ]
         },
         {
-          "texte": "Ces jours se prennent dans la semaine qui précède ou qui suit la cérémonie.",
+          "texte": "Vous pouvez prendre ces jours dans la semaine qui précède ou qui suit la cérémonie.",
           "numeros": [
             1,
-            4
+            5
           ],
           "appuyee": true,
           "utiles": [
@@ -292,13 +286,13 @@
     },
     {
       "id": "Q08",
-      "empreinte": "cbfeb7dfc9c2",
+      "empreinte": "ac0e48a8ee62",
       "phrases": [
         {
           "texte": "Le salaire est versé le dernier jour ouvré de chaque mois.",
           "numeros": [
             1,
-            3
+            5
           ],
           "appuyee": true,
           "utiles": [
@@ -307,36 +301,38 @@
           ]
         },
         {
-          "texte": "Le bulletin de paie est déposé la veille dans votre coffre-fort numérique, accessible depuis l'espace RH.",
+          "texte": "Pour connaître la date exacte, vous pouvez consulter le calendrier de paie 2026.",
           "numeros": [
-            1,
-            3
+            4,
+            5
+          ],
+          "appuyee": true,
+          "utiles": [
+            false,
+            true
+          ]
+        },
+        {
+          "texte": "Si vous avez une question sur votre paie, veuillez ouvrir un ticket dans l'espace RH, catégorie « Paie ».",
+          "numeros": [
+            3,
+            8
           ],
           "appuyee": true,
           "utiles": [
             true,
             true
-          ]
-        },
-        {
-          "texte": "Vous pouvez consulter le calendrier de paie 2026 pour les dates précises.",
-          "numeros": [
-            7
-          ],
-          "appuyee": false,
-          "utiles": [
-            false
           ]
         }
       ],
-      "rappel": 0.6666666666666666,
-      "precision": 0.8,
+      "rappel": 1,
+      "precision": 0.8333333333333334,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q09",
-      "empreinte": "633eec2a7714",
+      "empreinte": "3711cbf60c97",
       "phrases": [
         {
           "texte": "Kalyo rembourse 60 % du prix de votre abonnement de transport en commun pour vos trajets domicile-site.",
@@ -349,17 +345,19 @@
           ]
         },
         {
-          "texte": "Vous devez déposer votre justificatif dans l'espace RH, rubrique « Mes documents », une fois par an en janvier ou dès la souscription.",
+          "texte": "Ce remboursement apparaît chaque mois sur votre bulletin de paie, même pour un abonnement annuel.",
           "numeros": [
-            8
+            1,
+            3
           ],
           "appuyee": true,
           "utiles": [
-            true
+            true,
+            false
           ]
         },
         {
-          "texte": "Le remboursement apparaîtra chaque mois sur votre bulletin de paie.",
+          "texte": "Vous devez déposer le justificatif une fois par an dans l'espace RH.",
           "numeros": [
             3
           ],
@@ -370,13 +368,13 @@
         }
       ],
       "rappel": 1,
-      "precision": 1,
+      "precision": 0.75,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q10",
-      "empreinte": "9374c487c402",
+      "empreinte": "76fee7443e11",
       "phrases": [
         {
           "texte": "Le télétravail depuis l'étranger n'est jamais autorisé, même pour quelques jours, car cela n'est pas permis pour des raisons de sécurité sociale, de fiscalité et de sécurité informatique.",
@@ -399,16 +397,22 @@
           "utiles": [
             true
           ]
+        },
+        {
+          "texte": "Veuillez consulter l'espace RH si vous avez d'autres questions sur le télétravail.",
+          "numeros": [],
+          "appuyee": null,
+          "utiles": []
         }
       ],
-      "rappel": 1,
+      "rappel": 0.6666666666666666,
       "precision": 1,
-      "sansCitation": 0,
+      "sansCitation": 1,
       "sourceAttendue": true
     },
     {
       "id": "Q11",
-      "empreinte": "b9f500e7a44e",
+      "empreinte": "f2477e7dd8d7",
       "phrases": [
         {
           "texte": "Chaque semaine complète d'astreinte vous donne droit à une indemnité forfaitaire de 150 € brut.",
@@ -421,89 +425,7 @@
           ]
         },
         {
-          "texte": "Cette prime forfaitaire de 150 € est versée avec la paie du mois suivant.",
-          "numeros": [
-            6
-          ],
-          "appuyee": false,
-          "utiles": [
-            false
-          ]
-        }
-      ],
-      "rappel": 0.5,
-      "precision": 0.5,
-      "sansCitation": 0,
-      "sourceAttendue": true
-    },
-    {
-      "id": "Q12",
-      "empreinte": "f2f5b6c5d50b",
-      "phrases": [
-        {
-          "texte": "Les frais se déclarent avec le formulaire NDF-03 dans l'outil de notes de frais.",
-          "numeros": [
-            1,
-            2,
-            3
-          ],
-          "appuyee": true,
-          "utiles": [
-            true,
-            true,
-            true
-          ]
-        },
-        {
-          "texte": "Vous devez joindre la photo ou le scan du justificatif pour chaque dépense.",
-          "numeros": [
-            1
-          ],
-          "appuyee": true,
-          "utiles": [
-            true
-          ]
-        },
-        {
-          "texte": "Vous pouvez soumettre ce formulaire à votre manager dans les 30 jours suivant la dépense.",
-          "numeros": [
-            1,
-            2,
-            3
-          ],
-          "appuyee": true,
-          "utiles": [
-            false,
-            true,
-            true
-          ]
-        }
-      ],
-      "rappel": 1,
-      "precision": 0.8571428571428571,
-      "sansCitation": 0,
-      "sourceAttendue": true
-    },
-    {
-      "id": "Q13",
-      "empreinte": "dcc7c918f0d4",
-      "phrases": [
-        {
-          "texte": "Pour un salarié à temps plein en forfait jours, vous disposez de 10 jours de RTT par an.",
-          "numeros": [
-            1,
-            2,
-            3
-          ],
-          "appuyee": true,
-          "utiles": [
-            true,
-            true,
-            true
-          ]
-        },
-        {
-          "texte": "Si vous êtes à temps partiel, les RTT sont calculés au prorata.",
+          "texte": "De plus, les interventions réalisées pendant cette astreinte sont payées en heures majorées de 50 %, ou de 100 % la nuit, le dimanche et les jours fériés.",
           "numeros": [
             2
           ],
@@ -513,7 +435,41 @@
           ]
         },
         {
-          "texte": "Vous pouvez consulter votre solde personnel dans l'espace RH.",
+          "texte": "Vous trouverez plus de détails sur le paiement des interventions dans la politique Astreintes et interventions.",
+          "numeros": [
+            4
+          ],
+          "appuyee": false,
+          "utiles": [
+            false
+          ]
+        }
+      ],
+      "rappel": 0.6666666666666666,
+      "precision": 0.6666666666666666,
+      "sansCitation": 0,
+      "sourceAttendue": true
+    },
+    {
+      "id": "Q12",
+      "empreinte": "9bc37b77f482",
+      "phrases": [
+        {
+          "texte": "Les frais se déclarent avec le formulaire NDF-03 dans l'outil de notes de frais.",
+          "numeros": [
+            1,
+            2,
+            4
+          ],
+          "appuyee": true,
+          "utiles": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "texte": "Vous devez indiquer la date, la nature, le montant, le lieu et l'objet de la mission, puis joindre le justificatif.",
           "numeros": [
             1
           ],
@@ -529,11 +485,63 @@
       "sourceAttendue": true
     },
     {
-      "id": "Q14",
-      "empreinte": "161c90d1e774",
+      "id": "Q13",
+      "empreinte": "e6fabe110f1b",
       "phrases": [
         {
-          "texte": "Vous devez vous présenter à 9 h 30 à l'accueil du site.",
+          "texte": "Pour un salarié à temps plein en forfait jours, vous disposez de 10 jours de RTT par an.",
+          "numeros": [
+            1,
+            2,
+            3,
+            5
+          ],
+          "appuyee": true,
+          "utiles": [
+            true,
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "texte": "Ces jours doivent être posés avant le 31 décembre et ne sont pas reportables.",
+          "numeros": [
+            1,
+            2,
+            3
+          ],
+          "appuyee": true,
+          "utiles": [
+            true,
+            true,
+            true
+          ]
+        },
+        {
+          "texte": "Vous pouvez consulter votre solde personnel dans l'espace RH.",
+          "numeros": [
+            1,
+            3
+          ],
+          "appuyee": true,
+          "utiles": [
+            true,
+            true
+          ]
+        }
+      ],
+      "rappel": 1,
+      "precision": 1,
+      "sansCitation": 0,
+      "sourceAttendue": true
+    },
+    {
+      "id": "Q14",
+      "empreinte": "8e44792087f5",
+      "phrases": [
+        {
+          "texte": "Vous devez arriver à 9 h 30 à l'accueil du site.",
           "numeros": [
             1,
             2
@@ -562,12 +570,12 @@
     },
     {
       "id": "Q15",
-      "empreinte": "e31d4f731b60",
+      "empreinte": "ea5e21e62b73",
       "phrases": [
         {
-          "texte": "Vous pouvez demander un congé sans solde pour une durée allant d'un mois à six mois en utilisant le code CSS.",
+          "texte": "Oui, vous pouvez demander un congé sans solde pour une durée allant d'un mois à six mois.",
           "numeros": [
-            3
+            2
           ],
           "appuyee": true,
           "utiles": [
@@ -575,15 +583,13 @@
           ]
         },
         {
-          "texte": "La demande doit être effectuée dans l'espace RH au moins deux mois avant la date de départ souhaitée.",
+          "texte": "La demande doit être effectuée dans l'espace RH avec le code CSS, au moins deux mois avant la date de départ souhaitée.",
           "numeros": [
-            2,
-            5
+            2
           ],
           "appuyee": true,
           "utiles": [
-            true,
-            false
+            true
           ]
         },
         {
@@ -598,13 +604,13 @@
         }
       ],
       "rappel": 1,
-      "precision": 0.75,
+      "precision": 1,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q16",
-      "empreinte": "c5250e1a74d0",
+      "empreinte": "fb19f01bd303",
       "phrases": [
         {
           "texte": "Kalyo verse une indemnité forfaitaire de 2,50 € par jour de télétravail.",
@@ -628,12 +634,10 @@
             1,
             2,
             3,
-            4,
             5
           ],
           "appuyee": true,
           "utiles": [
-            true,
             true,
             true,
             true,
@@ -658,13 +662,13 @@
         }
       ],
       "rappel": 1,
-      "precision": 0.9230769230769231,
+      "precision": 0.9166666666666666,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q17",
-      "empreinte": "e16f791e4351",
+      "empreinte": "be8f247d2c2b",
       "phrases": [
         {
           "texte": "Le remboursement kilométrique dépend de la puissance fiscale de votre véhicule et de la distance professionnelle parcourue dans l'année.",
@@ -677,17 +681,17 @@
           ]
         },
         {
-          "texte": "Vous pouvez consulter le barème détaillé dans l'outil de notes de frais qui applique automatiquement la tranche correspondante.",
+          "texte": "Vous pouvez consulter le barème détaillé dans la politique notes de frais.",
           "numeros": [
             1
           ],
-          "appuyee": true,
+          "appuyee": false,
           "utiles": [
-            true
+            false
           ]
         },
         {
-          "texte": "Pour effectuer votre demande, vous devez joindre à la note de frais le trajet, le nombre de kilomètres et la carte grise du véhicule.",
+          "texte": "Pour soumettre votre note de frais, vous devez joindre le trajet, le nombre de kilomètres et la carte grise de votre véhicule.",
           "numeros": [
             2,
             4
@@ -699,20 +703,20 @@
           ]
         }
       ],
-      "rappel": 1,
-      "precision": 1,
+      "rappel": 0.6666666666666666,
+      "precision": 0.75,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q18",
-      "empreinte": "3827bd6e3c78",
+      "empreinte": "02310cd906ba",
       "phrases": [
         {
           "texte": "Oui, Kalyo propose une aide via le forfait mobilités durables qui rembourse jusqu'à 300 € par an pour les frais liés au vélo, à la trottinette ou au covoiturage.",
           "numeros": [
             1,
-            6
+            7
           ],
           "appuyee": true,
           "utiles": [
@@ -721,10 +725,10 @@
           ]
         },
         {
-          "texte": "Pour en bénéficier, vous devez faire la demande dans l'espace RH en ouvrant un ticket « Transport », en joignant une déclaration sur l'honneur et vos justificatifs.",
+          "texte": "Pour en bénéficier, vous devez faire la demande dans l'espace RH en ouvrant un ticket « Transport », en joignant une déclaration sur l'honneur et les justificatifs.",
           "numeros": [
             1,
-            6
+            7
           ],
           "appuyee": true,
           "utiles": [
@@ -740,7 +744,7 @@
     },
     {
       "id": "Q19",
-      "empreinte": "c2ee21841421",
+      "empreinte": "89d3f56feff7",
       "phrases": [
         {
           "texte": "Chaque salarié bénéficie d'un droit à la déconnexion, ce qui signifie qu'aucune réponse n'est attendue aux messages et appels professionnels entre 20 h et 8 h, ainsi que le week-end.",
@@ -751,16 +755,6 @@
           "appuyee": true,
           "utiles": [
             true,
-            true
-          ]
-        },
-        {
-          "texte": "Pendant votre télétravail, aucun salarié n'est tenu de lire ni de répondre aux messages et appels professionnels de 20 h à 8 h et le week-end.",
-          "numeros": [
-            3
-          ],
-          "appuyee": true,
-          "utiles": [
             true
           ]
         },
@@ -782,42 +776,40 @@
     },
     {
       "id": "Q20",
-      "empreinte": "0244e1e42f88",
+      "empreinte": "0e1fa6515c44",
       "phrases": [
         {
-          "texte": "Les jours fériés en novembre 2026 sont le 1er novembre, qui tombe un dimanche, et le 11 novembre, qui est un jour férié chômé.",
+          "texte": "En novembre 2026, le 1er novembre est un dimanche pour la Toussaint.",
           "numeros": [
-            2,
-            4
-          ],
-          "appuyee": true,
-          "utiles": [
-            true,
-            false
-          ]
-        },
-        {
-          "texte": "Ces deux jours ne donnent pas droit à un jour de repos supplémentaire.",
-          "numeros": [
-            4
+            2
           ],
           "appuyee": true,
           "utiles": [
             true
           ]
+        },
+        {
+          "texte": "Ce jour ne donne pas droit à un jour de repos supplémentaire.",
+          "numeros": [
+            4
+          ],
+          "appuyee": false,
+          "utiles": [
+            false
+          ]
         }
       ],
-      "rappel": 1,
-      "precision": 0.6666666666666666,
+      "rappel": 0.5,
+      "precision": 0.5,
       "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q21",
-      "empreinte": "4302c2c7ef0e",
+      "empreinte": "a3da2fcb3c7e",
       "phrases": [
         {
-          "texte": "La durée de votre préavis dépend de votre statut et de votre classification.",
+          "texte": "La durée de votre préavis dépend de votre statut et de votre classification, et elle est fixée par la convention collective des bureaux d'études techniques (Syntec) et rappelée dans votre contrat de travail.",
           "numeros": [
             1
           ],
@@ -827,17 +819,7 @@
           ]
         },
         {
-          "texte": "Elle est fixée par la convention collective des bureaux d'études techniques (Syntec) et rappelée dans votre contrat de travail.",
-          "numeros": [
-            1
-          ],
-          "appuyee": true,
-          "utiles": [
-            true
-          ]
-        },
-        {
-          "texte": "En cas de doute, vous pouvez ouvrir un ticket « Autre » dans l'espace RH.",
+          "texte": "Si vous avez un doute, vous pouvez ouvrir un ticket « Autre » dans l'espace RH.",
           "numeros": [
             1
           ],
@@ -854,10 +836,10 @@
     },
     {
       "id": "Q22",
-      "empreinte": "73128b621a6d",
+      "empreinte": "640c6eed7dab",
       "phrases": [
         {
-          "texte": "Au moindre doute concernant un message, ne cliquez pas et n'ouvrez pas la pièce jointe.",
+          "texte": "Au moindre doute concernant un message, ne cliquez pas et ne ouvrez pas la pièce jointe, puis signalez-le au support informatique via un ticket ou en appelant le poste 4012.",
           "numeros": [
             1
           ],
@@ -867,14 +849,22 @@
           ]
         },
         {
-          "texte": "Vous devez signaler ce message au support informatique via un ticket ou en appelant le poste 4012.",
+          "texte": "Si vous avez cliqué, prévenez immédiatement le support pour limiter les dégâts.",
           "numeros": [
-            1,
-            3
+            1
           ],
           "appuyee": true,
           "utiles": [
-            true,
+            true
+          ]
+        },
+        {
+          "texte": "Pour toute question RH, vous devez ouvrir un ticket dans l'espace RH.",
+          "numeros": [
+            4
+          ],
+          "appuyee": true,
+          "utiles": [
             true
           ]
         }
@@ -886,7 +876,7 @@
     },
     {
       "id": "Q23",
-      "empreinte": "d415bbc336f3",
+      "empreinte": "2f6c3cf20a76",
       "phrases": [
         {
           "texte": "Pour un voyage d'affaires en Allemagne, vous recevez une allocation journalière de 60 EUR par jour.",
@@ -909,20 +899,24 @@
           ]
         },
         {
-          "texte": "Vous devez soumettre votre demande via l'espace RH.",
-          "numeros": [],
-          "appuyee": null,
-          "utiles": []
+          "texte": "Vous devez vous référer au portail pour connaître les villes à coût élevé qui pourraient augmenter ce montant.",
+          "numeros": [
+            1
+          ],
+          "appuyee": true,
+          "utiles": [
+            true
+          ]
         }
       ],
-      "rappel": 0.6666666666666666,
+      "rappel": 1,
       "precision": 1,
-      "sansCitation": 1,
+      "sansCitation": 0,
       "sourceAttendue": true
     },
     {
       "id": "Q24",
-      "empreinte": "ab1a4d227872",
+      "empreinte": "3ce0894dee2f",
       "phrases": [
         {
           "texte": "Chez Kalyo, deux régimes de durée du travail coexistent sur les sites de Lyon et de Nantes.",
@@ -935,7 +929,7 @@
           ]
         },
         {
-          "texte": "Le premier est le forfait annuel de 218 jours pour les cadres autonomes, et le second est le régime de 35 heures hebdomadaires avec horaires variables pour le support informatique, la finance et la paie.",
+          "texte": "Le premier est le forfait annuel de 218 jours pour les cadres autonomes, tandis que le second est basé sur 35 heures hebdomadaires avec des horaires variables pour le support informatique, la finance et la paie.",
           "numeros": [
             1
           ],
@@ -982,12 +976,12 @@
     },
     {
       "id": "Q26",
-      "empreinte": "56452beb54cf",
+      "empreinte": "aa8997332338",
       "phrases": [
         {
           "texte": "Après un an d'ancienneté, Kalyo maintient votre salaire à 100 % dès le premier jour d'arrêt, pendant 90 jours d'arrêt au plus sur douze mois consécutifs.",
           "numeros": [
-            1
+            2
           ],
           "appuyee": true,
           "utiles": [
@@ -997,7 +991,7 @@
         {
           "texte": "Au-delà de ces 90 jours, le contrat de prévoyance prend le relais.",
           "numeros": [
-            1
+            2
           ],
           "appuyee": true,
           "utiles": [
@@ -1005,7 +999,7 @@
           ]
         },
         {
-          "texte": "Pour signaler votre maladie, vous devez prévenir votre manager le jour même et envoyer votre arrêt de travail au service RH sous 48 heures via l'espace RH, rubrique « Mes absences ».",
+          "texte": "Vous devez prévenir votre manager le jour même et envoyer votre arrêt de travail au service RH sous 48 heures via l'espace RH rubrique « Mes absences ».",
           "numeros": [
             1,
             2
@@ -1023,8 +1017,38 @@
       "sourceAttendue": true
     },
     {
+      "id": "Q27",
+      "empreinte": "ffcb8889df4b",
+      "phrases": [
+        {
+          "texte": "Pour une formation, votre salaire est maintenu si celle-ci a lieu sur votre temps de travail.",
+          "numeros": [
+            2
+          ],
+          "appuyee": true,
+          "utiles": [
+            true
+          ]
+        },
+        {
+          "texte": "Vous devez d'abord en parler à votre manager, puis faire la demande dans l'espace RH, rubrique « Formation ».",
+          "numeros": [
+            6
+          ],
+          "appuyee": true,
+          "utiles": [
+            true
+          ]
+        }
+      ],
+      "rappel": 1,
+      "precision": 1,
+      "sansCitation": 0,
+      "sourceAttendue": false
+    },
+    {
       "id": "Q28",
-      "empreinte": "e8a6da52aceb",
+      "empreinte": "8c5714449f4a",
       "phrases": [
         {
           "texte": "Vous ne devez jamais laisser votre ordinateur sans surveillance dans un train, un café ou une voiture.",
@@ -1037,7 +1061,7 @@
           ]
         },
         {
-          "texte": "Veuillez verrouiller votre session chaque fois que vous quittez votre poste, même pour quelques minutes, au bureau comme à la maison.",
+          "texte": "Veuillez verrouiller votre session chaque fois que vous quittez votre poste, même pour quelques minutes.",
           "numeros": [
             1
           ],
@@ -1054,7 +1078,7 @@
     },
     {
       "id": "Q29",
-      "empreinte": "7d1289bd75ae",
+      "empreinte": "d0b1eeaf9b49",
       "phrases": [
         {
           "texte": "Pour un salarié à temps partiel en dessous d'un mi-temps, le remboursement de l'abonnement de transport est calculé au prorata des heures travaillées.",
@@ -1067,14 +1091,12 @@
           ]
         },
         {
-          "texte": "Le remboursement de 60 % du prix de votre abonnement de transport en commun est versé chaque mois sur votre bulletin de paie.",
+          "texte": "Le remboursement de 60 % de votre abonnement de transport en commun est versé chaque mois sur votre bulletin de paie.",
           "numeros": [
-            2,
             3
           ],
           "appuyee": true,
           "utiles": [
-            false,
             true
           ]
         },
@@ -1090,7 +1112,7 @@
         }
       ],
       "rappel": 1,
-      "precision": 0.75,
+      "precision": 1,
       "sansCitation": 0,
       "sourceAttendue": true
     },

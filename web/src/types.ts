@@ -1,6 +1,6 @@
 // Le contrat d'API entre le serveur de Rhéa et l'interface, décrit ici, sans rien importer du serveur : l'interface est
-// livrée entière dès la leçon 1 du chapitre 14 et doit se construire à chaque commit, alors que le serveur grandit de
-// leçon en leçon. Tout ce qui n'arrive qu'avec une leçon est facultatif (un champ optionnel, ou une route qui répond 404
+// livrée entière et doit se construire à chaque commit, alors que le serveur grandit peu à peu.
+// Tout ce que le serveur peut ne pas avoir encore est facultatif (un champ optionnel, ou une route qui répond 404
 // tant qu'elle n'existe pas) : l'interface fonctionne avec ou sans
 
 export type Profil = "salarie" | "manager" | "rh";
@@ -36,8 +36,8 @@ export type EvenementTrace =
 export type PassageEnBref = { id: string; document: string; titre: string; score: number };
 export type SourceCitee = PassageEnBref & { texte: string };
 
-// La fin d'une réponse. degrade (chapitre 15, leçon 3) : aucun LLM n'a répondu, Rhéa a rendu les passages les plus proches ;
-// observation (chapitre 15, leçon 2) : l'identifiant de la question pour l'avis du salarié ; cache (chapitre 15, leçon 1) : la réponse vient du
+// La fin d'une réponse. degrade : aucun LLM n'a répondu, Rhéa a rendu les passages les plus proches ;
+// observation : l'identifiant de la question pour l'avis du salarié ; cache : la réponse vient du
 // cache sémantique, avec la similarité de la question qui l'avait reçue
 export type Fin = {
   usage: Usage;
@@ -88,8 +88,8 @@ export type Reglages = {
   diversite: number | null;
 };
 
-// GET /api/configuration. Facultatifs : le repli de fournisseur (chapitre 15, leçon 3), le plancher de similarité et la vérification
-// de la réponse (leçon 4), le cache sémantique (chapitre 15, leçon 1)
+// GET /api/configuration. Facultatifs : le repli de fournisseur, le plancher de similarité et la vérification
+// de la réponse, le cache sémantique
 export type Configuration = {
   generation: Modele;
   repli?: Modele | null;
@@ -107,11 +107,11 @@ export type Configuration = {
   tarifs: Tarifs | null;
 };
 
-// Une affirmation de l'étape verification (leçon 4) : importante est facultatif (les exécutions plus anciennes ne l'ont
+// Une affirmation de l'étape verification : importante est facultatif (les exécutions plus anciennes ne l'ont
 // pas) ; seule une affirmation importante non établie bloque la réponse, un détail non établi est seulement signalé
 export type Affirmation = { affirmation: string; appuyee: boolean; raison: string; importante?: boolean };
 
-// Les évaluations (leçon 2 ; avant, les routes répondent 404)
+// Les évaluations (sur un serveur qui ne les a pas encore, les routes répondent 404)
 export type TypeDeQuestion = string;
 export type Bilan = { reussies: number; jugees: number; total: number };
 export type Critere = { critere: string; ok: boolean | null; raison: string };
@@ -180,12 +180,12 @@ export type QuestionEnBref = {
 };
 export type DetailExecution = { resume: ResumeExecution; questions: QuestionEnBref[] };
 
-// Les désaccords entre deux juges et les étiquettes humaines (leçon 4) : GET /api/desaccords, POST /api/etiquettes
+// Les désaccords entre deux juges et les étiquettes de référence : GET /api/desaccords, POST /api/etiquettes
 export type Desaccord = { id: string; question: string; reponse: string; empreinte: string; a: boolean | null; b: boolean | null; raisonsA: string[]; raisonsB: string[] };
 export type Etiquette = { id: string; reponse: string; reussie: boolean; raison: string; date: string };
 export type Desaccords = { desaccords: Desaccord[]; etiquettes: Etiquette[] };
 
-// L'observabilité (chapitre 15, leçon 2) : GET /api/observations
+// L'observabilité : GET /api/observations
 export type Jour = {
   jour: string;
   questions: number;
@@ -202,7 +202,7 @@ export type Jour = {
 export type Periode = { questions: number; sansSource: number | null; meilleurScore: number | null; negatifs: number | null };
 export type Observations = { jours: Jour[]; derive: { recents: Periode; avant: Periode; alertes: string[] } };
 
-// La santé du service (chapitre 15, leçon 3) : GET /sante, présente même sans inspection
+// La santé du service : GET /sante, présente même sans inspection
 export type EtatDisjoncteur = "ferme" | "ouvert" | "demi-ouvert";
 export type Sante = {
   ok: boolean;

@@ -1,5 +1,5 @@
-// Les étapes de la mise en production : la vérification de la réponse (leçon 4), le cache sémantique (chapitre 15, leçon 1), le repli
-// de fournisseur et la réponse dégradée (chapitre 15, leçon 3), et la jauge commune au plancher de similarité et au seuil du cache
+// Les étapes de la mise en production : la vérification de la réponse, le cache sémantique, le repli
+// de fournisseur et la réponse dégradée, et la jauge commune au plancher de similarité et au seuil du cache
 import type { ReactNode } from "react";
 import { BlocTexte } from "../../composants/BlocTexte.tsx";
 import { Pastille } from "../../composants/elements.tsx";

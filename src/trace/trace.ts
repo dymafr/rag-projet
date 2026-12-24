@@ -1,4 +1,4 @@
-// La trace d'une question (chapitre 14) : chaque étape de Rhéa, ce qu'elle a reçu et rendu, son temps et, pour un appel
+// La trace d'une question : chaque étape de Rhéa, ce qu'elle a reçu et rendu, son temps et, pour un appel
 // de modèle, ses tokens. C'est ce qu'on regarde quand une réponse est fausse : sans elle, on ne sait pas si la faute vient
 // de la recherche, du seuil d'abstention, du budget ou du LLM.
 // Les fonctions de Rhéa n'ont pas à se passer la trace de main en main : AsyncLocalStorage (node:async_hooks) la garde
@@ -75,7 +75,7 @@ function decrireSansRisque<T>(decrire: (resultat: T) => Description, resultat: T
 }
 
 // Une étape : fn s'exécute, puis decrire tire de son résultat le résumé et le détail. Les étapes lancées pendant fn
-// deviennent ses enfants. Une erreur est notée (caviardée : chapitre 13), puis relancée telle quelle
+// deviennent ses enfants. Une erreur est notée (caviardée), puis relancée telle quelle
 export async function etape<T>(nom: string, titre: string, fn: () => Promise<T>, decrire: (resultat: T) => Description): Promise<T> {
   const contexte = enCours.getStore();
   if (!contexte) return fn();

@@ -1,6 +1,6 @@
 // Poser une question à Rhéa réécrite avec LangChain.js : les passages trouvés, la réponse, ses sources, ses tokens et sa
 // durée. --recherche langchain (par défaut) : le magasin pgvector de LangChain, recherche vectorielle seule, avec les
-// filtres d'accès et de date ; --recherche rhea : la recherche du chapitre 9, branchée comme retriever
+// filtres d'accès et de date ; --recherche rhea : la recherche de Rhéa, branchée comme retriever
 // Lancement : npm run langchain -- "Combien de jours de télétravail par semaine ?" [--date 2026-01-15] [--recherche rhea]
 import { parseArgs } from "node:util";
 import { pool } from "../db.ts";

@@ -14,7 +14,7 @@ console.log(`${documents.length} documents écrits dans donnees/documents.jsonl 
 console.log(`  nouveaux : ${nouveaux.length}${detail(nouveaux)}, modifiés : ${modifies.length}${detail(modifies)}, ` +
   `supprimés : ${supprimes.length}${detail(supprimes)}, inchangés : ${inchanges}`);
 for (const source of bilan.doublons) console.log(`  Doublon écarté : ${source}`);
-// Chapitre 13 : un ticket qui s'adresse à l'assistant attend qu'un humain le relise. On ne montre jamais son texte
+// Un ticket qui s'adresse à l'assistant attend qu'un humain le relise. On ne montre jamais son texte
 for (const { id, regles } of bilan.quarantaine) console.log(`  En quarantaine : ${id} (${regles.join(", ")}), à relire avant de l'indexer`);
 // Un secret caviardé reste un secret compromis : on le dit, sans jamais l'afficher
 for (const { id, regles } of bilan.secrets) console.log(`  Secret caviardé : ${id} (${regles.join(", ")}), à révoquer auprès de son service`);

@@ -1,4 +1,4 @@
-// Tests du calendrier de Kalyo (chapitre 14, leçon 5) : les jours fériés lus dans la page de l'intranet, le jour de la
+// Tests du calendrier de Kalyo : les jours fériés lus dans la page de l'intranet, le jour de la
 // semaine, le compte des jours ouvrés, et l'outil de l'agent. Sans LLM ni base. Lancement : npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";

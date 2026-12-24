@@ -1,4 +1,4 @@
-// Dimensionner un jeu d'évaluation (chapitre 14, leçon 2) : ce qu'un score prouve selon le nombre de questions, et la
+// Dimensionner un jeu d'évaluation : ce qu'un score prouve selon le nombre de questions, et la
 // chance qu'a une Rhéa d'un taux d'échec donné de franchir une barrière « au plus k échecs sur n ». Aucun LLM, aucune base.
 // Lancement : npm run eval:taille -- [--questions 62,160,240] [--echecs 0,1,2] [--barriere 1/160] [--taux 1,5,10]
 import { parseArgs } from "node:util";
@@ -35,7 +35,7 @@ const [k, n] = [Number(barriere[1]), Number(barriere[2])];
 console.log(`\nChance de franchir la barrière « au plus ${k} échec${k > 1 ? "s" : ""} sur ${n} », selon le vrai taux d'échec :\n`);
 for (const p of taux) console.log(`  ${pourcent(p).padStart(7)} d'échecs réels : ${pourcent(auPlus(k, n, p)).padStart(7)}`);
 
-// 3. Comparer deux versions (McNemar exact, chapitre 8) : il faut assez de questions qui changent, et presque toutes du même
+// 3. Comparer deux versions (McNemar exact) : il faut assez de questions qui changent, et presque toutes du même
 // côté. Sans aucune perte, le premier nombre de gains qui prouve un progrès (p < 0,05)
 const gains = Array.from({ length: 20 }, (_, i) => i + 1).find((g) => mcNemar(g, 0) < 0.05)!;
 console.log(`\nPour prouver un progrès sur les mêmes questions : au moins ${gains} questions gagnées sans aucune perdue (p = ${mcNemar(gains, 0).toFixed(3).replace(".", ",")}).`);

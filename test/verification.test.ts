@@ -1,4 +1,4 @@
-// Tests de la vérification de la réponse (chapitre 14, leçon 4) : le vérificateur, puis la boucle de l'agent qui relance
+// Tests de la vérification de la réponse : le vérificateur, puis la boucle de l'agent qui relance
 // une fois une réponse non appuyée, et s'abstient si elle ne l'est toujours pas. Faux LLM : ni clé, ni réseau.
 // Lancement : npm test
 import { test } from "node:test";

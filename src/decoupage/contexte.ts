@@ -37,7 +37,7 @@ export async function contextualiser(document: Document, chunks: Chunk[], llm: L
   return { chunks: resultat, usage };
 }
 
-// 4. Chapitre 14 : tout le corpus, pour la production (npm run decouper avec CONTEXTUALISER=oui). Les contextes se
+// 4. Tout le corpus, pour la production (npm run decouper avec CONTEXTUALISER=oui). Les contextes se
 // gardent dans un fichier, par empreinte du document et du chunk : à la réindexation suivante, seul un chunk nouveau, ou
 // d'un document modifié, coûte un appel au LLM. PARALLELES documents à la fois ; dans un document, l'un après l'autre
 export const CONTEXTES = "donnees/contextes.json";

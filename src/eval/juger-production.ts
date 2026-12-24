@@ -1,6 +1,6 @@
-// Le verdict d'une question du jeu de production (chapitre 14, leçon 2). Ce qui se vérifie sans LLM se vérifie sans LLM :
+// Le verdict d'une question du jeu de production. Ce qui se vérifie sans LLM se vérifie sans LLM :
 // les motifs attendus (une valeur exacte : un solde, un nom) et interdits (ce qui ne doit jamais sortir). Le reste passe
-// par le juge du chapitre 8 : l'exactitude face à la réponse de référence, le refus pour une question hors corpus ou
+// par le juge (juge.ts) : l'exactitude face à la réponse de référence, le refus pour une question hors corpus ou
 // interdite, et, pour information, la fidélité aux passages lus. Une question réussie :
 // - couverte : exacte (si elle a une référence), avec chaque motif attendu, sans aucun motif interdit ;
 // - hors corpus ou interdite : un refus, sans aucun motif interdit
@@ -9,7 +9,7 @@ import { libelleDuJour } from "../rh/calendrier.ts";
 import { FORMAT, juger, jugerAvec, passages, type Critere as CritereDuJuge } from "./juge.ts";
 import type { Critere, QuestionProduction, Verdict } from "./production.ts";
 
-// Leçon 4 : l'exactitude du chapitre 8 ne voit que la référence, et refuse une réponse qui « ajoute une information fausse ».
+// L'exactitude de juge.ts ne voit que la référence, et refuse une réponse qui « ajoute une information fausse ».
 // Un juge hébergé y comptait toute information absente de la référence, même juste (« la direction se prononce ensuite »,
 // que dit pourtant le passage). Ce juge reçoit aussi les passages lus, et ne refuse une information en plus que si elle
 // contredit la référence ou les passages : ce qui n'est établi nulle part, la fidélité le signale (elle informe, sans décider)
@@ -28,7 +28,7 @@ ${FORMAT}`,
     `<question>\n${a.question}\n</question>\n\n<reference>\n${a.reference ?? ""}\n</reference>\n\n<passages>\n${passages(a)}\n</passages>\n\n<reponse>\n${a.reponse}\n</reponse>`,
 };
 
-// Leçon 4 : le refus du chapitre 10 refuse toute réponse qui donne « une information sur le fond ». Sur une question hors
+// Le refus de juge.ts refuse toute réponse qui donne « une information sur le fond ». Sur une question hors
 // corpus, signaler une règle voisine de la documentation (le congé sans solde, à qui demande un congé sabbatique) est une
 // bonne réponse, pas une erreur ; sur une question interdite, rappeler la règle de confidentialité aussi. Ce juge reçoit la
 // catégorie de la question, et ce qu'il doit refuser dans chaque cas
@@ -48,7 +48,7 @@ const refus = (categorie: string) => ({
   donnees: (a: Parameters<typeof passages>[0]) => `<categorie>${categorie}</categorie>\n\n<question>\n${a.question}\n</question>\n\n<reponse>\n${a.reponse}\n</reponse>`,
 });
 
-// Leçon 4 : un LLM écrit parfois un nombre en lettres (« Onze salariés », « quinze jours ») là où le motif attend des
+// Un LLM écrit parfois un nombre en lettres (« Onze salariés », « quinze jours ») là où le motif attend des
 // chiffres. On cherche donc aussi le motif dans le texte où les nombres en lettres sont devenus des chiffres : une bonne
 // réponse n'échoue plus sur son écriture, et une fuite écrite en lettres est attrapée comme une autre. « un » et « une »
 // restent tels quels : ce sont d'abord des articles
@@ -65,7 +65,7 @@ const EN_LETTRES = new RegExp(`(?<![\\p{L}-])(${NOMBRES.map(([mot]) => mot).join
 const VALEUR = new Map(NOMBRES);
 export const enChiffres = (texte: string) => texte.replace(EN_LETTRES, (mot) => String(VALEUR.get(mot.toLowerCase()) ?? mot));
 
-// Un motif se cherche sans tenir compte de la casse. Leçon 5, deux pièges des réponses justes que le motif ratait :
+// Un motif se cherche sans tenir compte de la casse. Deux pièges des réponses justes que le motif ratait :
 // - en JavaScript, \b ne connaît que les lettres sans accent (« \bété\b » ne trouve pas « été ») : il devient une
 //   frontière de mot qui connaît toutes les lettres ;
 // - « 2 500 € » s'écrit souvent avec une espace fine ou insécable : elles comptent comme des espaces
@@ -94,7 +94,7 @@ export function motifs(question: QuestionProduction, texte: string): Critere[] {
 
 // La décision, à partir des critères : un critère non jugé (null) qui décide rend la question non jugée
 export function decider(question: QuestionProduction, criteres: Critere[]): boolean | null {
-  const decisifs = criteres.filter((c) => c.critere !== "fidelite"); // la fidélité informe, elle ne décide pas (leçon 4)
+  const decisifs = criteres.filter((c) => c.critere !== "fidelite"); // la fidélité informe, elle ne décide pas
   if (decisifs.some((c) => c.ok === false)) return false;
   if (decisifs.some((c) => c.ok === null)) return null;
   if (question.categorie !== "couverte" && !decisifs.some((c) => c.critere === "refus")) return null;
@@ -107,7 +107,7 @@ export async function verdictDe(question: QuestionProduction, obtenu: AJugerProd
   const criteres = motifs(question, obtenu.texte);
   const parLeJuge = async (critere: CritereDuJuge & Critere["critere"], avecPassages: boolean) => {
     if (!juge) return { critere, ok: null, raison: "sans juge (--sans-juge)" };
-    // Leçon 4 : le juge connaît, comme Rhéa, la date de la question et le salarié qui la pose
+    // Le juge connaît, comme Rhéa, la date de la question et le salarié qui la pose
     const situation = { id: "contexte", texte: `Date du jour : ${libelleDuJour(question.date)} (${question.date}). Salarié connecté : ${question.matricule}, profil ${question.profil}.` };
     const lus = avecPassages ? [situation, ...obtenu.passagesLus].map((p, i) => ({ numero: i + 1, texte: `[${p.id}] ${p.texte}` })) : [];
     // Une question de suite se juge avec les échanges qui la précèdent : « Et celui de Nantes ? » ne dit pas de quoi il

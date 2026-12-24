@@ -1,4 +1,4 @@
-// Ce qui entre dans le prompt : pour chaque question couverte du jeu, les passages que garde le budget (chapitre 7), les
+// Ce qui entre dans le prompt : pour chaque question couverte du jeu, les passages que garde le budget du prompt, les
 // documents différents, et si le passage qui répond y est. Avec --voisins, deux morceaux qui se suivent dans un même
 // document sont recollés avant le budget : le passage recollé garde les titres de son premier morceau, et entre dans le
 // budget en entier ou pas du tout. Pas de réponse rédigée : le LLM n'est appelé que pour condenser les questions de

@@ -48,7 +48,7 @@ export function figureDans(citation: string, passage: string): boolean {
   if (morceaux.length === 0) return false; // une citation vide ne prouve rien
   if (morceaux.some((m) => m.replaceAll(" ", "").length < MORCEAU_MIN)) return false; // trop courte, ou en miettes
   if (dansLOrdre(morceaux, passage)) return true;
-  // Claude cite des paragraphes entiers qui se suivent (leçon 4), et peut les recoller sans séparateur : « …télétravail »
+  // Claude cite des paragraphes entiers qui se suivent (un bloc par paragraphe), et peut les recoller sans séparateur : « …télétravail »
   // puis « Mis à jour… » deviennent « télétravailMis ». On essaie donc aussi chaque suite de paragraphes recollés ainsi
   const paragraphes = passage.split(/\n\s*\n/).map((p) => p.trim());
   for (let debut = 0; debut < paragraphes.length; debut++) {

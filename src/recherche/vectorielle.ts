@@ -8,8 +8,8 @@ export type Filtres = {
   types?: string[]; // politique, accord, faq, intranet ou ticket
   langue?: string; // fr ou en
   enVigueurLe?: string; // une date, AAAA-MM-JJ : seulement les documents qui s'appliquaient ce jour-là
-  existeLe?: string; // chapitre 14 : le jour de la question, AAAA-MM-JJ ; rien de ce qui prend effet après n'existe encore
-  // tous, manager ou rh : les niveaux que le lecteur a le droit de lire (droits.ts). Obligatoire (chapitre 13) : une
+  existeLe?: string; // le jour de la question, AAAA-MM-JJ ; rien de ce qui prend effet après n'existe encore
+  // tous, manager ou rh : les niveaux que le lecteur a le droit de lire (droits.ts). Obligatoire : une
   // recherche qui l'oublierait montrerait tout
   acces: string[];
 };
@@ -17,7 +17,7 @@ export type Filtres = {
 export type Resultat = { id: string; document: string; titres: string[]; texte: string; score: number };
 
 // Les conditions SQL des filtres, à mettre dans le WHERE. Chaque valeur s'ajoute à valeurs et prend le numéro de
-// paramètre suivant : la recherche plein texte (chapitre 9) partage ces filtres avec la recherche vectorielle
+// paramètre suivant : la recherche plein texte partage ces filtres avec la recherche vectorielle
 export function conditions(filtres: Filtres, valeurs: unknown[]): string[] {
   // Le type l'exige déjà ; ce test couvre ce que le compilateur ne voit pas (une liste vide, un objet venu d'un JSON, où
   // une chaîne prendrait la place de la liste). Sans niveau d'accès, on refuse de chercher, plutôt que de chercher partout
@@ -30,7 +30,7 @@ export function conditions(filtres: Filtres, valeurs: unknown[]): string[] {
   if (filtres.sites?.length) filtrer((p) => `sites && ${p}`, filtres.sites); // && : au moins un site en commun
   if (filtres.types?.length) filtrer((p) => `type = ANY(${p})`, filtres.types);
   if (filtres.langue) filtrer((p) => `langue = ${p}`, filtres.langue);
-  // En vigueur à cette date : le document s'applique déjà, et aucun texte plus récent ne l'a encore remplacé. Chapitre 14 :
+  // En vigueur à cette date : le document s'applique déjà, et aucun texte plus récent ne l'a encore remplacé. Mais
   // un ticket n'est pas une règle qu'un texte plus récent remplace, c'est un fait daté. Il compte dès qu'il existe au jour de
   // la question (existeLe), même s'il parle d'une période passée : « pour juin », répondu fin juillet
   if (filtres.enVigueurLe) filtrer((p) => `(type = 'ticket' OR (date_effet <= ${p} AND (date_fin IS NULL OR date_fin > ${p})))`, filtres.enVigueurLe);
@@ -52,7 +52,7 @@ export function requete(vecteur: number[], k: number, filtres: Filtres) {
   return { sql, valeurs };
 }
 
-// Chapitre 14 : chaque recherche se note dans la trace de la question en cours, avec ses filtres et ses candidats
+// Chaque recherche se note dans la trace de la question en cours, avec ses filtres et ses candidats
 export async function chercher(base: Base, vecteur: number[], k: number, filtres: Filtres): Promise<Resultat[]> {
   const { sql, valeurs } = requete(vecteur, k, filtres);
   return etape("recherche-vectorielle", "Recherche vectorielle", async () => (await base.query<Resultat>(sql, valeurs)).rows, (rows) => ({
@@ -61,7 +61,7 @@ export async function chercher(base: Base, vecteur: number[], k: number, filtres
   }));
 }
 
-// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés (chapitre 9)
+// La similarité cosinus de passages donnés par leur identifiant : pour ceux qu'une autre recherche a trouvés
 export async function similarites(base: Base, vecteur: number[], ids: string[]): Promise<Resultat[]> {
   if (ids.length === 0) return [];
   const { rows } = await base.query<Resultat>(
@@ -71,7 +71,7 @@ export async function similarites(base: Base, vecteur: number[], ids: string[]):
   return rows;
 }
 
-// Les vecteurs de passages donnés par leur identifiant : pour comparer les passages entre eux (chapitre 9). Le client pg
+// Les vecteurs de passages donnés par leur identifiant : pour comparer les passages entre eux. Le client pg
 // les rend en tableaux (pgvector.registerTypes) ; PGlite, en texte « [0.01,-0.02,…] », qui se lit comme du JSON
 export async function vecteurs(base: Base, ids: string[]): Promise<Map<string, number[]>> {
   const { rows } = await base.query<{ id: string; embedding: number[] | string }>("SELECT id, embedding FROM chunks WHERE id = ANY($1)", [ids]);

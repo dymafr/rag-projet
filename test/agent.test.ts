@@ -125,7 +125,7 @@ test("executer garde hors du prompt la cause d'un outil qui échoue", async () =
   assert.equal(detail, "connexion refusée : 127.0.0.1:5433");
 });
 
-test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié (chapitre 13)", async () => {
+test("le message dit le profil d'un manager ou du service RH, pas celui d'un salarié", async () => {
   const { llm, recus } = fauxLlm({ texte: "Voici le barème [MGR-PR-01#3]." });
   await etapes(agir("Quel est le barème des primes ?", { llm, outils: [recherche], systeme: "" }, { ...contexte, profil: "manager" }));
   const message = recus[0][0].role === "utilisateur" ? recus[0][0].texte : "";
@@ -136,7 +136,7 @@ test("chercher_documents balise les passages par leur source, ou dit qu'aucun n'
   const { texte, passages } = await recherche.executer({ requete: "télétravail" }, contexte);
   assert.equal(passages?.length, 1);
   assert.match(texte, /^<passage source="FAQ-RH#2" titre="FAQ RH de Kalyo > Télétravail">/);
-  // Chapitre 14, leçon 4 : sous le plancher seulement, plus sous l'ancien seuil fixe ; entre les deux, les passages partent
+  // Sous le plancher seulement, plus sous l'ancien seuil fixe ; entre les deux, les passages partent
   const loin = chercherDocuments(async () => [{ ...faq, score: 0.318 }]);
   const vide = await loin.executer({ requete: "Merci" }, contexte);
   assert.deepEqual(vide.passages, []);
@@ -191,6 +191,7 @@ test("agentResponses déclare les outils en mode strict, ne stocke rien et lit l
   assert.deepEqual(appels, [{ id: "c9", nom: "chercher_documents", arguments: { requete: "RTT" } }]);
   assert.equal(requetes[0].instructions, "Tu es Rhéa.");
   assert.equal(requetes[0].store, false);
+  assert.equal(requetes[0].include, undefined); // la réflexion revient chiffrée sans le demander
   assert.equal(requetes[0].tools[0].type, "function");
   assert.equal(requetes[0].tools[0].strict, true);
 });
@@ -240,11 +241,12 @@ test("agentClaude déclare les outils avec input_schema et refuse une réponse c
   assert.deepEqual(requetes[0].tools[0].input_schema.required, ["requete"]);
   // Chapitre 15 : les consignes (et les outils, avant elles) marquées pour le cache de prompt
   assert.deepEqual(requetes[0].system, [{ type: "text", text: "Tu es Rhéa.", cache_control: { type: "ephemeral" } }]);
+  assert.equal(requetes[0].output_config, undefined); // l'effort par défaut du modèle
   await assert.rejects(llm("", [{ role: "utilisateur", texte: "?" }], [recherche]), /max_tokens/);
   assert.equal(requetes[1].system, undefined); // des consignes vides ne partent pas (un bloc de texte vide est refusé)
 });
 
-// Leçon 5 : les garde-fous
+// Les garde-fous
 const action = () => {
   const faits: string[] = [];
   const outil = definirOutil({

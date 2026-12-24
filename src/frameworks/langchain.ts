@@ -1,9 +1,10 @@
-// Le pipeline de Rhéa réécrit avec LangChain.js (chapitre 11) : un magasin de vecteurs sur la base de Rhéa, telle quelle,
+// Le pipeline de Rhéa réécrit avec LangChain.js : un magasin de vecteurs sur la base de Rhéa, telle quelle,
 // sans rien revectoriser ; un retriever ; un prompt ; le modèle de .env ; le tout enchaîné en une seule chaîne (LCEL).
-// Ce que LangChain fournit remplace notre SQL de recherche vectorielle et nos appels aux modèles. Le plein texte et les
-// filtres extraits du chapitre 9, le budget et l'abstention du chapitre 7 n'ont pas d'équivalent dans ces paquets ; la
-// fusion et la condensation existent dans @langchain/classic, le paquet hérité, qu'on évite pour du code neuf. Pour
-// garder tout le chapitre 9, on branche notre propre recherche (RetrieverRhea)
+// Ce que LangChain fournit remplace notre SQL de recherche vectorielle et nos appels aux modèles. Le plein texte, les
+// filtres extraits de la question, le budget du prompt et l'abstention n'ont pas d'équivalent dans ces paquets.
+// @langchain/classic, le paquet hérité, a la fusion, la condensation, un filtre tiré de la question (SelfQueryRetriever)
+// et un seuil de score (ScoreThresholdRetriever) ; on l'évite pour du code neuf. Pour garder toute la recherche de Rhéa,
+// on la branche telle quelle (RetrieverRhea)
 import { ChatAnthropic } from "@langchain/anthropic";
 import { Document } from "@langchain/core/documents";
 import { Embeddings } from "@langchain/core/embeddings";
@@ -17,13 +18,14 @@ import { PGVectorStore } from "@langchain/pgvector";
 import type pg from "pg";
 import { config } from "../config.ts";
 import { vectoriser } from "../embeddings/fournisseurs.ts";
-import { CITER } from "../generation/prompt.ts";
+import { baliser, CITER } from "../generation/prompt.ts";
 import type { Usage } from "../llm.ts";
 import { trouverPassages } from "../recherche/passages.ts";
 import type { Resultat } from "../recherche/vectorielle.ts";
+import { libelleDuJour } from "../rh/calendrier.ts";
 
-// 1. Les embeddings de Rhéa, vus par LangChain : le même modèle et les mêmes réglages que ceux qui ont rempli la base
-// (chapitre 3). Un autre modèle donnerait des vecteurs incomparables à ceux de la table chunks
+// 1. Les embeddings de Rhéa, vus par LangChain : le même modèle et les mêmes réglages que ceux qui ont rempli la base.
+// Un autre modèle donnerait des vecteurs incomparables à ceux de la table chunks
 export class EmbeddingsRhea extends Embeddings {
   constructor() {
     super({});
@@ -39,7 +41,7 @@ export class EmbeddingsRhea extends Embeddings {
 
 // 2. Le magasin lit une table avec une colonne de métadonnées en JSON. Une vue la fabrique à partir de la table chunks,
 // sans rien copier. Les filtres de LangChain ne comparent que des nombres : les dates deviennent des entiers AAAAMMJJ,
-// et un texte toujours en vigueur reçoit une fin lointaine. security_invoker (chapitre 13) : la vue lit chunks avec les
+// et un texte toujours en vigueur reçoit une fin lointaine. security_invoker : la vue lit chunks avec les
 // droits de celui qui l'interroge ; sans lui, elle les lirait avec ceux de son propriétaire, et passerait outre la
 // sécurité par ligne
 export const VUE = `
@@ -77,7 +79,8 @@ export function filtreLangChain(date: string) {
 // jusqu'à six tentatives, ce qui fausserait les durées mesurées. modelKwargs part tel quel dans la requête
 export function modeleLangChain(): BaseChatModel {
   if (config.LLM_PROVIDER === "anthropic") {
-    return new ChatAnthropic({ model: config.LLM_MODEL, maxTokens: 1024, maxRetries: 0, apiKey: config.ANTHROPIC_API_KEY });
+    // Les réglages de generation/claude.ts : la réflexion compte dans maxTokens, et l'effort reste bas
+    return new ChatAnthropic({ model: config.LLM_MODEL, maxTokens: 4096, outputConfig: { effort: "low" }, maxRetries: 0, apiKey: config.ANTHROPIC_API_KEY });
   }
   if (config.LLM_PROVIDER === "openai") {
     // store: false, comme Rhéa : OpenAI ne garde pas la réponse
@@ -96,8 +99,8 @@ export function modeleLangChain(): BaseChatModel {
   });
 }
 
-// 4. Brancher notre propre recherche : un retriever LangChain qui appelle trouverPassages, avec tous les réglages du
-// chapitre 9. La chaîne ne voit pas la différence. Le profil salarie, comme filtreLangChain : les documents ouverts à tous
+// 4. Brancher notre propre recherche : un retriever LangChain qui appelle trouverPassages, avec tous les réglages
+// de RECHERCHE. La chaîne ne voit pas la différence. Le profil salarie, comme filtreLangChain : les documents ouverts à tous
 export class RetrieverRhea extends BaseRetriever {
   lc_namespace = ["rhea", "retrievers"];
   pool: pg.Pool;
@@ -126,9 +129,9 @@ export const versResultat = (d: Document): Resultat => ({
   score: Number(d.metadata.score ?? 0),
 });
 
-// Un passage entre balises, numéroté, comme dans le prompt de Rhéa (generation/prompt.ts)
-const baliserDocument = (d: Document, i: number) =>
-  `<passage numero="${i + 1}" source="${d.id}" titre="${((d.metadata.titres as string[]) ?? []).join(" > ")}">\n${d.pageContent}\n</passage>`;
+// Un passage entre balises, numéroté, par la fonction de Rhéa (generation/prompt.ts) : LangChain insère le texte tel quel,
+// alors qu'elle neutralise une balise passage écrite dans un document
+const baliserDocument = (d: Document, i: number) => baliser(versResultat(d), i + 1);
 
 const PROMPT = ChatPromptTemplate.fromMessages([
   ["system", "{systeme}"],
@@ -147,7 +150,7 @@ export function creerChaine(chercher: (entree: Entree) => Promise<Document[]>, m
         systeme,
         consigne: CITER,
         passages: e.documents.map(baliserDocument).join("\n\n"),
-        date: e.date,
+        date: `${libelleDuJour(e.date)} (${e.date})`, // comme finDuMessage
         question: e.question,
       }),
       PROMPT,

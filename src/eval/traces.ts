@@ -7,13 +7,13 @@ import { z } from "zod";
 export const FichierDeTraces = z.object({
   date: z.iso.date(), // le jour de l'enregistrement
   embeddings: z.string(),
-  recherche: z.string(), // les réglages de la recherche, en clair : « vectorielle », puis ceux des leçons suivantes
+  recherche: z.string(), // les réglages de la recherche, en clair (« vectorielle » : la recherche par le sens seule)
   profondeur: z.number(), // le nombre de candidats gardés par question, au-delà de k
   traces: z.array(
     z.object({
       id: z.string(),
       question: z.string(),
-      autonome: z.string().optional(), // une question de suite, condensée avec son historique (leçon 8)
+      autonome: z.string().optional(), // une question de suite, condensée avec son historique
       candidats: z.array(z.object({ id: z.string(), score: z.number() })),
     }),
   ),

@@ -187,7 +187,7 @@ function ContenuConfiguration({ c }: { c: Configuration }) {
 
       <Carte titre="Où partent les données" icone="globe" actions={sorties === 0 ? <Pastille ton="ok" icone="machine">tout reste ici</Pastille> : <Pastille ton="alerte" icone="globe">{nombre(sorties)} brique{sorties >= 2 ? "s" : ""} dehors</Pastille>}>
         <p className="muet petit paragraphe-carte">
-          Pour chaque brique, la machine qui lit le texte des questions et des passages (chapitre 13). Une seule brique dehors suffit pour que les données
+          Pour chaque brique, la machine qui lit le texte des questions et des passages. Une seule brique dehors suffit pour que les données
           sortent&#8239;; hors de l'Espace économique européen, c'est un transfert, à encadrer.
         </p>
         <table className="tableau">
@@ -249,7 +249,7 @@ function ContenuConfiguration({ c }: { c: Configuration }) {
             </tbody>
           </table>
           <p className="muet petit paragraphe-carte">
-            Recherche de fichiers (chapitre 11)&nbsp;: {decimal(c.tarifs.fileSearchPour1000, 2)}&nbsp;$ les 1&nbsp;000 recherches. Un modèle local (Ollama) ne coûte rien par token.
+            Recherche de fichiers&nbsp;: {decimal(c.tarifs.fileSearchPour1000, 2)}&nbsp;$ les 1&nbsp;000 recherches. Un modèle local (Ollama) ne coûte rien par token.
           </p>
         </Carte>
       )}

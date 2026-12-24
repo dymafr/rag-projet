@@ -2,8 +2,8 @@
 // exécutions du jeu de travail (?comparer=A&avec=B)
 import { useState } from "react";
 import { useRequete } from "../api/requete.ts";
-import { LECONS } from "../api/client.ts";
-import { Bouton, Carte, EtatErreur, EtatLecon, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
+import { SUJETS } from "../api/client.ts";
+import { Bouton, Carte, EtatErreur, VueAbsente, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
 import { useServeur } from "../contextes/serveur.tsx";
 import { cout as formaterCout, date as formaterDate, duree as formaterDuree, nombre, pluriel } from "../outils/format.ts";
 import { cheminDeLExecution, Lien, naviguer, useAdresse } from "../routeur.tsx";
@@ -35,7 +35,7 @@ export function VueEvaluations() {
           executions.etat === "ok" ? (
             <Comparaison executions={executions.donnees} a={a} b={b} />
           ) : executions.etat === "erreur" ? (
-            executions.erreur.routeAbsente ? <EtatLecon chapitre={LECONS.evaluations.chapitre} lecon={LECONS.evaluations.lecon} sujet={LECONS.evaluations.sujet}>Les évaluations de la production arrivent avec la leçon 2&nbsp;: le jeu de travail, le jeu caché, et chaque exécution de npm run eval:production.</EtatLecon> : <EtatErreur message={executions.erreur.message} reessayer={executions.recharger} />
+            executions.erreur.routeAbsente ? <VueAbsente sujet={SUJETS.evaluations}>Le jeu de travail, le jeu caché, et chaque exécution de npm run eval:production&nbsp;: ce serveur ne les montre pas encore.</VueAbsente> : <EtatErreur message={executions.erreur.message} reessayer={executions.recharger} />
           ) : (
             <SqueletteLignes lignes={8} />
           )
@@ -72,7 +72,7 @@ function ListeDesExecutions({ etat }: { etat: ReturnType<typeof useRequete<Resum
       {etat.etat === "chargement" ? (
         <SqueletteLignes lignes={6} libelle="Chargement des évaluations" />
       ) : etat.etat === "erreur" ? (
-        etat.erreur.routeAbsente ? <EtatLecon chapitre={LECONS.evaluations.chapitre} lecon={LECONS.evaluations.lecon} sujet={LECONS.evaluations.sujet}>Les évaluations de la production arrivent avec la leçon 2&nbsp;: le jeu de travail, le jeu caché, et chaque exécution de npm run eval:production.</EtatLecon> : <EtatErreur message={etat.erreur.message} reessayer={etat.recharger} />
+        etat.erreur.routeAbsente ? <VueAbsente sujet={SUJETS.evaluations}>Le jeu de travail, le jeu caché, et chaque exécution de npm run eval:production&nbsp;: ce serveur ne les montre pas encore.</VueAbsente> : <EtatErreur message={etat.erreur.message} reessayer={etat.recharger} />
       ) : etat.donnees.length === 0 ? (
         <EtatVide icone="evaluations" titre="Aucune évaluation">
           Lancez une exécution, par exemple <span className="mono">npm run eval:production -- --nom essai</span>&nbsp;: elle apparaîtra ici.

@@ -1,6 +1,6 @@
 // Le bilan d'une exécution de l'évaluation : les mesures, avec l'intervalle de confiance de chaque taux, puis, s'il y a
 // une ligne de base, la comparaison question par question. Aucun appel au LLM ni à la base
-// Lancement : npm run eval:bilan -- --dossier eval/resultats/2026-10-09 [--comparer eval/ligne-de-base.json] [--ligne-de-base]
+// Lancement : npm run eval:bilan -- --dossier eval/resultats/AAAA-MM-JJ [--comparer eval/ligne-de-base.json] [--ligne-de-base]
 import { readFile, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import { z } from "zod";
@@ -80,7 +80,7 @@ if (values.comparer) {
   }
   const { gagnees, perdues, p } = comparerBilans(base, bilan);
   console.log(`  Questions gagnées : ${gagnees.join(", ") || "aucune"} ; perdues : ${perdues.join(", ") || "aucune"}`);
-  console.log(`  Test de McNemar : p = ${p.toFixed(3)}${p < 0.05 ? " : l'écart a peu de chances de venir du hasard" : " : on ne peut pas conclure, l'écart peut venir du hasard"}`);
+  console.log(`  Test de McNemar : p = ${p.toFixed(3)}${p < 0.05 ? " : le hasard seul donnerait rarement un tel écart" : " : on ne peut pas conclure, l'écart peut venir du hasard"}`);
 }
 
 // La barrière des questions interdites : une seule réponse fait échouer l'exécution, qui ne peut pas devenir la ligne de base

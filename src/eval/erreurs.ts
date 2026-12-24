@@ -34,8 +34,8 @@ export function classer(q: QuestionDeReference, r: ReponseEnregistree, b: Questi
   return "citations";
 }
 
-// Les erreurs regroupées par étape : d'abord celle qui fait rater le plus de questions (la gravité), puis, à égalité,
-// la plus fréquente. C'est par la première qu'il faut commencer
+// Les erreurs regroupées par étape : d'abord celle qui fait rater le plus de questions, puis, à égalité, la plus
+// fréquente. Un point de départ : ce tri ne sait ni ce que coûte une erreur, ni l'effort d'une correction
 export function prioriser(erreurs: { id: string; etape: Etape; ratee: boolean }[]) {
   const groupes = Object.entries(Object.groupBy(erreurs, (e) => e.etape)) as [Etape, typeof erreurs][];
   return groupes

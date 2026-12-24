@@ -2,8 +2,8 @@
 // triable. Le jeu caché ne montre que ses scores : le serveur refuse la liste de ses questions (403)
 import { useMemo } from "react";
 import { useRequete } from "../api/requete.ts";
-import { LECONS } from "../api/client.ts";
-import { Carte, Definitions, EtatErreur, EtatLecon, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
+import { SUJETS } from "../api/client.ts";
+import { Carte, Definitions, EtatErreur, VueAbsente, EtatVide, SqueletteLignes } from "../composants/elements.tsx";
 import { Icone } from "../composants/Icone.tsx";
 import { useServeur } from "../contextes/serveur.tsx";
 import { cout as formaterCout, date as formaterDate, duree as formaterDuree, nombre, pluriel } from "../outils/format.ts";
@@ -38,7 +38,7 @@ export function VueExecution({ nom }: { nom: string }) {
           <span className="mono">{nom}</span>
         </nav>
         {detail.etat === "erreur" && detail.erreur.routeAbsente ? (
-          <EtatLecon chapitre={LECONS.evaluations.chapitre} lecon={LECONS.evaluations.lecon} sujet={LECONS.evaluations.sujet} />
+          <VueAbsente sujet={SUJETS.evaluations} />
         ) : absent && !resume && resumes.etat === "ok" ? (
           <EtatVide icone="question" titre="Évaluation introuvable" action={<Lien vers="/evaluations">Voir toutes les évaluations</Lien>}>
             Aucune exécution ne s'appelle <span className="mono">{nom}</span>.

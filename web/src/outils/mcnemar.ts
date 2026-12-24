@@ -1,4 +1,4 @@
-// Le test de McNemar exact (chapitre 8) : deux exécutions sur les mêmes questions ; seules comptent celles qui changent
+// Le test de McNemar exact : deux exécutions sur les mêmes questions ; seules comptent celles qui changent
 // de verdict. Sous l'hypothèse « aucune différence », chaque changement va dans un sens ou dans l'autre avec la même
 // probabilité : la loi binomiale de paramètre 1/2 dit si l'écart observé peut venir du hasard. p bilatéral
 

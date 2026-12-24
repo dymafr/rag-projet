@@ -1,5 +1,5 @@
-// Chaque étape a une famille (sa couleur, discrète) et une icône. Une étape que l'interface ne connaît pas encore (le
-// chapitre en ajoutera) tombe dans la famille « autre », avec l'icône générique
+// Chaque étape a une famille (sa couleur, discrète) et une icône. Une étape que l'interface ne connaît pas encore (on
+// en ajoutera) tombe dans la famille « autre », avec l'icône générique
 import type { NomIcone } from "../composants/Icone.tsx";
 
 export type Famille = "recherche" | "llm" | "decision" | "outil" | "autre";

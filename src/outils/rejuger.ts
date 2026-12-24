@@ -1,4 +1,4 @@
-// Rejuger une exécution avec un autre juge (chapitre 14, leçon 4), sans régénérer les réponses : les mêmes textes, un autre
+// Rejuger une exécution avec un autre juge, sans régénérer les réponses : les mêmes textes, un autre
 // verdict. De quoi comparer deux juges à réponses égales, puis relire leurs désaccords (npm run eval:desaccords).
 // Le juge est celui de .env (JUGE_PROVIDER, JUGE_MODEL), ou celui que donnent ces variables posées devant la commande.
 // Les questions sont celles du jeu de travail actuel : un motif ou une référence corrigés depuis l'exécution s'appliquent
@@ -21,7 +21,7 @@ if (!values.depuis || !values.nom || !nomSimple.test(values.depuis) || !nomSimpl
 // Une exécution ne s'écrase jamais (celle de référence, surtout) : --nom en donne une nouvelle
 if (existsSync(`eval/production/resultats/${values.nom}`)) throw new Error(`eval/production/resultats/${values.nom} existe déjà : donnez un autre nom (--nom)`);
 const source = JSON.parse(await readFile(`eval/production/resultats/${values.depuis}/execution.json`, "utf8")) as Execution;
-if (source.jeu === "cache") throw new Error("Le jeu caché ne se rejuge pas : on n'en lit que les scores (leçon 5)");
+if (source.jeu === "cache") throw new Error("Le jeu caché ne se rejuge pas : on n'en lit que les scores");
 const fournisseur = config.JUGE_PROVIDER ?? config.LLM_PROVIDER;
 const modele = config.JUGE_MODEL || config.LLM_MODEL;
 const juge = creerLlm(modele, fournisseur);
@@ -29,8 +29,8 @@ const { questions, empreinte } = await lireJeuProduction(JEU_DE_TRAVAIL);
 const actuelles = new Map(questions.map((q) => [q.id, q]));
 
 // Ce que le juge lit : les passages et ce qu'ont rendu les autres outils. Une exécution plus ancienne ne les a pas tous
-// gardés (lus) : on les retrouve dans la trace, dans ce que chaque outil a rendu au LLM (les passages y sont balisés,
-// chapitre 7)
+// gardés (lus) : on les retrouve dans la trace, dans ce que chaque outil a rendu au LLM (les passages y sont
+// balisés)
 function lusDans(r: ResultatQuestion): { id: string; texte: string }[] {
   const outils = r.trace.filter((e) => e.nom === "outil" && !e.details.erreur);
   const passagesDe = (e: (typeof outils)[number]) => (e.details.passages as { id: string }[] | undefined) ?? [];

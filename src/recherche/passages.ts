@@ -1,6 +1,6 @@
-// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là que le lecteur a le droit de lire
-// (chapitre 13). Au chapitre 6, la recherche vectorielle seule ; le chapitre 9 ajoute d'autres étapes, chacune mesurée
-// sur le jeu d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
+// Les passages qui serviront à répondre, parmi les textes en vigueur ce jour-là que le lecteur a le droit de lire. La
+// recherche vectorielle d'abord ; d'autres étapes s'y ajoutent, chacune mesurée sur le jeu
+// d'évaluation avant d'entrer dans les réglages de Rhéa (reglages.ts)
 import { llmDeRecherche } from "../charge/production.ts";
 import { config } from "../config.ts";
 import { nomDuModele, vectoriser } from "../embeddings/fournisseurs.ts";
@@ -27,7 +27,7 @@ export const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
 // cross-encoder ne se charge qu'au premier reclassement) ; un appelant peut passer les siens, ou n'en passer aucun
 export type Outils = { llm?: Llm; crossEncoder?: Reclasseur };
 let outilsDeEnv: Required<Outils> | undefined;
-// Chapitre 14 : le reclasseur de .env peut être celui de Voyage (RERANK_PROVIDER=voyage)
+// Le reclasseur de .env peut être celui de Voyage (RERANK_PROVIDER=voyage)
 export const outilsParDefaut = (): Required<Outils> =>
   (outilsDeEnv ??= {
     // Chapitre 14, leçon 5 : le LLM des étapes de la recherche (LLM_RECHERCHE_*, sinon celui de .env) ; chapitre 15, leçon 3 : avec le repli
@@ -36,18 +36,18 @@ export const outilsParDefaut = (): Required<Outils> =>
       config.RERANK_PROVIDER === "voyage" ? reclasseurVoyage(config.RERANK_MODEL, config.VOYAGE_API_KEY, config.VOYAGE_BASE_URL) : crossEncoder(config.RERANK_MODEL),
   });
 
-// Chapitre 14, leçon 3 : les réglages de la recherche servie, ceux de RECHERCHE avec le reclassement choisi dans .env
+// Les réglages de la recherche servie, ceux de RECHERCHE avec le reclassement choisi dans .env
 export const RECHERCHE_DE_PRODUCTION: Reglages = {
   ...RECHERCHE,
   ...(config.RECLASSEMENT && { reclassement: true, reclasseur: config.RERANK_PROVIDER === "llm" ? ("llm" as const) : ("cross-encoder" as const) }),
 };
-// Le LLM des étapes de la recherche, tel que le notent la trace, l'interface et les mesures (leçon 5 : LLM_RECHERCHE_*,
+// Le LLM des étapes de la recherche, tel que le notent la trace, l'interface et les mesures (LLM_RECHERCHE_*,
 // sinon celui de .env), et le reclasseur : ce LLM, ou le cross-encoder de .env (local ou Voyage)
 export const LLM_DE_LA_RECHERCHE = `${config.LLM_RECHERCHE_PROVIDER ?? config.LLM_PROVIDER} ${config.LLM_RECHERCHE_MODEL ?? config.LLM_MODEL}`;
 export const nomDuReclasseur = (reclasseur: Reglages["reclasseur"]) => (reclasseur === "llm" ? `llm ${LLM_DE_LA_RECHERCHE}` : `${config.RERANK_PROVIDER} ${config.RERANK_MODEL}`);
 
 // Une recherche, pour une requête : celle du mode choisi. Le plein texte cherche des mots-clés : la requête, enrichie du
-// vocabulaire de Kalyo si le réglage vocabulaire est actif (leçon 4)
+// vocabulaire de Kalyo si le réglage vocabulaire est actif
 async function chercherUneFois(base: Base, requete: string, k: number, filtres: Filtres, reglages: Reglages): Promise<Resultat[]> {
   const motsCles = reglages.vocabulaire ? enrichir(requete) : requete;
   if (reglages.mode === "plein-texte") return chercherPleinTexte(base, motsCles, k, filtres);
@@ -82,10 +82,10 @@ export async function trouverPassages(
   // n'est appelé que si la question contient un indice (une année, un mois, un type de document…). Toutes les requêtes
   // passent par une base restreinte au profil (droits.ts) : la sécurité par ligne double le filtre
   const base = basePour(pool, profil);
-  // existeLe (chapitre 14) : une date extraite de la question remplace enVigueurLe, jamais le jour de la question
+  // existeLe : une date extraite de la question remplace enVigueurLe, jamais le jour de la question
   const filtres: Filtres = { enVigueurLe: date, existeLe: date, acces: NIVEAUX[profil] };
-  // Chapitre 14 : la trace dit quels niveaux la recherche a le droit de lire, jamais ce que ce filtre écarte (le nombre
-  // de passages écartés suffirait à révéler qu'un document réservé existe : chapitre 13)
+  // La trace dit quels niveaux la recherche a le droit de lire, jamais ce que ce filtre écarte (le nombre
+  // de passages écartés suffirait à révéler qu'un document réservé existe)
   noter("droits", "Droits du lecteur", {
     resume: `profil ${profil} : niveaux ${NIVEAUX[profil].join(", ")} ; textes en vigueur le ${date}`,
     details: { profil, niveaux: NIVEAUX[profil], enVigueurLe: date, requete: question },
@@ -135,7 +135,7 @@ export async function trouverPassages(
     });
   }
   // 4. Le score de chaque passage doit être sa similarité cosinus avec la question : c'est elle que compare le seuil
-  // d'abstention du chapitre 7. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
+  // d'abstention. Le plein texte donne un score BM25, sans maximum ; après une transformation, les scores
   // viennent des requêtes du LLM : on les recalcule avec la question
   if ((reglages.mode === "plein-texte" || reglages.transformation) && resultats.length > 0) { // aucun passage : rien à noter
     resultats = await avecSimilarites(base, question, resultats);
@@ -144,11 +144,11 @@ export async function trouverPassages(
   // les redites ; sinon, les premiers. Le classement continue au-delà de k quand les traces demandent une profondeur
   const rendre = Math.max(k, profondeur);
   if (reglages.reclassement) {
-    // Chapitre 14 : un modèle hébergé lit plus de candidats, et chacun en entier (reglages.ts, rerank.ts)
+    // Un modèle hébergé lit plus de candidats, et chacun en entier (reglages.ts, rerank.ts)
     const local = config.LLM_PROVIDER === "ollama";
     const reclasseur = reglages.reclasseur === "llm" ? (local ? parLeLlm(llm()) : parLeLlm(llm(), CANDIDATS_LLM_HEBERGE, Infinity)) : outils.crossEncoder;
     if (!reclasseur) throw new Error("Ces réglages demandent un cross-encoder : passez-le dans les outils");
-    // Chapitre 14 : la trace garde la note de chaque candidat, pour voir qui le reclasseur a fait monter ou descendre
+    // La trace garde la note de chaque candidat, pour voir qui le reclasseur a fait monter ou descendre
     let notes: number[] = [];
     const noterCandidats: Reclasseur = async (q, passages) => (notes = await reclasseur(q, passages));
     const avant = resultats;

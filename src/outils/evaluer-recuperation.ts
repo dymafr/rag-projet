@@ -1,4 +1,4 @@
-// Mesurer la recherche seule sur le jeu de production (chapitre 14, leçon 3) : pour chaque question documentaire, les
+// Mesurer la recherche seule sur le jeu de production : pour chaque question documentaire, les
 // passages que rend la recherche de Rhéa (celle de l'outil chercher_documents), avec le salarié et la date de la question,
 // comparés aux passages attendus. Aucun LLM qui rédige : on compare des embeddings et des reclasseurs en quelques minutes,
 // avant de payer des générations. Le modèle d'embedding et le reclasseur viennent de .env (ou de variables posées devant
@@ -29,7 +29,7 @@ const { values } = parseArgs({
     "sans-llm": { type: "boolean", default: false },
     reclasseur: { type: "string", default: config.RERANK_PROVIDER === "llm" ? "llm" : RECHERCHE.reclasseur }, // celui de .env par défaut : cross-encoder (local ou Voyage) ou llm
     vocabulaire: { type: "boolean", default: RECHERCHE.vocabulaire },
-    transformation: { type: "string" }, // reecrire, multiplier, hyde ou decomposer (chapitre 9, leçon 6)
+    transformation: { type: "string" }, // reecrire, multiplier, hyde ou decomposer
   },
 });
 if (!/^[\w-][\w.-]*$/.test(values.nom)) throw new Error("--nom attend un nom simple, par exemple --nom local");

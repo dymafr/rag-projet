@@ -1,17 +1,22 @@
 {
-  "date": "2026-10-20",
+  "date": "2026-12-22",
   "source": "https://platform.claude.com/docs/en/about-claude/pricing",
   "autresSources": [
     "https://developers.openai.com/api/docs/pricing",
     "https://www.mongodb.com/docs/voyageai/management/billing/"
   ],
   "modeles": {
+    "anthropic claude-fable-5-2": { "entree": 8, "enCache": 0.2, "ecritureCache": 10, "sortie": 40 },
     "anthropic claude-fable-5-1": { "entree": 10, "enCache": 0.25, "ecritureCache": 12.5, "sortie": 50 },
+    "anthropic claude-opus-5-6": { "entree": 4, "enCache": 0.2, "ecritureCache": 5, "sortie": 20 },
     "anthropic claude-opus-5-5": { "entree": 4, "enCache": 0.2, "ecritureCache": 5, "sortie": 20 },
+    "anthropic claude-sonnet-5-6": { "entree": 2, "enCache": 0.1, "ecritureCache": 2.5, "sortie": 10 },
     "anthropic claude-sonnet-5-5": { "entree": 2, "enCache": 0.1, "ecritureCache": 2.5, "sortie": 10 },
     "anthropic claude-haiku-5-5": { "entree": 0.1, "enCache": 0.01, "ecritureCache": 0.125, "sortie": 0.5 },
     "openai gpt-6-luna": { "entree": 0.1, "enCache": 0.01, "ecritureCache": 0.125, "sortie": 0.5 },
-    "openai gpt-6.1-sol": { "entree": 2, "enCache": 0.1, "ecritureCache": 2.5, "sortie": 10 }
+    "openai gpt-6.1-terra": { "entree": 1, "enCache": 0.05, "ecritureCache": 1.25, "sortie": 5 },
+    "openai gpt-6.1-sol": { "entree": 2, "enCache": 0.1, "ecritureCache": 2.5, "sortie": 10 },
+    "openai gpt-6.2-sol": { "entree": 2, "enCache": 0.1, "ecritureCache": 2.5, "sortie": 10 }
   },
   "embeddings": {
     "openai text-embedding-3-small": 0.02,

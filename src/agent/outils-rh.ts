@@ -1,5 +1,5 @@
 // Les outils métier de Rhéa : le solde de congés du salarié connecté, l'indemnité d'un trajet en voiture personnelle,
-// l'ouverture d'un ticket dans l'espace RH, et (chapitre 14) le calendrier. Le LLM choisit l'outil et écrit les arguments ; l'identité du salarié, elle,
+// l'ouverture d'un ticket dans l'espace RH, et le calendrier. Le LLM choisit l'outil et écrit les arguments ; l'identité du salarié, elle,
 // vient toujours du contexte (la session), jamais d'un argument : sinon, une question bien tournée suffirait pour lire
 // le solde d'un collègue ou ouvrir un ticket à son nom
 import { z } from "zod";
@@ -42,7 +42,7 @@ export const consulterSolde = (base: Base) =>
     },
   });
 
-// Leçon 4 : une deuxième source, la table des salariés. Une règle qui dépend de la situation du salarié (ancienneté,
+// Une deuxième source, la table des salariés. Une règle qui dépend de la situation du salarié (ancienneté,
 // site, temps partiel) demande deux appels : la règle dans les documents, la situation dans la base
 export const consulterProfil = (base: Base) =>
   definirOutil({
@@ -75,8 +75,8 @@ export const calculerIndemniteKm = () =>
     description:
       "Calcule l'indemnité kilométrique d'un trajet professionnel en voiture personnelle, avec le barème de la politique " +
       "notes de frais de Kalyo. Ne faites jamais ce calcul vous-même. Si la distance ou la puissance manque, demandez-la au salarié.",
-    // Deux paramètres seulement : le cumul de l'année, que la tranche demande aussi, le LLM le réclamait au salarié
-    // même facultatif. L'outil de notes de frais le connaît : l'outil le rappelle dans sa réponse
+    // Deux paramètres seulement. La tranche dépend aussi du cumul de l'année, que l'outil de notes de frais connaît :
+    // la réponse le rappelle, et rien de plus n'est demandé au salarié
     parametres: z.object({
       km: z.number().positive().max(5000).describe("La distance du trajet, en kilomètres"),
       puissance_cv: z.number().int().min(1).max(50).describe("La puissance fiscale du véhicule, en chevaux fiscaux (CV), sur la carte grise"),
@@ -91,7 +91,7 @@ export const calculerIndemniteKm = () =>
     },
   });
 
-// Chapitre 14, leçon 5 : le calendrier. Les jours fériés viennent de la page de l'intranet indexée (INT-JOURS-FERIES),
+// Le calendrier. Les jours fériés viennent de la page de l'intranet indexée (INT-JOURS-FERIES),
 // pas du code : si le service RH la met à jour, l'outil suit à la prochaine indexation. Le résultat est une fiche
 // citable, comme celle de l'organigramme
 const JOURS_MAX = 92;

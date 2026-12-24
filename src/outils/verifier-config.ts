@@ -24,7 +24,7 @@ async function vecteurDeTest(): Promise<number[]> {
     return reponse.data[0].embedding;
   }
   if (config.EMBEDDING_PROVIDER === "voyage") {
-    const reponse = await fetch(`${config.VOYAGE_BASE_URL}/embeddings`, { // chapitre 14 : l'adresse de .env
+    const reponse = await fetch(`${config.VOYAGE_BASE_URL}/embeddings`, { // l'adresse de .env
       method: "POST",
       headers: { Authorization: `Bearer ${config.VOYAGE_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ model: config.EMBEDDING_MODEL, input: ["test"] }),
@@ -49,7 +49,7 @@ console.log(
   `Clés       : Anthropic ${presence(config.ANTHROPIC_API_KEY)}, ` +
     `OpenAI ${presence(config.OPENAI_API_KEY)}, Voyage ${presence(config.VOYAGE_API_KEY)}\n`,
 );
-// Chapitre 13 : où partent les questions et les passages, brique par brique. Il suffit d'une seule pour qu'ils sortent
+// Où partent les questions et les passages, brique par brique. Il suffit d'une seule pour qu'ils sortent
 console.log("Où partent les données :");
 for (const d of destinations(config)) console.log(`  ${d.locale ? "ici   " : "DEHORS"} ${d.brique} : ${d.ou}`);
 console.log("");

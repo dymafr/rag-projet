@@ -1,4 +1,4 @@
-// Le travailleur (chapitre 14, leçon 1) : le processus qui fait les tâches lentes de la file (src/taches/file.ts), à côté du
+// Le travailleur : le processus qui fait les tâches lentes de la file (src/taches/file.ts), à côté du
 // serveur, qui reste libre de répondre. Il prend une tâche, la fait, recommence ; sans tâche, il attend d'être réveillé
 // (NOTIFY à chaque ajout) ou, au plus tard, 30 secondes. Un seul travailleur : les tâches écrivent les mêmes fichiers
 // (donnees/*.jsonl) et la même table, l'une après l'autre jamais en même temps
@@ -38,7 +38,7 @@ const FAIRE: Record<Tache["type"], (tache: Tache) => Promise<void>> = {
     await etape("decouper.ts");
     await etape("indexer.ts");
   },
-  // Effacer un document (chapitre 13) : son identifiant vient de la tâche, vérifié avant de devenir un argument
+  // Effacer un document : son identifiant vient de la tâche, vérifié avant de devenir un argument
   async effacer(tache) {
     const id = String(tache.donnees.document ?? "");
     if (!/^[A-Z0-9-]{2,40}$/.test(id)) throw new Error(`identifiant de document invalide : ${id}`);
@@ -89,7 +89,7 @@ while (!arreter) {
     await terminer(pool, tache.id);
     console.log(`  faite en ${((performance.now() - debut) / 1000).toFixed(1)} s`);
   } catch (erreur) {
-    // Le détail reste dans le terminal et dans la table, caviardé (chapitre 13) : une erreur peut citer une clé
+    // Le détail reste dans le terminal et dans la table, caviardé : une erreur peut citer une clé
     const message = pourLeTerminal(erreur instanceof Error ? erreur.message : erreur).slice(0, 2000);
     await echouer(pool, tache, message);
     console.error(`  échec : ${message}`);

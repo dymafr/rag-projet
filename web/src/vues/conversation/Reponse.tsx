@@ -88,7 +88,7 @@ function ReposerLaQuestion({ apres, desactive, onReposer }: { apres?: number; de
 
 const COMMENTAIRE_MAX = 500; // serveur : 500 caractères au plus
 
-// L'avis du salarié (chapitre 15, leçon 2) : pouce levé ou baissé, envoyé tout de suite ; un commentaire facultatif ensuite
+// L'avis du salarié : pouce levé ou baissé, envoyé tout de suite ; un commentaire facultatif ensuite
 function AvisDuSalarie({ echange }: { echange: Echange }) {
   const { donnerAvis } = useConversation();
   const avis = echange.avis;

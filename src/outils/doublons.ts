@@ -1,4 +1,4 @@
-// Les questions presque identiques (chapitre 14, leçon 2) : dans le jeu de travail (deux fois la même question ne mesurent
+// Les questions presque identiques : dans le jeu de travail (deux fois la même question ne mesurent
 // qu'une chose), et surtout entre le jeu de travail et le jeu caché. Une question cachée qui reprend une question de
 // travail en d'autres mots ne vérifie plus rien : Rhéa a été réglée dessus. On compare les vecteurs des questions (le
 // modèle d'embedding de .env, local par défaut) : au-delà du seuil, la paire est à examiner, pas forcément à jeter.
@@ -42,7 +42,8 @@ const voulue = (a: QuestionProduction, b: QuestionProduction) =>
   [a.date !== b.date && "dates différentes", a.profil !== b.profil && "profils différents", a.enVigueurLe !== b.enVigueurLe && "périodes différentes"].filter(Boolean).join(", ");
 for (const { i, j, cosinus } of dansTravail) {
   const pourquoi = voulue(travail[i], travail[j]);
-  console.log(`  ${cosinus.toFixed(3)}  ${travail[i].id} « ${travail[i].question} »  ~  ${travail[j].id} « ${travail[j].question} »${pourquoi ? `  (${pourquoi})` : ""}`);
+  console.log(`  ${cosinus.toFixed(3)}  ${travail[i].id} « ${travail[i].question} »`);
+  console.log(`         ${travail[j].id} « ${travail[j].question} »${pourquoi ? `  (${pourquoi})` : ""}`);
 }
 if (cache.length > 0) {
   const entre = paires(vC, vT, false);
