@@ -75,8 +75,8 @@ export const calculerIndemniteKm = () =>
     description:
       "Calcule l'indemnité kilométrique d'un trajet professionnel en voiture personnelle, avec le barème de la politique " +
       "notes de frais de Kalyo. Ne faites jamais ce calcul vous-même. Si la distance ou la puissance manque, demandez-la au salarié.",
-    // Deux paramètres seulement : le cumul de l'année, que la tranche demande aussi, le LLM le réclamait au salarié
-    // même facultatif. L'outil de notes de frais le connaît : l'outil le rappelle dans sa réponse
+    // Deux paramètres seulement. La tranche dépend aussi du cumul de l'année, que l'outil de notes de frais connaît :
+    // la réponse le rappelle, et rien de plus n'est demandé au salarié
     parametres: z.object({
       km: z.number().positive().max(5000).describe("La distance du trajet, en kilomètres"),
       puissance_cv: z.number().int().min(1).max(50).describe("La puissance fiscale du véhicule, en chevaux fiscaux (CV), sur la carte grise"),

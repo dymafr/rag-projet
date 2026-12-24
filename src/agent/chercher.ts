@@ -23,7 +23,7 @@ export const chercherDocuments = (chercher: Chercher, plancher = PLANCHER) =>
       "balisés, à citer par leur source entre crochets. Pour comparer deux cas (deux sites, deux périodes), cherchez chacun " +
       "séparément ; si les passages ne répondent pas, cherchez une autre fois avec d'autres mots.",
     parametres: z.object({
-      // Une question entière plutôt que des mots-clés : le modèle d'embedding compare des phrases, pas des listes de mots
+      // Une question entière plutôt que des mots-clés : dans une courte liste, un mot de trop peut faire manquer le passage
       requete: z
         .string()
         .trim()

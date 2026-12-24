@@ -1,6 +1,6 @@
 // Le juge : un LLM qui lit une réponse de Rhéa et rend, pour un critère, un verdict oui ou non avec sa raison.
 // Un verdict binaire, défini par une consigne précise, se vérifie mieux qu'une note de 1 à 5 : on peut le comparer
-// à celui d'un humain, réponse par réponse
+// à une étiquette de référence, réponse par réponse
 import { readFile } from "node:fs/promises";
 import { z } from "zod";
 import { estimerTokens } from "../generation/prompt.ts";

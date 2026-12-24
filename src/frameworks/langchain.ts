@@ -1,9 +1,10 @@
 // Le pipeline de Rhéa réécrit avec LangChain.js : un magasin de vecteurs sur la base de Rhéa, telle quelle,
 // sans rien revectoriser ; un retriever ; un prompt ; le modèle de .env ; le tout enchaîné en une seule chaîne (LCEL).
 // Ce que LangChain fournit remplace notre SQL de recherche vectorielle et nos appels aux modèles. Le plein texte, les
-// filtres extraits de la question, le budget du prompt et l'abstention n'ont pas d'équivalent dans ces paquets ; la
-// fusion et la condensation existent dans @langchain/classic, le paquet hérité, qu'on évite pour du code neuf. Pour
-// garder toute la recherche de Rhéa, on la branche telle quelle (RetrieverRhea)
+// filtres extraits de la question, le budget du prompt et l'abstention n'ont pas d'équivalent dans ces paquets.
+// @langchain/classic, le paquet hérité, a la fusion, la condensation, un filtre tiré de la question (SelfQueryRetriever)
+// et un seuil de score (ScoreThresholdRetriever) ; on l'évite pour du code neuf. Pour garder toute la recherche de Rhéa,
+// on la branche telle quelle (RetrieverRhea)
 import { ChatAnthropic } from "@langchain/anthropic";
 import { Document } from "@langchain/core/documents";
 import { Embeddings } from "@langchain/core/embeddings";
@@ -17,7 +18,7 @@ import { PGVectorStore } from "@langchain/pgvector";
 import type pg from "pg";
 import { config } from "../config.ts";
 import { vectoriser } from "../embeddings/fournisseurs.ts";
-import { CITER } from "../generation/prompt.ts";
+import { baliser, CITER } from "../generation/prompt.ts";
 import type { Usage } from "../llm.ts";
 import { trouverPassages } from "../recherche/passages.ts";
 import type { Resultat } from "../recherche/vectorielle.ts";
@@ -128,9 +129,9 @@ export const versResultat = (d: Document): Resultat => ({
   score: Number(d.metadata.score ?? 0),
 });
 
-// Un passage entre balises, numéroté, comme dans le prompt de Rhéa (generation/prompt.ts)
-const baliserDocument = (d: Document, i: number) =>
-  `<passage numero="${i + 1}" source="${d.id}" titre="${((d.metadata.titres as string[]) ?? []).join(" > ")}">\n${d.pageContent}\n</passage>`;
+// Un passage entre balises, numéroté, par la fonction de Rhéa (generation/prompt.ts) : LangChain insère le texte tel quel,
+// alors qu'elle neutralise une balise passage écrite dans un document
+const baliserDocument = (d: Document, i: number) => baliser(versResultat(d), i + 1);
 
 const PROMPT = ChatPromptTemplate.fromMessages([
   ["system", "{systeme}"],

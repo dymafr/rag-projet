@@ -21,7 +21,7 @@ import { creerTable } from "../src/stockage/schema.ts";
 
 test("masquer retire coordonnées, IBAN, numéro de sécurité sociale et noms complets, et compte ce qu'il a masqué", () => {
   const { texte, masques } = masquer(
-    "Rappelez-moi au 06 39 98 21 47 ou au +33 6 39 98 60 35, ou par claire.martin@exemple.fr. RIB : FR76 3000 6000 0112 3456 7890 189 ou DE89 3704 0044 0532 0130 00. " +
+    "Rappelez-moi au 06 39 98 21 47 ou au +33 6 39 98 60 35, ou par claire.martin@example.com. RIB : FR76 3000 6000 0112 3456 7890 189 ou DE89 3704 0044 0532 0130 00. " +
       "N° de sécurité sociale 2 85 07 69 123 456 78. Mon collègue Victor Laine est d'accord ; Victor aussi.",
     ["Victor Laine", "Claire Martin"],
   );

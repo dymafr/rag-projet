@@ -28,7 +28,8 @@ export type Reglages = {
 };
 
 // Les réglages de Rhéa : ceux de l'API et des évaluations, sauf option contraire. Chacun a été choisi sur le jeu
-// d'évaluation : ce qui n'a pas gagné, ou coûte trop de temps, reste désactivé
+// d'évaluation : ce qui n'a pas gagné, ou coûte trop de temps, reste désactivé. La condensation fait exception : sans
+// elle, l'assistant ne peut pas suivre une conversation
 export const RECHERCHE: Reglages = {
   mode: "hybride",
   candidats: 50,

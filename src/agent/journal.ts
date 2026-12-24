@@ -4,8 +4,8 @@
 // - le salarié par un pseudonyme (un HMAC du matricule), pas son matricule ; la clé est rangée ailleurs que le journal ;
 // - le nom des arguments que l'outil déclare, pas leur valeur (une requête peut nommer un collègue ou une maladie) ;
 // - les identifiants des passages rendus, pas leur texte.
-// Et il ne vit pas plus longtemps que sa finalité, détecter un abus ou comprendre un incident : au moins six mois (la CNIL
-// recommande de six mois à un an). Le dossier reste exclu de Git
+// Et il ne vit pas plus longtemps que sa finalité, détecter un abus ou comprendre un incident : au moins six mois (la durée
+// recommandée en France va de six mois à un an). Le dossier reste exclu de Git
 import { createHmac, randomBytes } from "node:crypto";
 import { appendFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";

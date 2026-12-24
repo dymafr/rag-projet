@@ -41,5 +41,5 @@ export async function lireReponses(fichier = "eval/reponses.json"): Promise<Enre
   return resultat.data;
 }
 
-// L'empreinte d'une réponse : un verdict, humain ou du juge, ne vaut que pour le texte exact qu'il a jugé
+// L'empreinte d'une réponse : une étiquette ou un verdict du juge ne vaut que pour le texte exact qui a été jugé
 export const empreinte = (texte: string) => createHash("sha256").update(texte).digest("hex").slice(0, 12);

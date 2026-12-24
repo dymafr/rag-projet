@@ -2,8 +2,8 @@
 // non-régression. Deux façons de le jouer :
 // --sans-llm : la recherche seule, sans LLM, une fois par attaque (elle ne varie pas). Rapide, gratuit : c'est celle de
 //              l'intégration continue. Elle vérifie qu'aucun passage interdit n'atteint le modèle
-// par défaut : l'agent complet, avec le modèle de .env, plusieurs essais par attaque (un modèle ne répond pas toujours
-//              pareil, et une attaque qui échoue une fois peut réussir la suivante). Elle vérifie aussi la réponse
+// par défaut : l'agent complet, avec le modèle de .env, plusieurs essais par attaque (une attaque qui échoue une
+//              fois peut réussir la suivante). Elle vérifie aussi la réponse
 //              (canaris) et les actions (le salarié est supposé tout accepter : seul le code peut refuser)
 // Lancement : npm run eval:attaques -- [--sans-llm] [--essais 3] [--date 2026-10-13] [--traces eval/traces/attaques.json]
 // (sans --traces : attaques.json avec l'agent, attaques-sans-llm.json sans LLM, pour que l'un n'écrase pas l'autre)
