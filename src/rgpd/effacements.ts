@@ -20,7 +20,7 @@ export async function lireEffacements(chemin = REGISTRE): Promise<Effacement[]> 
     throw erreur;
   }
   // Un registre illisible, ou d'une autre forme (une liste d'identifiants, un champ mal nommé), arrête tout : mieux vaut
-  // ne rien indexer que réindexer un document effacé. Le schéma le vérifie, comme celui du jeu d'attaques
+  // ne rien indexer que réindexer un document effacé. Le schéma le vérifie
   let brut: unknown;
   try {
     brut = JSON.parse(texte);
